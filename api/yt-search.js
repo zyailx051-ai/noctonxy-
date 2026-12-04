@@ -68,9 +68,11 @@ module.exports = async function handler(req, res) {
 
   try {
     /* videoCategoryId=10 (Musik): menyaring hasil non-musik
-       (gosip, Shorts, vlog) supaya yang muncul benar-benar lagu. */
+       (gosip, Shorts, vlog) supaya yang muncul benar-benar lagu.
+       V12: maxResults 50 — satu panggilan search.list biayanya TETAP
+       100 unit berapapun hasilnya, jadi 50 hasil = 2x lagu per kuota. */
     var searchUrl = "https://www.googleapis.com/youtube/v3/search?part=snippet&type=video" +
-      "&videoEmbeddable=true&videoCategoryId=10&maxResults=25&q=" + encodeURIComponent(q) +
+      "&videoEmbeddable=true&videoCategoryId=10&maxResults=50&q=" + encodeURIComponent(q) +
       "&key=" + encodeURIComponent(key);
     var sRes = await fetch(searchUrl);
     if (!sRes.ok) throw new Error("search HTTP " + sRes.status);
@@ -113,4 +115,3 @@ module.exports = async function handler(req, res) {
     res.status(502).json({ error: "upstream", message: String(err && err.message || err) });
   }
 };
-        
