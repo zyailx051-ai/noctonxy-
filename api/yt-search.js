@@ -18,9 +18,27 @@
       lalu Redeploy.
    JANGAN pernah menulis kunci di dalam file ini atau di index.html.
 
-   Tanpa kunci, fungsi ini menjawab 501 dan halaman web otomatis
-   memakai jalur cadangan (cermin publik).
+   Tanpa kunci, fungsi ini menjawab 501 dan halaman web memakai
+   hasil katalog lain saja (Audius).
    ============================================================ */
+
+/* Judul dari YouTube Data API masih mengandung HTML entities
+   (mis. &amp; &#39; &quot;). Decode di sini supaya yang sampai
+   ke halaman sudah bersih; halaman juga men-decode lagi sebagai
+   pengaman. */
+function decodeEnt(s) {
+  var map = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " " };
+  return String(s || "").replace(/&(#\d+|#x[0-9a-fA-F]+|[a-zA-Z]+);/g, function (m, e) {
+    if (Object.prototype.hasOwnProperty.call(map, e)) return map[e];
+    if (e.charAt(0) === "#") {
+      var code = e.charAt(1).toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      if (!isNaN(code)) {
+        try { return String.fromCodePoint(code); } catch (err) { return m; }
+      }
+    }
+    return m;
+  });
+}
 
 function parseDuration(iso) {
   if (!iso) return 0;
@@ -49,8 +67,10 @@ module.exports = async function handler(req, res) {
   }
 
   try {
+    /* videoCategoryId=10 (Musik): menyaring hasil non-musik
+       (gosip, Shorts, vlog) supaya yang muncul benar-benar lagu. */
     var searchUrl = "https://www.googleapis.com/youtube/v3/search?part=snippet&type=video" +
-      "&videoEmbeddable=true&maxResults=25&q=" + encodeURIComponent(q) +
+      "&videoEmbeddable=true&videoCategoryId=10&maxResults=25&q=" + encodeURIComponent(q) +
       "&key=" + encodeURIComponent(key);
     var sRes = await fetch(searchUrl);
     if (!sRes.ok) throw new Error("search HTTP " + sRes.status);
@@ -81,8 +101,8 @@ module.exports = async function handler(req, res) {
     var items = found.map(function (it) {
       return {
         id: it.id.videoId,
-        title: it.snippet.title || "Video YouTube",
-        author: String(it.snippet.channelTitle || "YouTube").replace(/ - Topic$/, ""),
+        title: decodeEnt(it.snippet.title || "Video YouTube"),
+        author: decodeEnt(String(it.snippet.channelTitle || "YouTube").replace(/ - Topic$/, "")),
         duration: durations[it.id.videoId] || 0
       };
     });
@@ -93,3 +113,4 @@ module.exports = async function handler(req, res) {
     res.status(502).json({ error: "upstream", message: String(err && err.message || err) });
   }
 };
+         
