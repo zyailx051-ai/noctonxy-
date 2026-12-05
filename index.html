@@ -343,7 +343,7 @@ try {
      kontrol bintang/sebelum/jeda/berikut, slider volume, pill iPhone.
      TIDAK ADA lagi baris tile horizontal yang bisa di-scroll (bug V13):
      semua fungsi lain pindah ke sheet "..." di header. */
-  .np-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+  .np-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(130% 110% at 50% 25%,#26262c,#0a0a0c 75%)}
   .np-bg img{width:100%;height:100%;object-fit:cover;filter:blur(28px) brightness(.5) saturate(1.3);transform:scale(1.6)}
   .np-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 45%,rgba(0,0,0,.18),rgba(0,0,0,.55))}
   .nx-smooth .np-bg img{filter:blur(16px) brightness(.5) saturate(1.3)}
@@ -364,7 +364,8 @@ try {
   .npc2-prog{height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:12px;overflow:hidden;cursor:pointer;touch-action:none}
   .npc2-prog i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
   .npc2-times{display:flex;justify-content:space-between;font-size:12px;color:var(--dimmer);margin-top:5px;font-variant-numeric:tabular-nums}
-  .npc2-ctl{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:0 4px}
+  .npc2-ctl{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;justify-items:center;gap:14px;margin-top:12px;padding:0 4px}
+  .npc2-ctl .npc2-fav{justify-self:start}
   .npc2-ctl .iconbtn{width:42px;height:42px}
   .npc2-ctl .play{width:56px;height:56px;background:#fff;color:#000}
   .npc2-ctl .play svg{width:26px;height:26px}
@@ -837,9 +838,9 @@ try {
   .cs-sz-s .cvw-meta h3{font-size:15px}
   .cs-sz-l .cvw-meta h3{font-size:22px}
   .cvw-meta p{font-size:13px;color:var(--cs-text,#fff);opacity:.6;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cvw-box{position:relative;flex:1;min-height:64px;background:#000;border-radius:12px;padding:10px 12px;display:flex;align-items:center}
-  .cvw-bars{position:relative;flex:1;height:100%;display:flex;align-items:center;gap:2px}
-  .cvw-bars i{flex:1;min-width:2px;background:var(--cs-accent,#fff);border-radius:2px;opacity:.32;display:block}
+  .cvw-box{position:relative;flex:1;min-height:64px;background:#000;border-radius:12px;padding:10px 12px;display:flex;align-items:center;overflow:hidden}
+  .cvw-bars{position:relative;flex:1;height:100%;display:flex;align-items:center;gap:1px;overflow:hidden}
+  .cvw-bars i{flex:1;min-width:1px;background:var(--cs-accent,#fff);border-radius:2px;opacity:.32;display:block}
   .cvw-bars i.on{opacity:1}
   .cvw-playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;border-radius:2px;box-shadow:0 0 6px rgba(255,255,255,.9);pointer-events:none;z-index:2}
   .cvw-prog{height:4px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
@@ -878,7 +879,8 @@ try {
   .cvp-prog{height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:12px;overflow:hidden}
   .cvp-prog i{display:block;height:100%;width:0;background:var(--cs-accent,#fff);border-radius:3px}
   .cvp-times{display:flex;justify-content:space-between;font-size:12px;color:var(--dimmer);margin-top:5px;font-variant-numeric:tabular-nums}
-  .cvp-ctl{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:0 4px}
+  .cvp-ctl{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;justify-items:center;gap:14px;margin-top:12px;padding:0 4px}
+  .cvp-ctl .fav{justify-self:start}
   .cvp-ctl .iconbtn{width:42px;height:42px}
   .cvp-ctl .play{width:56px;height:56px;background:#fff;color:#000}
   .cvp-ctl .play svg{width:26px;height:26px}
@@ -948,18 +950,19 @@ try {
   #canvasreview .cs-preview{display:block}
   .cr-review-btn{width:100%;justify-content:center;margin-top:16px;min-height:52px;font-size:16px}
   #canvasreview{position:fixed;inset:0;z-index:68;background:#000;display:none;overflow-y:auto;overscroll-behavior:contain}
-  #canvasreview.open{display:block}
+  #canvasreview.open{display:flex;flex-direction:column}
   .cr-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;background:rgba(0,0,0,.85)}
   .cr-head h2{flex:1;text-align:center;font-size:17px;font-weight:800}
   .cr-head .iconbtn{flex:0 0 auto}
-  .cr-stage{padding:28px 20px 12px;max-width:720px;margin:0 auto}
-  .cr-actions{padding:12px 16px calc(28px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto;display:flex;gap:10px}
-  .cr-actions .btn{flex:1;margin-top:0;justify-content:center;padding:0 10px}
+  .cr-stage{flex:0 0 auto;width:100%;max-width:720px;margin:auto;padding:12px 20px}
+  .cr-actions{flex:0 0 auto;width:100%;padding:12px 16px calc(28px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto;display:flex;gap:10px}
+  #cr-actions #cs-act-btns{flex:1;min-width:0}
+  .cr-actions .btn{flex:1;margin-top:0;justify-content:center;padding:0 10px;white-space:nowrap}
   @media (max-width:560px){
     /* V17: Waveform TETAP landscape di layar sempit (tiruin FOTO 4) —
        sampul kiri 104px, konten kanan, kontrol kompak. */
-    .cv-port{max-width:300px}
-    .cv-wave{max-width:320px;padding:14px 0}
+    .cv-port{max-width:280px}
+    .cv-wave{max-width:300px;padding:14px 0}
     .cvw-card{grid-template-columns:auto 1fr;gap:10px;padding:12px;margin:0 12px}
     .cvw-art{width:104px;height:104px;min-height:0;margin:0}
     .cvw-meta h3{font-size:14px}
@@ -1943,7 +1946,27 @@ var sheetTrack = null, sheetCtx = null;
 var audio = $("audio");
 
 /* ---------------- YouTube player (pemutar resmi, selalu terlihat saat video jalan) ---------------- */
-var ytPlayer = null, ytPlaying = false, ytTimer = null, ytPending = null;
+var ytPlayer = null, ytPlaying = false, ytTimer = null, ytPending = null, ytReady = false, ytWatchTimer = null, wasPlayingBeforeHide = false;
+/* V18: status putar YouTube yang jujur — pakai state asli pemutar (PLAYING=1 /
+   BUFFERING=3) kalau tersedia, jatuh ke flag ytPlaying. Flag lama bisa basi
+   kalau load gagal / error tanpa state-change. */
+function ytIsPlaying() {
+  if (ytPlayer && ytPlayer.getPlayerState) {
+    try { var s = ytPlayer.getPlayerState(); return s === 1 || s === 3; } catch (e) {}
+  }
+  return !!ytPlaying;
+}
+/* V18: SATU visual — mode visual diturunkan dari lagu saat ini (satu sumber
+   kebenaran): lagu YouTube = hanya pemutar video, lagu Audius = hanya sampul.
+   Dipanggil di setiap transisi + tiap tick supaya keduanya tidak pernah
+   tampil bersamaan. */
+function syncVisualMode(t) {
+  var tr = t || current;
+  var y = !!(tr && isYT(tr));
+  var np = $("np"); if (np) np.classList.toggle("yt", y);
+  var yw = $("yt-wrap"); if (yw) yw.classList.toggle("show", y);
+  var art = $("np-art"); if (art) art.style.display = y ? "none" : "";
+}
 window.onYouTubeIframeAPIReady = function () {
   if (ytPending) playYT(ytPending);
 };
@@ -1951,8 +1974,7 @@ window.onYouTubeIframeAPIReady = function () {
    preview kecil di bawahnya. Tombol "Video" memperbesar/memperkecil. */
 function playYT(track) {
   ytPending = track;
-  $("np").classList.add("yt"); /* V14: SATU visual — sampul besar disembunyikan */
-  $("yt-wrap").classList.add("show");
+  syncVisualMode(track); /* V18: SATU visual — sampul disembunyikan, pemutar tampil */
   refreshYtPoster();
   if (!(window.YT && window.YT.Player)) return; /* API belum siap; dilanjutkan onYouTubeIframeAPIReady */
   if (!ytPlayer) {
@@ -1960,13 +1982,15 @@ function playYT(track) {
       width: "100%", height: "100%",
       playerVars: { playsinline: 1, rel: 0, controls: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, disablekb: 1, cc_load_policy: 0 },
       events: {
-        onReady: function () { if (ytPending) { var t = ytPending; ytPending = null; ytLoad(t); } },
+        onReady: function () { ytReady = true; if (ytPending) { var t = ytPending; ytPending = null; ytLoad(t); } },
         onStateChange: onYTState,
-        onError: function () { setNpLoading(false); toast("Video ini tidak bisa diputar di sini."); }
+        onError: function () { ytPlaying = false; setNpLoading(false); refreshYtPoster(); toast("Video ini tidak bisa diputar di sini."); }
       }
     });
     return;
   }
+  if (!ytReady) return; /* V18: pemutar belum siap — jangan panggil loadVideoById
+    (panggilan sebelum onReady bisa hilang); onReady akan memuat ytPending. */
   ytPending = null;
   ytLoad(track);
 }
@@ -1976,6 +2000,28 @@ function ytLoad(track) {
   if (ytPlayer.setVolume) { try { ytPlayer.setVolume(Math.round(getCanvasVol() * 100)); } catch (e) {} }
   refreshYtPoster(); /* poster tampil selama video belum jalan */
   startYTTimer();
+  ytWatchdog(track); /* V18: pastikan video benar-benar jalan */
+}
+/* V18: pengawas pemutaran YouTube — kalau video tidak kunjung jalan
+   (autoplay tertahan / load macet), coba playVideo() sekali; kalau tetap
+   tidak jalan, beri tahu pengguna dengan jujur. BUFFERING tidak dihitung
+   gagal (video sedang berusaha jalan). */
+function ytWatchdog(track) {
+  if (ytWatchTimer) { clearTimeout(ytWatchTimer); ytWatchTimer = null; }
+  var tries = 0;
+  function check() {
+    if (!current || !isYT(current) || current.videoId !== track.videoId) return;
+    if (ytIsPlaying()) { setNpLoading(false); return; }
+    tries++;
+    if (tries === 1) {
+      try { if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo(); } catch (e) {}
+      ytWatchTimer = setTimeout(check, 4000);
+      return;
+    }
+    setNpLoading(false); syncPlayIcons(); refreshYtPoster();
+    toast("Video ini tidak bisa diputar di sini. Coba lagu lain ya.");
+  }
+  ytWatchTimer = setTimeout(check, 4000);
 }
 /* V14: poster saat jeda — thumbnail video menutupi pemutar supaya UI jeda
    YouTube (bar judul, tombol pause besar, bagikan/Tonton Nanti, logo)
@@ -1984,7 +2030,7 @@ function ytLoad(track) {
 function refreshYtPoster() {
   var poster = $("yt-poster"), img = $("yt-poster-img");
   if (!poster || !img) return;
-  var show = !!(current && isYT(current) && !ytPlaying && $("yt-wrap").classList.contains("show"));
+  var show = !!(current && isYT(current) && !ytIsPlaying() && $("yt-wrap").classList.contains("show"));
   if (show && current.videoId) {
     if (img.getAttribute("data-vid") !== current.videoId) {
       img.setAttribute("data-vid", current.videoId);
@@ -1999,19 +2045,20 @@ function refreshYtPoster() {
 }
 function onYTState(e) {
   if (!window.YT) return;
-  if (e.data === window.YT.PlayerState.PLAYING) { ytPlaying = true; setNpLoading(false); syncPlayIcons(); refreshYtPoster(); }
-  else if (e.data === window.YT.PlayerState.BUFFERING) { setNpLoading(true); }
-  else if (e.data === window.YT.PlayerState.PAUSED) { ytPlaying = false; setNpLoading(false); syncPlayIcons(); refreshYtPoster(); }
+  if (e.data === window.YT.PlayerState.PLAYING) { ytPlaying = true; setNpLoading(false); syncPlayIcons(); refreshYtPoster(); startYTTimer(); syncVisualMode(); if (ytWatchTimer) { clearTimeout(ytWatchTimer); ytWatchTimer = null; } }
+  else if (e.data === window.YT.PlayerState.PAUSED) { ytPlaying = false; setNpLoading(false); syncPlayIcons(); refreshYtPoster(); syncVisualMode(); }
   else if (e.data === window.YT.PlayerState.ENDED) { ytPlaying = false; refreshYtPoster(); nextTrack(true); }
 }
 function stopYT() {
   ytPlaying = false;
   ytPending = null;
-  $("np").classList.remove("yt");
+  if (ytWatchTimer) { clearTimeout(ytWatchTimer); ytWatchTimer = null; }
   var poster = $("yt-poster"); if (poster) poster.classList.remove("show");
   if (ytTimer) { clearInterval(ytTimer); ytTimer = null; }
   if (ytPlayer && ytPlayer.stopVideo) { try { ytPlayer.stopVideo(); } catch (e) {} }
+  $("np").classList.remove("yt");
   $("yt-wrap").classList.remove("show");
+  var art = $("np-art"); if (art) art.style.display = ""; /* V18: sampul kembali tampil */
   setNpLoading(false);
 }
 function startYTTimer() {
@@ -2033,6 +2080,7 @@ function startYTTimer() {
     if (csSource !== "upload") syncCanvas(c, d);
     syncChord();
     msSyncPosition();
+    syncVisualMode(); /* V18: jaga SATU visual tetap benar */
   }, 300);
 }
 
@@ -3338,7 +3386,7 @@ refreshSpeedUI();
 var morePushed = false;
 function moreOpen() { var s = $("moresheet"); return !!(s && s.classList.contains("open")); }
 function openMore() {
-  refreshMoreUI();
+  try { refreshMoreUI(); } catch (e) {} /* V18: sheet harus tetap terbuka walau refresh gagal */
   showSheetEl($("moresheet"));
   try { if (!morePushed) { history.pushState({ nxPane: "more" }, ""); morePushed = true; } } catch (e) {}
 }
@@ -3441,10 +3489,18 @@ function setTrackUI(t) {
   $("np-title").textContent = t.title;
   $("np-artist").textContent = t.user.name;
   fillArt($("np-art"), t, "1000x1000");
-  /* V17: latar blur kartu = sampul lagu (Audius) / thumbnail (YouTube) */
+  /* V17: latar blur kartu = sampul lagu (Audius) / thumbnail (YouTube).
+     V18: rantai fallback — kalau maxresdefault 404, turun ke hq/mq, supaya
+     latar tidak pernah hitam polos karena satu URL gagal. */
   var bgImg = $("np-bg-img");
   if (bgImg) {
     var cands = artCandidates(t, "1000x1000");
+    var bi = 0;
+    bgImg.onerror = function () {
+      bi++;
+      if (bi < cands.length) { bgImg.src = cands[bi]; }
+      else { bgImg.removeAttribute("src"); }
+    };
     bgImg.src = cands.length ? cands[0] : "";
   }
   syncNpProg(0, t.duration || 0);
@@ -3453,7 +3509,7 @@ function setTrackUI(t) {
   mini.classList.add("show");
   mini.setAttribute("aria-hidden", "false");
   mini.removeAttribute("aria-disabled");
-  $("np").classList.toggle("yt", isYT(t));
+  syncVisualMode(t);
   refreshDlBtn();
   refreshFavUI();
   refreshChordBtn(t);
@@ -3498,12 +3554,12 @@ function markPlayingCards() {
     el.classList.toggle("playing", on);
     var eq = el.querySelector(".eq");
     if (eq && el.classList.contains("card")) {
-      eq.classList.toggle("paused", isYT(current) ? !ytPlaying : audio.paused);
+      eq.classList.toggle("paused", isYT(current) ? !ytIsPlaying() : audio.paused);
     }
   });
 }
 function syncPlayIcons() {
-  var playing = isYT(current) ? ytPlaying : !audio.paused;
+  var playing = isYT(current) ? ytIsPlaying() : !audio.paused;
   var icon = playing ? I.pause : I.play;
   $("mini-play").innerHTML = icon;
   $("np-play").innerHTML = npLoading ? '<span class="spinbig"></span>' : icon;
@@ -3652,11 +3708,11 @@ function togglePlay() {
   if (!current) return;
   if (isYT(current)) {
     if (!ytPlayer) { playYT(current); return; }
-    if (ytPlaying) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
+    if (ytIsPlaying()) { wasPlayingBeforeHide = false; ytPlayer.pauseVideo(); } else ytPlayer.playVideo();
     return;
   }
-  if (audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function () {}); }
-  else audio.pause();
+    if (audio.paused) { syncPlayIcons(); audio.play().catch(function () { }); }
+    else { wasPlayingBeforeHide = false; audio.pause(); }
 }
 
 audio.addEventListener("play", syncPlayIcons);
@@ -3697,6 +3753,7 @@ audio.addEventListener("timeupdate", function () {
   if (csSource !== "upload") syncCanvas(c, d);
   syncChord();
   msSyncPosition();
+  syncVisualMode(); /* V18: jaga SATU visual tetap benar */
 });
 /* V17: progress kartu Now Playing — bar tipis TANPA dot (FOTO 2).
    Isi + waktu jalan kiri + sisa "-m:ss" kanan. Ketuk/seret = seek. */
@@ -4326,7 +4383,8 @@ function msPlay() {
 }
 function msPause() {
   if (!current) return;
-  var playing = isYT(current) ? !!ytPlaying : !audio.paused;
+  wasPlayingBeforeHide = false; /* V18: jeda eksplisit (mis. dari lock screen) tidak memicu auto-resume */
+  var playing = isYT(current) ? ytIsPlaying() : !audio.paused;
   if (playing) togglePlay();
 }
 function msSeekTo(sec) {
@@ -4439,9 +4497,21 @@ function resyncPlaybackUI() {
 document.addEventListener("visibilitychange", function () {
   /* V17: Mode Lancar — jeda animasi dekoratif saat tab disembunyikan */
   document.documentElement.classList.toggle("nx-bg-paused", document.hidden && nxSmoothOn());
-  if (document.hidden) { flushListen(true); return; }
+  if (document.hidden) {
+    wasPlayingBeforeHide = current ? (isYT(current) ? ytIsPlaying() : !audio.paused) : false;
+    flushListen(true);
+    return;
+  }
   sleepTick(); /* waktu tidur berbasis timestamp: cek langsung saat kembali */
   resyncPlaybackUI();
+  /* V18: kalau lagu sedang jalan sebelum tab disembunyikan (mis. pemutar
+     YouTube di-pause sendiri oleh browser saat background), lanjutkan
+     otomatis saat kembali — dari posisi yang sama, tanpa reset. */
+  if (wasPlayingBeforeHide && current) {
+    wasPlayingBeforeHide = false;
+    if (isYT(current)) { if (ytPlayer && ytPlayer.playVideo) { try { ytPlayer.playVideo(); } catch (e) {} } }
+    else if (audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function () {}); }
+  }
 });
 
 /* ---------- waktu tidur ---------- */
