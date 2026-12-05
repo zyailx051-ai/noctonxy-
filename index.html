@@ -1791,7 +1791,7 @@ try {
     </div>
   </div>
 
-<script src="https://www.youtube.com/iframe_api"></script>
+<!-- V22: iframe_api dimuat dinamis oleh ensureYTApi (retry 3x + toast kalau gagal) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
@@ -2177,17 +2177,111 @@ function syncVisualMode(t) {
   var yw = $("yt-wrap"); if (yw) yw.classList.toggle("show", y);
   var art = $("np-art"); if (art) art.style.display = y ? "none" : "";
 }
+/* V22: pemuat API YouTube dinamis (ensureYTApi) — menggantikan SATU tag
+   <script> statis iframe_api yang gagalnya diam-diam. Dulu: kalau script
+   itu gagal dimuat, window.YT tidak pernah ada, playYT return diam-diam,
+   player tidak pernah dibuat, watchdog tidak pernah jalan, dan lagu mentok
+   0:00 tanpa pesan apa pun (video HP Zxleu 2026-12-05). Sekarang: loader
+   mencoba ulang (maks 3x, jeda 2 dtk), memberi toast jujur kalau gagal,
+   dan mencatat hasilnya ke diagnostik background (halaman Akun). */
+var ytApiState = "idle"; /* idle | loading | ready | failed */
+var ytApiQueue = []; /* callback yang menunggu API siap */
+var ytApiTries = 0, ytApiPollTimer = null;
+function ytApiSetReady() {
+  if (ytApiState === "ready") return;
+  ytApiState = "ready";
+  if (ytApiPollTimer) { clearInterval(ytApiPollTimer); ytApiPollTimer = null; }
+  bgDiagLog("YouTube", "API dimuat", true);
+  var q = ytApiQueue.slice(); ytApiQueue = [];
+  q.forEach(function (cb) { try { cb(true); } catch (e) {} });
+}
+function ytApiFail() {
+  ytApiState = "failed";
+  if (ytApiPollTimer) { clearInterval(ytApiPollTimer); ytApiPollTimer = null; }
+  bgDiagLog("YouTube", "API gagal dimuat", false);
+  toast("Pemutar YouTube gagal dimuat — cek koneksi ke YouTube, lalu coba lagi");
+  var q = ytApiQueue.slice(); ytApiQueue = [];
+  q.forEach(function (cb) { try { cb(false); } catch (e) {} });
+}
+function ytApiRetryOrFail() {
+  if (ytApiPollTimer) { clearInterval(ytApiPollTimer); ytApiPollTimer = null; }
+  if (ytApiState === "ready") return;
+  if (ytApiTries < 3) {
+    ytApiState = "idle";
+    setTimeout(function () { ensureYTApi(); }, 2000);
+  } else {
+    ytApiFail();
+  }
+}
+function ensureYTApi(cb) {
+  if (window.YT && window.YT.Player) { ytApiState = "ready"; if (cb) { try { cb(true); } catch (e) {} } return; }
+  if (cb) ytApiQueue.push(cb);
+  if (ytApiState === "loading") return; /* percobaan sudah jalan — antre saja */
+  if (ytApiState === "failed") ytApiTries = 0; /* ketukan baru = set percobaan baru */
+  ytApiState = "loading";
+  ytApiTries++;
+  var s = document.createElement("script");
+  s.src = "https://www.youtube.com/iframe_api";
+  s.async = true;
+  s.onload = function () {
+    /* onYouTubeIframeAPIReady biasanya menyusul tak lama; polling
+       pengaman menutupi kalau callback-nya terlewat. */
+    var waited = 0;
+    if (ytApiPollTimer) clearInterval(ytApiPollTimer);
+    ytApiPollTimer = setInterval(function () {
+      waited += 500;
+      if (window.YT && window.YT.Player) { ytApiSetReady(); return; }
+      if (waited >= 8000) ytApiRetryOrFail();
+    }, 500);
+  };
+  s.onerror = function () { ytApiRetryOrFail(); };
+  document.head.appendChild(s);
+}
+/* V22: pengawas penantian API — kalau API tidak siap-siap, beri tahu
+   pengguna sekali per lagu (jangan biarkan lagu diam di 0:00 tanpa pesan). */
+var ytPendingWatchTimer = null, ytPendingWatchVid = "";
+function startYtPendingWatch(track) {
+  if (ytPendingWatchVid === track.videoId && ytPendingWatchTimer) return;
+  stopYtPendingWatch();
+  ytPendingWatchVid = track.videoId;
+  ytPendingWatchTimer = setTimeout(function () {
+    ytPendingWatchTimer = null;
+    if (window.YT && window.YT.Player) return;
+    if (ytApiState === "failed") return; /* ytApiFail sudah memberi toast */
+    if (!current || !isYT(current) || current.videoId !== track.videoId) return;
+    if (!wantPlaying || pauseByUser) return;
+    bgDiagLog("YouTube", "API gagal dimuat", false);
+    toast("Pemutar YouTube belum siap — cek koneksi ke YouTube, lalu coba lagi");
+  }, 10000);
+}
+function stopYtPendingWatch() {
+  if (ytPendingWatchTimer) { clearTimeout(ytPendingWatchTimer); ytPendingWatchTimer = null; }
+  ytPendingWatchVid = "";
+}
 window.onYouTubeIframeAPIReady = function () {
+  ytApiSetReady();
   if (ytPending) playYT(ytPending);
 };
+/* mulai muat API di latar seperti tag statis dulu (dengan retry) */
+ensureYTApi();
 /* V7: sampul besar (np-stage) tetap tampil ala Spotify; player YouTube hanya
    preview kecil di bawahnya. Tombol "Video" memperbesar/memperkecil. */
 function playYT(track) {
   ytPending = track;
+  wantPlaying = true; pauseByUser = false; /* V22: ketuk lagu = niat putar —
+    harus dipasang DI SINI (bukan hanya di ytLoad) supaya pengawas
+    penantian API berani memberi toast saat API belum siap. */
   syncVisualMode(track); /* V18: SATU visual — sampul disembunyikan, pemutar tampil */
   refreshYtPoster();
-  if (!(window.YT && window.YT.Player)) return; /* API belum siap; dilanjutkan onYouTubeIframeAPIReady */
+  if (!(window.YT && window.YT.Player)) {
+    /* V22: JANGAN diam-diam — muat API (retry) + pengawas penantian 10 dtk */
+    startYtPendingWatch(track);
+    ensureYTApi(function (ok) { if (ok) playYT(track); });
+    return;
+  }
+  stopYtPendingWatch(); /* API siap — penantian selesai */
   if (!ytPlayer) {
+    try {
     ytPlayer = new window.YT.Player("yt-player", {
       width: "100%", height: "100%",
       playerVars: { playsinline: 1, rel: 0, controls: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, disablekb: 1, cc_load_policy: 0 },
@@ -2197,6 +2291,13 @@ function playYT(track) {
         onError: function () { ytPlaying = false; ytLoadFailed = true; wantPlaying = false; /* V20: video error = jangan diputar ulang penjaga */ setNpLoading(false); syncPlayIcons(); refreshYtPoster(); toast("Video ini tidak bisa diputar di sini."); }
       }
     });
+    } catch (e) {
+      /* V22: pembuatan player gagal — jangan biarkan ytPlayer setengah
+         jadi menghalangi percobaan berikut. */
+      ytPlayer = null; ytReady = false;
+      toast("Pemutar YouTube gagal dibuat, coba lagi");
+      return;
+    }
     return;
   }
   if (!ytReady) return; /* V18: pemutar belum siap — jangan panggil loadVideoById
@@ -2226,7 +2327,18 @@ function playYT(track) {
 function ytResume() {
   /* putar ulang YouTube dari posisi terakhir (bukan 0:00) */
   wantPlaying = true; pauseByUser = false;
-  if (ytPlayer && ytPlayer.playVideo) { try { ytPlayer.playVideo(); } catch (e) {} }
+  if (ytPlayer && ytPlayer.playVideo) {
+    try {
+      /* V22: video belum mulai (-1/5) → load dulu baru play, supaya
+         load keluar dari dalam gesture pemanggil kalau ada. */
+      var st = -1;
+      if (ytPlayer.getPlayerState) { try { st = ytPlayer.getPlayerState(); } catch (e) {} }
+      if ((st === -1 || st === 5) && ytPlayer.loadVideoById && current && current.videoId) {
+        try { ytPlayer.loadVideoById(current.videoId); } catch (e) {}
+      }
+      ytPlayer.playVideo();
+    } catch (e) {}
+  }
 }
 function guardYTResume() {
   /* dipanggil saat pemutar YouTube berpindah ke PAUSED */
@@ -2329,7 +2441,7 @@ function renderBgDiag() {
   var el = $("bg-diag"); if (!el) return;
   if (!bgDiag.length) { el.textContent = "Belum ada kejadian — lagu belum pernah di-pause browser di background."; return; }
   var paused = 0, resumed = 0;
-  bgDiag.forEach(function (e) { if (e.act === "di-pause browser") paused++; else if (e.ok) resumed++; });
+  bgDiag.forEach(function (e) { if (e.act === "di-pause browser") paused++; else if (e.ok && e.act === "berhasil diputar ulang") resumed++; }); /* V22: kejadian API ("API dimuat") tidak dihitung sebagai putar ulang */
   var last = bgDiag[bgDiag.length - 1];
   var t = "";
   try { t = new Date(last.ts).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }); } catch (e) {}
@@ -2337,6 +2449,9 @@ function renderBgDiag() {
 }
 function ytLoad(track) {
   if (!ytPlayer || !ytPlayer.loadVideoById) return;
+  stopYtPendingWatch(); /* V22: API siap + load jalan — penantian selesai */
+  /* V22: jam watchdog 12 dtk di-reset HANYA di load baru (bukan oleh togglePlay) */
+  ytWatchVid = track.videoId; ytWatchStart = Date.now();
   ytPlaying = false; /* V19: reset flag basi lagu sebelumnya SEBELUM load */
   ytLoadFailed = false;
   wantPlaying = true; pauseByUser = false; /* V20: load baru = niat putar */
@@ -2353,8 +2468,13 @@ function ytLoad(track) {
    Sekarang: cek state PLAYING + currentTime benar-benar maju. Kalau belum
    jalan: coba playVideo(); kalau masih belum: muat ulang video
    (loadVideoById lagi); kalau tetap gagal: toast jujur + ikon ke ▶. */
+var ytWatchStart = 0, ytWatchVid = ""; /* V22: jam absolut watchdog */
 function ytWatchdog(track) {
   if (ytWatchTimer) { clearTimeout(ytWatchTimer); ytWatchTimer = null; }
+  /* V22: jam 12 dtk absolut per pemuatan lagu. Dipasang di ytLoad;
+     kalau watchdog dipanggil tanpa ytLoad (mis. togglePlay), jangan
+     reset jam untuk lagu yang sama — hanya videoId baru yang mulai jam baru. */
+  if (ytWatchVid !== track.videoId) { ytWatchVid = track.videoId; ytWatchStart = Date.now(); }
   var tries = 0, reloads = 0, lastPos = -1;
   function playingWithProgress() {
     if (!ytIsPlaying()) return false;
@@ -2367,6 +2487,15 @@ function ytWatchdog(track) {
     if (ytLoadFailed) return; /* onError sudah memberi tahu */
     if (!wantPlaying || pauseByUser) return; /* V21: jeda eksplisit dihormati — jangan putar ulang */
     if (playingWithProgress()) { setNpLoading(false); return; }
+    /* V22: batas waktu absolut — 12 dtk tanpa progres nyata = gagal,
+       MESKIPUN tries di-reset oleh ketukan play berulang. */
+    if (Date.now() - ytWatchStart > 12000) {
+      ytPlaying = false;
+      wantPlaying = false; /* V20: video gagal = jangan diputar ulang penjaga */
+      setNpLoading(false); syncPlayIcons(); refreshYtPoster();
+      toast("Lagu gagal dimuat, coba lagi");
+      return;
+    }
     tries++;
     if (tries <= 2) {
       var st = -1;
@@ -4329,7 +4458,17 @@ function togglePlay() {
     if (!ytPlayer) { playYT(current); return; }
     /* V20: jeda eksplisit (tombol) vs putar — penjaga membacanya dari flag */
     if (ytIsPlaying()) { wasPlayingBeforeHide = false; pauseByUser = true; wantPlaying = false; ytPlayer.pauseVideo(); }
-    else { ytResume(); ytWatchdog(current); }
+    else {
+      /* V22: video belum mulai (-1/5/0) → loadVideoById DULU dari dalam
+         gesture ketukan ini (load dari luar gesture bisa diblokir
+         kebijakan autoplay Chrome), baru play. */
+      var st2 = -1;
+      if (ytPlayer && ytPlayer.getPlayerState) { try { st2 = ytPlayer.getPlayerState(); } catch (e) {} }
+      if ((st2 === -1 || st2 === 5 || st2 === 0) && ytPlayer && ytPlayer.loadVideoById) {
+        try { ytPlayer.loadVideoById(current.videoId); } catch (e) {}
+      }
+      ytResume(); ytWatchdog(current);
+    }
     return;
   }
     if (audio.paused) { wantPlaying = true; pauseByUser = false; syncPlayIcons(); audio.play().catch(function () { }); }
