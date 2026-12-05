@@ -79,6 +79,7 @@ module.exports = async function handler(req, res) {
         id: v.id,
         title: decodeEnt(v.snippet.title || "Video YouTube"),
         author: decodeEnt(String(v.snippet.channelTitle || "YouTube").replace(/ - Topic$/, "")),
+        channelId: v.snippet.channelId || null, /* V23 (G): profil kreator */
         duration: parseDuration(v.contentDetails && v.contentDetails.duration)
       };
     });
