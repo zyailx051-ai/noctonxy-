@@ -123,6 +123,10 @@ try {
 
   /* artwork box: initials placeholder lives behind the img */
   .art{position:relative;overflow:hidden;background:#17171a;flex:0 0 auto;border-radius:14px}
+  /* V19: blurred-fill di belakang sampul — salinan gambar yang sama yang
+     di-blur + digelapkan, supaya wadah sampul selalu terisi penuh tanpa
+     zoom agresif (zoom 110%x140% dulu memotong teks sampul). */
+  .art-fill{position:absolute;inset:-14px;background-size:cover;background-position:center;filter:blur(18px) brightness(.55) saturate(1.25);pointer-events:none}
   .art .ph{
     position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
     background:linear-gradient(145deg,#26262b,#101013);color:rgba(255,255,255,.85);
@@ -356,7 +360,7 @@ try {
     box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.28)}
   .npc2-visual{position:relative;width:100%}
   #np .npc2-visual .bigart{width:100%;height:190px;aspect-ratio:auto;border-radius:14px;box-shadow:none}
-  #np .npc2-visual .bigart img{top:-20%;left:-5%;width:110%;height:140%;transform:rotate(-7deg)}
+  #np .npc2-visual .bigart img{top:0;left:0;width:100%;height:100%;object-fit:cover;transform:rotate(-7deg)}
   .npc2-meta{display:flex;align-items:flex-start;gap:10px;margin-top:12px}
   .npc2-t{flex:1;min-width:0;text-align:left}
   .npc2-t h2{font-size:20px;font-weight:800;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;word-break:break-word}
@@ -371,6 +375,17 @@ try {
   .npc2-ctl .play svg{width:26px;height:26px}
   .npc2-fav.on{color:#ffd60a}
   .npc2-fav.on svg{fill:currentColor}
+  /* V19: baris aksi DI BAWAH kartu kaca NP — Lirik / 1× / Unduh / Kartu /
+     Chord. 5 tombol sama lebar, satu baris, tanpa scroll. Chord hanya
+     muncul kalau lagu cocok dengan bank (kalau tidak, 4 lainnya melebar). */
+  .np-actions{display:flex;gap:6px;margin-top:10px}
+  .np-act{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:10.5px;font-weight:700}
+  .np-act .na-ic{display:flex}
+  .np-act .na-ic svg{width:20px;height:20px}
+  .np-act .na-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .np-act:active{transform:scale(.95)}
+  .np-act.on{background:rgba(255,255,255,.16)}
+  .np-act.hide{display:none}
   /* V14: baris menu garis tiga di dalam sheet — ikon + label + sub status. */
   .mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:0 14px;border-radius:16px;font-size:16px;font-weight:600;text-align:left;transition:background .2s ease}
   .mrow:active{background:rgba(255,255,255,.08)}
@@ -513,6 +528,11 @@ try {
     border-radius:26px;padding:10px;transform:translateY(calc(100% + 30px));transition:transform .5s var(--ease);
   }
   .sheet.open{transform:none}
+  /* V19: sheet "..." HARUS opaque — dulu kaca tembus (judul/progress/video
+     di belakangnya menumpuk dengan baris menu, VIDEO 3). Latar solid
+     #141414; blur .glass yang tersisa tidak berpengaruh karena tidak ada
+     yang tembus. TANPA blur-latar baru (hitungan tetap 4). */
+  #moresheet{background:#141414}
   .sheet .stitle{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-align:center;padding:10px 0 6px}
   #sheet .head{display:flex;align-items:center;gap:12px;padding:10px 10px 12px;border-bottom:1px solid var(--stroke-soft);margin-bottom:6px}
   #sheet .head .art{width:46px;height:46px;border-radius:10px}
@@ -737,26 +757,36 @@ try {
   @media (max-height:680px){
     #np .inner{padding-top:8px}
     #np .npc2-visual .bigart{height:170px}
-    .npc2-meta{margin-top:10px}
+    .npc2-card{padding:12px}
+    .npc2-meta{margin-top:8px}
     .npc2-prog{margin-top:10px}
-    .npc2-ctl{margin-top:10px}
+    .npc2-ctl{margin-top:8px}
     .npc2-ctl .play{width:52px;height:52px}
     .npc2-ctl .iconbtn{width:40px;height:40px}
+    .npc2-card .npc2-vol{margin-top:8px}
+    .npc2-card .npc2-out{margin-top:8px}
+    .np-cardwrap{padding:4px 0 2px}
   }
   /* V17: layar sangat pendek (mis. 320x568) — ketatkan jarak + tombol
      supaya Now Playing tetap muat satu layar tanpa scroll vertikal.
      Pemutar YouTube tetap 200px (batas minimal aturan YouTube). */
   @media (max-height:600px){
-    #np .inner{padding-top:6px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
-    #np .grab{margin:0 auto 6px}
-    #np .top .iconbtn{width:36px;height:36px}
-    #np .npc2-visual .bigart{height:160px}
+    #np .inner{padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+    #np .grab{margin:0 auto 4px}
+    #np .top .iconbtn{width:30px;height:30px}
+    #np .npc2-visual .bigart{height:150px}
+    .npc2-card{padding:10px}
     .npc2-meta{margin-top:8px}
-    .npc2-t h2{font-size:18px}
+    .npc2-t h2{font-size:17px}
     .npc2-prog{margin-top:8px}
-    .npc2-ctl{margin-top:8px}
-    .npc2-ctl .play{width:48px;height:48px}
+    .npc2-ctl{margin-top:6px}
+    .npc2-ctl .play{width:44px;height:44px}
     .npc2-ctl .iconbtn{width:38px;height:38px}
+    .npc2-card .npc2-vol{margin-top:6px}
+    .npc2-card .npc2-out{margin-top:8px;padding:7px 20px;font-size:13px}
+    .np-cardwrap{padding:2px 0}
+    .np-actions{margin-top:8px}
+    .np-act{padding:6px 2px 5px}
   }
   /* ============ V11 ============ */
   /* anti-lag: bar bawah (#mini, #tabs) tanpa blur — latar solid translusen +
@@ -828,10 +858,12 @@ try {
   .cv-wave{width:100%;max-width:520px;margin:0 auto;border-radius:26px;overflow:hidden;background:radial-gradient(120% 140% at 50% 0%,#17171b 0%,#050506 70%);padding:18px 0}
   .cv-wave.has-bg{background-size:cover;background-position:center;box-shadow:inset 0 0 0 9999px rgba(0,0,0,.72)}
   .cvw-card{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:stretch;margin:0 16px;padding:16px;border-radius:24px;
-    background-color:rgba(30,30,34,.55);
-    background-image:linear-gradient(135deg,rgba(255,255,255,calc(.20*var(--cs-glass,1))),rgba(255,255,255,calc(.03*var(--cs-glass,1))) 45%,rgba(255,255,255,calc(.08*var(--cs-glass,1)))),rgba(30,30,34,calc(.55*var(--cs-glass,1)));
-    border:1px solid rgba(255,255,255,.28);
-    box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.3)}
+    /* V19: kaca Waveform TERANG seperti FOTO 4 (perak silver-gray, dulu
+       gelap nyaris hitam). Tetap kaca + terbaca; tanpa blur-latar. */
+    background-color:rgba(148,154,166,.55);
+    background-image:linear-gradient(135deg,rgba(255,255,255,calc(.42*var(--cs-glass,1))),rgba(255,255,255,calc(.10*var(--cs-glass,1))) 45%,rgba(255,255,255,calc(.20*var(--cs-glass,1)))),rgba(148,154,166,calc(.55*var(--cs-glass,1)));
+    border:1px solid rgba(255,255,255,.45);
+    box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45)}
   .cvw-art{height:100%;aspect-ratio:1/1;border-radius:12px;min-height:150px}
   .cvw-right{display:flex;flex-direction:column;gap:10px;min-width:0}
   .cvw-meta h3{font-size:18px;font-weight:800;color:var(--cs-text,#fff);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;word-break:break-word}
@@ -847,8 +879,10 @@ try {
   .cvw-prog i{display:block;height:100%;width:0;background:var(--cs-accent,#fff);border-radius:3px}
   .cvw-ctl{display:flex;align-items:center;justify-content:center;gap:26px}
   .cvw-ctl .iconbtn{width:44px;height:44px}
-  .cvw-ctl .play{width:56px;height:56px;background:#fff;color:#000}
-  .cvw-ctl .play svg{width:24px;height:24px}
+  /* V19: kontrol Waveform = ikon POLOS seperti FOTO 4 (tanpa lingkaran
+     putih), seukuran ikon lain, jeda tepat di tengah grup. */
+  .cvw-ctl .play{width:44px;height:44px;background:transparent;color:#fff}
+  .cvw-ctl .play svg{width:28px;height:28px}
 
   /* ---- Canvas Portrait (Foto 4, portrait) ---- */
   .cv-port{position:relative;width:100%;max-width:340px;margin:0 auto;border-radius:26px;overflow:hidden;background:#0a0a0c}
@@ -861,7 +895,7 @@ try {
     border:1px solid rgba(255,255,255,.22);
     box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.28)}
   .cvp-art{width:100%;height:190px;border-radius:14px}
-  .cs-preview .cvp-art img{top:-20%;bottom:auto;left:-5%;right:auto;width:110%;height:140%;transform:rotate(-7deg)}
+  #cv-port .cvp-art img{top:0;left:0;width:100%;height:100%;object-fit:cover;transform:rotate(-7deg)}
   .cvp-meta{display:flex;align-items:flex-start;gap:10px;margin-top:12px}
   .cvp-t{flex:1;min-width:0}
   .cvp-t h3{font-size:20px;font-weight:800;color:var(--cs-text,#fff);text-transform:uppercase;letter-spacing:.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;word-break:break-word}
@@ -879,11 +913,16 @@ try {
   .cvp-prog{height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:12px;overflow:hidden}
   .cvp-prog i{display:block;height:100%;width:0;background:var(--cs-accent,#fff);border-radius:3px}
   .cvp-times{display:flex;justify-content:space-between;font-size:12px;color:var(--dimmer);margin-top:5px;font-variant-numeric:tabular-nums}
-  .cvp-ctl{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;justify-items:center;gap:14px;margin-top:12px;padding:0 4px}
-  .cvp-ctl .fav{justify-self:start}
-  .cvp-ctl .iconbtn{width:42px;height:42px}
-  .cvp-ctl .play{width:56px;height:56px;background:#fff;color:#000}
-  .cvp-ctl .play svg{width:26px;height:26px}
+  /* V19: kontrol Portrait = ikon POLOS seperti FOTO 3 (tanpa lingkaran
+     putih), semua seukuran, jeda TEPAT di tengah kartu. Dulu grid 5 kolom
+     (V18) tidak jalan di live (foto: jeda geser +24px ke kanan) — sekarang
+     flex tengah + bintang absolut kiri: 3 tombol tengah sama lebar ->
+     jeda persis di 50% lebar kartu. Hanya canvas; NP tetap lingkaran putih. */
+  .cvp-ctl{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;margin-top:12px;padding:0 4px}
+  .cvp-ctl .fav{position:absolute;left:4px;top:50%;transform:translateY(-50%)}
+  .cvp-ctl .iconbtn{width:44px;height:44px}
+  .cvp-ctl .play{width:44px;height:44px;background:transparent;color:#fff}
+  .cvp-ctl .play svg{width:28px;height:28px}
   .cvp-ctl .fav.on{color:#ffd60a}
   .cvp-ctl .fav.on svg{fill:currentColor}
   .cvp-vol{display:flex;align-items:center;gap:10px;margin-top:12px;color:#fff}
@@ -948,15 +987,26 @@ try {
   .cs-pick[hidden]{display:none}
   #cs-stage .cs-preview{display:none}
   #canvasreview .cs-preview{display:block}
-  .cr-review-btn{width:100%;justify-content:center;margin-top:16px;min-height:52px;font-size:16px}
+  .cr-review-btn{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;width:100%;justify-content:center;margin-top:16px;min-height:52px;font-size:16px;box-shadow:0 10px 28px rgba(0,0,0,.65)}
   #canvasreview{position:fixed;inset:0;z-index:68;background:#000;display:none;overflow-y:auto;overscroll-behavior:contain}
+  /* V19: latar Review Portrait = blur sampul seperti FOTO 3 (dulu hitam
+     polos). Waveform tetap hitam (tanpa kelas cr-port). */
+  .cr-bg{position:absolute;inset:0;overflow:hidden;display:none;pointer-events:none}
+  .cr-bg img{width:100%;height:100%;object-fit:cover;filter:blur(28px) brightness(.45) saturate(1.3);transform:scale(1.6)}
+  .cr-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 45%,rgba(0,0,0,.15),rgba(0,0,0,.5))}
+  #canvasreview.cr-port .cr-bg{display:block}
+  #canvasreview .cr-stage,#canvasreview .cr-actions{position:relative;z-index:1}
   #canvasreview.open{display:flex;flex-direction:column}
   .cr-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;background:rgba(0,0,0,.85)}
   .cr-head h2{flex:1;text-align:center;font-size:17px;font-weight:800}
   .cr-head .iconbtn{flex:0 0 auto}
   .cr-stage{flex:0 0 auto;width:100%;max-width:720px;margin:auto;padding:12px 20px}
   .cr-actions{flex:0 0 auto;width:100%;padding:12px 16px calc(28px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto;display:flex;gap:10px}
-  #cr-actions #cs-act-btns{flex:1;min-width:0}
+  #cr-actions #cs-act-btns{flex:1;min-width:0;justify-content:center}
+  /* V19: tombol Review KECIL (pill + ikon), tetap pinned di paling bawah */
+  #cr-actions{justify-content:center}
+  #cr-actions #cs-act-btns .btn{flex:0 0 auto;min-height:40px;padding:0 16px;font-size:13.5px;border-radius:999px;gap:6px}
+  #cr-actions #cs-act-btns .btn svg{width:17px;height:17px}
   .cr-actions .btn{flex:1;margin-top:0;justify-content:center;padding:0 10px;white-space:nowrap}
   @media (max-width:560px){
     /* V17: Waveform TETAP landscape di layar sempit (tiruin FOTO 4) —
@@ -968,13 +1018,14 @@ try {
     .cvw-meta h3{font-size:14px}
     .cvw-box{min-height:44px;padding:8px 10px}
     .cvw-ctl{gap:18px}
-    .cvw-ctl .iconbtn{width:32px;height:32px}
+    .cvw-ctl .iconbtn{width:40px;height:40px}
     .cvw-ctl .play{width:40px;height:40px}
-    .cvw-ctl .play svg{width:20px;height:20px}
+    .cvw-ctl .play svg{width:26px;height:26px}
     .cvp-card{margin:5% 5%;padding:14px}
+    .cvp-ctl{gap:14px}
     .cvp-ctl .iconbtn{width:40px;height:40px}
-    .cvp-ctl .play{width:54px;height:54px}
-    .cvp-ctl .play svg{width:24px;height:24px}
+    .cvp-ctl .play{width:40px;height:40px}
+    .cvp-ctl .play svg{width:26px;height:26px}
     .cs-pick{padding:12px 16px 16px}
   }
   @media (max-width:340px){
@@ -987,7 +1038,7 @@ try {
     .cvp-prog{margin-top:10px}
     .cvp-ctl{margin-top:10px}
     .cvp-ctl .iconbtn{width:38px;height:38px}
-    .cvp-ctl .play{width:48px;height:48px}
+    .cvp-ctl .play{width:38px;height:38px}
     .cvp-vol{margin-top:10px}
     .cvp-out{margin-top:10px}
     .cvw-art{width:96px;height:96px}
@@ -1191,6 +1242,13 @@ try {
         </div>
         <button class="cvp-out npc2-out" id="np2-out" type="button"><span id="np2-out-ic"></span><span id="np2-out-lbl">iPhone</span></button>
       </div>
+    </div>
+    <div class="np-actions" id="np-actions">
+      <button class="np-act" id="np-act-lyrics" type="button"><span class="na-ic"></span><span class="na-lbl">Lirik</span></button>
+      <button class="np-act" id="np-act-speed" type="button"><span class="na-ic"></span><span class="na-lbl" id="np-act-speed-lbl">1×</span></button>
+      <button class="np-act" id="np-act-dl" type="button"><span class="na-ic"></span><span class="na-lbl" id="np-act-dl-lbl">Unduh</span></button>
+      <button class="np-act" id="np-act-card" type="button"><span class="na-ic"></span><span class="na-lbl">Kartu</span></button>
+      <button class="np-act" id="np-act-chord" type="button"><span class="na-ic"></span><span class="na-lbl">Chord</span></button>
     </div>
     <div class="yt-load" id="yt-load" aria-hidden="true"><span class="ring"></span><span>Memuat lagu…</span></div>
 
@@ -1582,6 +1640,7 @@ try {
 
   <!-- Review Canvas layar penuh (V16) -->
   <div id="canvasreview" aria-hidden="true">
+    <div class="cr-bg" id="cr-bg"></div>
     <div class="cr-head">
       <button class="iconbtn" id="cr-back" aria-label="Kembali"></button>
       <h2>Review Canvas</h2>
@@ -1883,6 +1942,24 @@ function fillArt(el, track, size, low) {
   img.src = cands[0];
   el.appendChild(img);
 }
+/* V19: blurred-fill — isi wadah sampul dengan salinan gambar yang sama
+   (blur + gelap) DI BELAKANG sampul, supaya tidak ada bar magenta di tepi
+   dan teks sampul tidak terpotong zoom. Dipakai sampul NP (Audius) +
+   sampul Portrait canvas. */
+function addArtFill(el, track, size) {
+  if (!el || !track) return;
+  var old = el.querySelector(".art-fill"); if (old) old.remove();
+  var cands = artCandidates(track, size || "480x480");
+  if (!cands.length) return;
+  var d = document.createElement("div");
+  d.className = "art-fill";
+  el.insertBefore(d, el.firstChild);
+  var i = 0, im = new Image();
+  im.referrerPolicy = "no-referrer";
+  im.onerror = function () { i++; if (i < cands.length) im.src = cands[i]; else d.remove(); };
+  im.onload = function () { d.style.backgroundImage = 'url("' + im.src.replace(/"/g, "") + '")'; };
+  im.src = cands[0];
+}
 
 /* ---------------- animasi muncul saat scroll: item naik dari bawah begitu masuk
    layar. Ringan — hanya transform + opacity, sekali per item, tanpa blur. ------- */
@@ -1946,15 +2023,21 @@ var sheetTrack = null, sheetCtx = null;
 var audio = $("audio");
 
 /* ---------------- YouTube player (pemutar resmi, selalu terlihat saat video jalan) ---------------- */
-var ytPlayer = null, ytPlaying = false, ytTimer = null, ytPending = null, ytReady = false, ytWatchTimer = null, wasPlayingBeforeHide = false;
-/* V18: status putar YouTube yang jujur — pakai state asli pemutar (PLAYING=1 /
-   BUFFERING=3) kalau tersedia, jatuh ke flag ytPlaying. Flag lama bisa basi
-   kalau load gagal / error tanpa state-change. */
+var ytPlayer = null, ytPlaying = false, ytTimer = null, ytPending = null, ytReady = false, ytWatchTimer = null, wasPlayingBeforeHide = false, ytLoadFailed = false;
+/* V19: status putar YouTube yang JUJUR — hanya state PLAYING (1) yang
+   dihitung jalan. BUFFERING (3) BUKAN jalan: video yang mentok buffering
+   sebelumnya dikira jalan (ikon jeda tampil, watchdog keluar, poster
+   hilang) padahal tidak ada suara dan progres 0:00. */
 function ytIsPlaying() {
   if (ytPlayer && ytPlayer.getPlayerState) {
-    try { var s = ytPlayer.getPlayerState(); return s === 1 || s === 3; } catch (e) {}
+    try { return ytPlayer.getPlayerState() === 1; } catch (e) {}
   }
   return !!ytPlaying;
+}
+/* posisi putar YouTube saat ini (untuk verifikasi progres nyata) */
+function ytCurPos() {
+  if (ytPlayer && ytPlayer.getCurrentTime) { try { return ytPlayer.getCurrentTime() || 0; } catch (e) {} }
+  return 0;
 }
 /* V18: SATU visual — mode visual diturunkan dari lagu saat ini (satu sumber
    kebenaran): lagu YouTube = hanya pemutar video, lagu Audius = hanya sampul.
@@ -1984,7 +2067,7 @@ function playYT(track) {
       events: {
         onReady: function () { ytReady = true; if (ytPending) { var t = ytPending; ytPending = null; ytLoad(t); } },
         onStateChange: onYTState,
-        onError: function () { ytPlaying = false; setNpLoading(false); refreshYtPoster(); toast("Video ini tidak bisa diputar di sini."); }
+        onError: function () { ytPlaying = false; ytLoadFailed = true; setNpLoading(false); syncPlayIcons(); refreshYtPoster(); toast("Video ini tidak bisa diputar di sini."); }
       }
     });
     return;
@@ -1996,32 +2079,77 @@ function playYT(track) {
 }
 function ytLoad(track) {
   if (!ytPlayer || !ytPlayer.loadVideoById) return;
+  ytPlaying = false; /* V19: reset flag basi lagu sebelumnya SEBELUM load */
+  ytLoadFailed = false;
   ytPlayer.loadVideoById(track.videoId);
   if (ytPlayer.setVolume) { try { ytPlayer.setVolume(Math.round(getCanvasVol() * 100)); } catch (e) {} }
   refreshYtPoster(); /* poster tampil selama video belum jalan */
   startYTTimer();
-  ytWatchdog(track); /* V18: pastikan video benar-benar jalan */
+  syncPlayIcons();
+  ytWatchdog(track); /* V19: pastikan video benar-benar jalan (cek progres) */
 }
-/* V18: pengawas pemutaran YouTube — kalau video tidak kunjung jalan
-   (autoplay tertahan / load macet), coba playVideo() sekali; kalau tetap
-   tidak jalan, beri tahu pengguna dengan jujur. BUFFERING tidak dihitung
-   gagal (video sedang berusaha jalan). */
+/* V19: pengawas pemutaran YouTube — verifikasi PROGRES NYATA, bukan cuma
+   state. Dulu: BUFFERING dikira jalan, flag basi dikira jalan, watchdog
+   keluar tanpa cek currentTime -> lagu mentok 0:00 diam-diam (VIDEO 1).
+   Sekarang: cek state PLAYING + currentTime benar-benar maju. Kalau belum
+   jalan: coba playVideo(); kalau masih belum: muat ulang video
+   (loadVideoById lagi); kalau tetap gagal: toast jujur + ikon ke ▶. */
 function ytWatchdog(track) {
   if (ytWatchTimer) { clearTimeout(ytWatchTimer); ytWatchTimer = null; }
-  var tries = 0;
+  var tries = 0, reloads = 0, lastPos = -1;
+  function playingWithProgress() {
+    if (!ytIsPlaying()) return false;
+    var p = ytCurPos();
+    if (lastPos < 0) { lastPos = p; return p > 0.2; }
+    return p > lastPos + 0.05;
+  }
   function check() {
     if (!current || !isYT(current) || current.videoId !== track.videoId) return;
-    if (ytIsPlaying()) { setNpLoading(false); return; }
+    if (ytLoadFailed) return; /* onError sudah memberi tahu */
+    if (playingWithProgress()) { setNpLoading(false); return; }
     tries++;
-    if (tries === 1) {
-      try { if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo(); } catch (e) {}
-      ytWatchTimer = setTimeout(check, 4000);
+    if (tries <= 2) {
+      var st = -1;
+      if (ytPlayer && ytPlayer.getPlayerState) { try { st = ytPlayer.getPlayerState(); } catch (e) {} }
+      try {
+        if ((st === -1 || st === 5 || st === 0) && reloads < 2) {
+          reloads++;
+          if (ytPlayer && ytPlayer.loadVideoById) ytPlayer.loadVideoById(track.videoId);
+        } else if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo();
+      } catch (e) {}
+      ytWatchTimer = setTimeout(check, 3000);
       return;
     }
+    /* gagal jujur: jangan diam-diam mentok di jeda 0:00 */
+    ytPlaying = false;
     setNpLoading(false); syncPlayIcons(); refreshYtPoster();
-    toast("Video ini tidak bisa diputar di sini. Coba lagu lain ya.");
+    toast("Lagu gagal dimuat, coba lagi");
   }
-  ytWatchTimer = setTimeout(check, 4000);
+  ytWatchTimer = setTimeout(check, 3000);
+}
+/* V19: pengawas pemutaran Audius — kalau audio tidak jalan dalam beberapa
+   detik (play() ditolak / src macet), coba play() lagi sekali; kalau tetap
+   gagal, toast jujur + ikon kembali ke ▶. */
+var auWatchTimer = null, auFailed = false;
+function auWatchdog() {
+  if (auWatchTimer) { clearTimeout(auWatchTimer); auWatchTimer = null; }
+  var tries = 0, lastPos = -1;
+  function check() {
+    if (!current || isYT(current)) return;
+    if (auFailed) return; /* error handler sudah memberi tahu */
+    if (!audio.paused && (audio.currentTime || 0) > lastPos + 0.05) { setNpLoading(false); return; }
+    lastPos = audio.currentTime || 0;
+    tries++;
+    if (tries === 1) {
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () {});
+      auWatchTimer = setTimeout(check, 3000);
+      return;
+    }
+    setNpLoading(false); syncPlayIcons();
+    toast("Lagu gagal diputar. Coba lagu lain ya.");
+  }
+  auWatchTimer = setTimeout(check, 3000);
 }
 /* V14: poster saat jeda — thumbnail video menutupi pemutar supaya UI jeda
    YouTube (bar judul, tombol pause besar, bagikan/Tonton Nanti, logo)
@@ -2036,6 +2164,7 @@ function refreshYtPoster() {
       img.setAttribute("data-vid", current.videoId);
       img.onerror = function () {
         if (img.src.indexOf("maxresdefault") >= 0) img.src = "https://i.ytimg.com/vi/" + current.videoId + "/hqdefault.jpg";
+        else if (img.src.indexOf("hqdefault") >= 0) img.src = "https://i.ytimg.com/vi/" + current.videoId + "/mqdefault.jpg";
       };
       img.src = "https://i.ytimg.com/vi/" + current.videoId + "/maxresdefault.jpg";
     }
@@ -2046,6 +2175,7 @@ function refreshYtPoster() {
 function onYTState(e) {
   if (!window.YT) return;
   if (e.data === window.YT.PlayerState.PLAYING) { ytPlaying = true; setNpLoading(false); syncPlayIcons(); refreshYtPoster(); startYTTimer(); syncVisualMode(); if (ytWatchTimer) { clearTimeout(ytWatchTimer); ytWatchTimer = null; } }
+  else if (e.data === window.YT.PlayerState.BUFFERING) { ytPlaying = false; setNpLoading(true); refreshYtPoster(); syncVisualMode(); }
   else if (e.data === window.YT.PlayerState.PAUSED) { ytPlaying = false; setNpLoading(false); syncPlayIcons(); refreshYtPoster(); syncVisualMode(); }
   else if (e.data === window.YT.PlayerState.ENDED) { ytPlaying = false; refreshYtPoster(); nextTrack(true); }
 }
@@ -3338,6 +3468,23 @@ $("np-play").innerHTML = I.play;
 $("np-next").innerHTML = I.next;
 $("np-prev").innerHTML = I.prev;
 $("np2-fav").innerHTML = I.star;
+/* V19: ikon + wiring baris aksi bawah kartu NP */
+(function () {
+  var icons = [["np-act-lyrics", "lyrics"], ["np-act-speed", "gauge"], ["np-act-dl", "dl"], ["np-act-card", "card"], ["np-act-chord", "chord"]];
+  icons.forEach(function (pair) {
+    var b = $(pair[0]); if (b) { var ic = b.querySelector(".na-ic"); if (ic) ic.innerHTML = I[pair[1]] || ""; }
+  });
+})();
+$("np-act-lyrics").addEventListener("click", function () { if (lyricsModeOn()) closeLyrics(); else openLyrics(); });
+$("np-act-speed").addEventListener("click", function () { refreshSpeedUI(); showSheetEl($("speedsheet")); });
+$("np-act-dl").addEventListener("click", function () {
+  if (!current) return;
+  if (isYT(current)) { toast("Video YouTube tidak bisa diunduh"); return; }
+  downloadTrack(current);
+  refreshDlBtn();
+});
+$("np-act-card").addEventListener("click", function () { cardMode = !cardMode; store.set("cardmode", cardMode); applyCardMode(); });
+$("np-act-chord").addEventListener("click", function () { openChord(); });
 $("np2-vol-ic1").innerHTML = I.speaker;
 $("np2-vol-ic2").innerHTML = I.speaker;
 $("np2-out-ic").innerHTML = I.speaker;
@@ -3350,6 +3497,7 @@ var SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 var curRate = 1;
 function refreshSpeedUI() {
   var sub = $("more-speed-sub"); if (sub) sub.textContent = fmtRate(curRate);
+  var sb = $("np-act-speed-lbl"); if (sb) sb.textContent = fmtRate(curRate);
   Array.prototype.forEach.call($("speed-list").children, function (row) {
     var on = parseFloat(row.getAttribute("data-rate")) === curRate;
     row.querySelector(".tick").innerHTML = on ? I.check : "";
@@ -3408,17 +3556,15 @@ function cycleNpRepeat() {
 function buildMoreList() {
   var box = $("more-list");
   if (!box || box.children.length) return;
+  /* V19: sheet "..." hanya berisi 5 fungsi SISANYA (Acak, Ulang, Antrean,
+     Waktu tidur, FX). Lirik / Kecepatan / Unduh / Kartu / Chord pindah ke
+     baris aksi di bawah kartu NP — tanpa duplikasi. */
   var defs = [
-    { id: "more-lyrics", ic: "lyrics", lbl: "Lirik", sub: "" },
-    { id: "more-speed", ic: "gauge", lbl: "Kecepatan", sub: "1×" },
     { id: "more-shuffle", ic: "shuffle", lbl: "Acak", sub: "Mati" },
     { id: "more-repeat", ic: "repeat", lbl: "Ulang", sub: "Mati" },
     { id: "more-queue", ic: "queue", lbl: "Antrean", sub: "Kosong" },
     { id: "more-sleep", ic: "clock", lbl: "Waktu tidur", sub: "Mati" },
-    { id: "more-fx", ic: "fx", lbl: "FX", sub: "Normal" },
-    { id: "more-card", ic: "card", lbl: "Kartu", sub: "" },
-    { id: "more-chord", ic: "chord", lbl: "Chord", sub: "" },
-    { id: "more-dl", ic: "dl", lbl: "Unduh", sub: " " }
+    { id: "more-fx", ic: "fx", lbl: "FX", sub: "Normal" }
   ];
   defs.forEach(function (d) {
     var b = document.createElement("button");
@@ -3427,27 +3573,15 @@ function buildMoreList() {
       (d.sub !== "" ? '<span class="m-sub" id="' + d.id + '-sub">' + d.sub + "</span>" : "");
     box.appendChild(b);
   });
-  $("more-lyrics").addEventListener("click", function () { closeMore(); if (lyricsModeOn()) closeLyrics(); else openLyrics(); });
-  $("more-speed").addEventListener("click", function () { closeMore(); refreshSpeedUI(); showSheetEl($("speedsheet")); });
   $("more-shuffle").addEventListener("click", toggleNpShuffle);
   $("more-repeat").addEventListener("click", cycleNpRepeat);
   $("more-queue").addEventListener("click", function () { closeMore(); openQueue(); });
   $("more-sleep").addEventListener("click", function () { closeMore(); buildSleepList(); showSheetEl($("sleepsheet")); });
   $("more-fx").addEventListener("click", function () { closeMore(); buildFxList(); showSheetEl($("fxsheet")); });
-  $("more-card").addEventListener("click", function () { closeMore(); cardMode = !cardMode; store.set("cardmode", cardMode); applyCardMode(); });
-  $("more-chord").addEventListener("click", function () { closeMore(); openChord(); });
-  $("more-dl").addEventListener("click", function () {
-    if (!current) return;
-    if (isYT(current)) { toast("Video YouTube tidak bisa diunduh"); return; }
-    downloadTrack(current);
-    refreshDlBtn();
-  });
 }
 function refreshMoreUI() {
   buildMoreList();
   refreshQueueUI(); refreshSleepUI(); refreshFxUI();
-  var lr = $("more-lyrics"); if (lr) lr.classList.toggle("on", lyricsModeOn());
-  var sp = $("more-speed-sub"); if (sp) sp.textContent = fmtRate(curRate);
   var sh = $("more-shuffle");
   if (sh) { sh.classList.toggle("on", !!shuffle); var s1 = $("more-shuffle-sub"); if (s1) s1.textContent = shuffle ? "Nyala" : "Mati"; }
   var rp = $("more-repeat");
@@ -3461,18 +3595,23 @@ $("speed-cancel").addEventListener("click", hideSheets);
 /* ----- favorite + download (baris sheet + bintang kartu) ----- */
 function isDownloaded(id) { return downloads.some(function (d) { return d.id === id; }); }
 function refreshDlBtn() {
+  /* V19: status unduh tampil di baris aksi bawah NP (baris "..." sudah
+     tidak punya Unduh lagi). more-dl dipertahankan kalau masih ada. */
   var row = $("more-dl");
-  if (!row) return;
-  var lbl = row.querySelector(".m-lbl"), sub = $("more-dl-sub");
-  if (!current) { if (lbl) lbl.textContent = "Unduh"; if (sub) sub.textContent = ""; row.classList.remove("on"); return; }
-  if (isYT(current)) { if (lbl) lbl.textContent = "Unduh"; if (sub) sub.textContent = "Video YouTube"; row.classList.remove("on"); return; }
-  if (downloading[current.id]) {
-    if (lbl) lbl.textContent = "Unduh"; if (sub) sub.textContent = "Mengunduh…"; row.classList.remove("on");
-  } else if (isDownloaded(current.id)) {
-    if (lbl) lbl.textContent = "Unduh"; if (sub) sub.textContent = "Diunduh"; row.classList.add("on");
-  } else {
-    if (lbl) lbl.textContent = "Unduh"; if (sub) sub.textContent = ""; row.classList.remove("on");
+  var lbl = row ? row.querySelector(".m-lbl") : null, sub = $("more-dl-sub");
+  var dlbl = $("np-act-dl-lbl"), dbtn = $("np-act-dl");
+  function set(txt, subTxt, on) {
+    if (lbl) lbl.textContent = "Unduh";
+    if (sub) sub.textContent = subTxt;
+    if (row) row.classList.toggle("on", !!on);
+    if (dlbl) dlbl.textContent = txt;
+    if (dbtn) dbtn.classList.toggle("on", !!on);
   }
+  if (!current) { set("Unduh", "", false); return; }
+  if (isYT(current)) { set("Unduh", "Video YouTube", false); return; }
+  if (downloading[current.id]) set("Mengunduh…", "Mengunduh…", false);
+  else if (isDownloaded(current.id)) set("Diunduh", "Diunduh", true);
+  else set("Unduh", "", false);
 }
 function refreshFavUI() {
   var on = current ? isFav(current.id) : false;
@@ -3489,6 +3628,7 @@ function setTrackUI(t) {
   $("np-title").textContent = t.title;
   $("np-artist").textContent = t.user.name;
   fillArt($("np-art"), t, "1000x1000");
+  addArtFill($("np-art"), t, "1000x1000"); /* V19: blurred-fill di belakang sampul */
   /* V17: latar blur kartu = sampul lagu (Audius) / thumbnail (YouTube).
      V18: rantai fallback — kalau maxresdefault 404, turun ke hq/mq, supaya
      latar tidak pernah hitam polos karena satu URL gagal. */
@@ -3523,7 +3663,7 @@ function setTrackUI(t) {
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: t.title, artist: t.user.name, album: "Noctonyx",
-        artwork: artCandidates(t, "480x480").map(function (u) { return { src: u, sizes: "512x512" }; })
+        artwork: artCandidates(t, "480x480").filter(function (u) { return !!u; }).map(function (u) { return { src: u, sizes: "512x512" }; })
       });
     } catch (e) {}
   }
@@ -3567,6 +3707,7 @@ function syncPlayIcons() {
   var lp = $("lyr-play"); if (lp) lp.innerHTML = icon;
   $("mini-eq").classList.toggle("paused", !playing);
   $("np-art").classList.toggle("playing", playing);
+  msSetState(); /* V19: playbackState untuk notifikasi / lock screen */
   var neq = $("np-eq"); if (neq) neq.classList.toggle("paused", !playing); /* V17: eq kartu */
   markPlayingCards();
   updateLyricVisual();
@@ -3578,6 +3719,7 @@ function loadAndPlay() {
   if (!current) return;
   if (isYT(current)) {
     audio.pause();
+    if (auWatchTimer) { clearTimeout(auWatchTimer); auWatchTimer = null; }
     try { audio.removeAttribute("src"); audio.load(); } catch (e) {}
     playYT(current);
     syncPlayIcons();
@@ -3589,10 +3731,12 @@ function loadAndPlay() {
   audio.src = streamUrl(current);
   audio.volume = getCanvasVol();
   audio.playbackRate = curRate;
+  auFailed = false;
   var p = audio.play();
-  if (p && p.catch) p.catch(function () { syncPlayIcons(); });
+  if (p && p.catch) p.catch(function () { /* ditolak: watchdog yang menilai */ });
   syncPlayIcons();
   setNpLoading(true);
+  auWatchdog(); /* V19: pastikan audio benar-benar jalan */
   applyFxGains(); /* V10: preset FX tersimpan berlaku untuk lagu Audius */
 }
 function playFromList(list, idx, openPlayer) {
@@ -3708,7 +3852,7 @@ function togglePlay() {
   if (!current) return;
   if (isYT(current)) {
     if (!ytPlayer) { playYT(current); return; }
-    if (ytIsPlaying()) { wasPlayingBeforeHide = false; ytPlayer.pauseVideo(); } else ytPlayer.playVideo();
+    if (ytIsPlaying()) { wasPlayingBeforeHide = false; ytPlayer.pauseVideo(); } else { ytPlayer.playVideo(); ytWatchdog(current); }
     return;
   }
     if (audio.paused) { syncPlayIcons(); audio.play().catch(function () { }); }
@@ -3730,6 +3874,7 @@ audio.addEventListener("error", function () {
     if (host === apiBase) { streamRetryHost++; host = HOSTS[streamRetryHost]; }
     if (host) { audio.src = streamUrl(current, host); var p = audio.play(); if (p && p.catch) p.catch(function () {}); return; }
   }
+  auFailed = true;
   toast("Lagu ini gagal diputar. Coba lagu lain ya.");
   syncPlayIcons();
 });
@@ -3911,6 +4056,7 @@ function openLyrics() {
   if (!current) return;
   $("np").classList.add("lyr-mode");
   var lr = $("more-lyrics"); if (lr) lr.classList.add("on"); /* V17: baris sheet menyala saat mode lirik terbuka */
+  var la = $("np-act-lyrics"); if (la) la.classList.add("on");
   $("lyrics").setAttribute("aria-hidden", "false");
   loadLyricsView(current);
   startLyrTimer();
@@ -3919,6 +4065,7 @@ function openLyrics() {
 function closeLyrics(fromPop) {
   $("np").classList.remove("lyr-mode");
   var lr = $("more-lyrics"); if (lr) lr.classList.remove("on");
+  var la = $("np-act-lyrics"); if (la) la.classList.remove("on");
   $("lyrics").setAttribute("aria-hidden", "true");
   stopLyrTimer();
   lyrStopRaf();
@@ -3941,7 +4088,7 @@ function updateLyricVisual() {
   var v = $("lyr-visual");
   if (!v) return;
   var playing = false;
-  if (current) playing = isYT(current) ? !!ytPlaying : !!(audio && !audio.paused);
+  if (current) playing = isYT(current) ? ytIsPlaying() : !!(audio && !audio.paused);
   v.classList.toggle("playing", playing);
 }
 /* V9: opsi tampilan lirik (Vinyl/Sampul, ukuran teks, auto-scroll) —
@@ -3956,7 +4103,7 @@ var lyrOpts = { view: "vinyl", size: "m", scroll: "on" };
   }
 })();
 function applyLyricOpts() {
-  lyrCache = null; /* ukuran teks berubah = posisi baris berubah */
+  lyrScrollCache = null; /* ukuran teks berubah = posisi baris berubah */
   var v = $("lyr-visual");
   if (v) v.classList.toggle("cover", lyrOpts.view === "cover");
   var body = $("lyr-body");
@@ -4004,23 +4151,19 @@ function onTrackChangeLyrics(t) {
   refreshLyricsBtn(t);
   if (lyricsModeOn()) loadLyricsView(t);
 }
-/* Tombol Lirik hanya muncul kalau lagu ini benar-benar punya lirik di LRCLIB;
-   kalau tidak ada (atau instrumental), barisnya di sheet disembunyikan. */
-/* V17: baris Lirik di sheet "..." hanya muncul kalau lagu ini punya lirik. */
+/* V19: baris Lirik SELALU tampil (sheet "..." maupun baris aksi bawah NP).
+   Dulu disembunyikan kalau lagu tidak punya lirik — dan kalau lirik tidak
+   ada, panel ditutup diam-diam; dari sudut pengguna, Lirik "tidak bisa
+   dibuka". Sekarang: ketuk Lirik selalu membuka panel; kalau tidak ada
+   lirik, panel menampilkan pesan jujur. Fetch di sini hanya menghangatkan
+   cache supaya panel terbuka cepat. */
 function refreshLyricsBtn(t) {
-  var row = $("more-lyrics");
-  if (!row) return;
-  row.classList.add("hide");
-  fetchLyrics(t).then(function (res) {
-    if (!current || current.id !== t.id) return;
-    var has = !res.instrumental && !!((res.lines && res.lines.length) || res.plain);
-    var row2 = $("more-lyrics"); if (row2) row2.classList.toggle("hide", !has);
-  });
+  fetchLyrics(t).catch(function () {});
 }
 function loadLyricsView(track) {
   lyrTrackId = track.id;
   lyrLines = null;
-  lyrCache = null;
+  lyrScrollCache = null;
   lyrActive = -2;
   lyrPauseUntil = 0; /* V13: buka panel = mulai mengikuti lagu lagi */
   $("lyr-title").textContent = track.title;
@@ -4033,7 +4176,9 @@ function loadLyricsView(track) {
   body.scrollTop = 0;
   fetchLyrics(track).then(function (res) {
     if (lyrTrackId !== track.id) return;
-    if (res.instrumental) { closeLyrics(); refreshLyricsBtn(track); return; }
+    /* V19: instrumental = panel TETAP terbuka dengan pesan jujur (dulu
+       panel ditutup diam-diam sehingga Lirik terasa "tidak bisa dibuka"). */
+    if (res.instrumental) { body.innerHTML = '<p class="lyr-msg">Lagu ini instrumental — tidak ada lirik.</p>'; return; }
     if (res.lines) {
       lyrLines = res.lines;
       body.innerHTML = "";
@@ -4062,9 +4207,8 @@ function loadLyricsView(track) {
       body.appendChild(div);
       return;
     }
-    /* tidak ada lirik: tutup lagi tanpa pesan, tombol Lirik disembunyikan */
-    closeLyrics();
-    refreshLyricsBtn(track);
+    /* V19: tidak ada lirik = panel TETAP terbuka dengan pesan jujur. */
+    body.innerHTML = '<p class="lyr-msg">Lirik tidak ditemukan untuk lagu ini</p>';
   });
 }
 /* == V13 LYRICS AUTOSCROLL (dapat dites lewat mock) ==
@@ -4091,7 +4235,7 @@ var lyrAutoScrolling = false; /* true saat scrollTo programatik berjalan */
 var LYR_PAUSE_MS = 7000;      /* jeda setelah interaksi gulir terakhir */
 function lyrIsPlaying() {
   if (!current) return false;
-  return isYT(current) ? !!ytPlaying : !!(audio && !audio.paused);
+  return isYT(current) ? ytIsPlaying() : !!(audio && !audio.paused);
 }
 function lyrAutoScrollOn() {
   return lyrOpts.scroll === "on" && Date.now() >= lyrPauseUntil;
@@ -4142,31 +4286,31 @@ function updateLyrJumpBtn() {
    Lagu habis (progres 100%): menempel ke batas baris TERDEKAT.
    Lirik polos (tanpa baris timestamp): tidak ada snap, merayap
    mengikuti progres seperti biasa. */
-var lyrCache = null, lyrRafId = null, lyrRafLast = 0, lyrFlagTimer = null;
+var lyrScrollCache = null, lyrRafId = null, lyrRafLast = 0, lyrFlagTimer = null;
 function lyrBuildCache() {
   var body = $("lyr-body");
-  if (!body) { lyrCache = null; return; }
+  if (!body) { lyrScrollCache = null; return; }
   var tops = [];
   var kids = body.children;
   for (var i = 0; i < kids.length; i++) {
     if (kids[i].classList && kids[i].classList.contains("lyr-line")) tops.push(kids[i].offsetTop);
   }
-  lyrCache = { tops: tops, maxScroll: Math.max(0, body.scrollHeight - body.clientHeight) };
+  lyrScrollCache = { tops: tops, maxScroll: Math.max(0, body.scrollHeight - body.clientHeight) };
 }
 function lyrSnapTop(raw, maxScroll) {
-  if (!lyrCache || lyrCache.tops.length < 2) return Math.min(raw, maxScroll);
+  if (!lyrScrollCache || lyrScrollCache.tops.length < 2) return Math.min(raw, maxScroll);
   var best = 0;
-  for (var i = 0; i < lyrCache.tops.length; i++) {
-    if (lyrCache.tops[i] <= raw + 0.5) best = lyrCache.tops[i]; else break;
+  for (var i = 0; i < lyrScrollCache.tops.length; i++) {
+    if (lyrScrollCache.tops[i] <= raw + 0.5) best = lyrScrollCache.tops[i]; else break;
   }
   return Math.min(best, maxScroll);
 }
 function lyrNearestTop(raw, maxScroll) {
-  if (!lyrCache || lyrCache.tops.length < 2) return Math.min(raw, maxScroll);
-  var best = lyrCache.tops[0], bd = Math.abs(lyrCache.tops[0] - raw);
-  for (var i = 1; i < lyrCache.tops.length; i++) {
-    var d = Math.abs(lyrCache.tops[i] - raw);
-    if (d < bd) { bd = d; best = lyrCache.tops[i]; }
+  if (!lyrScrollCache || lyrScrollCache.tops.length < 2) return Math.min(raw, maxScroll);
+  var best = lyrScrollCache.tops[0], bd = Math.abs(lyrScrollCache.tops[0] - raw);
+  for (var i = 1; i < lyrScrollCache.tops.length; i++) {
+    var d = Math.abs(lyrScrollCache.tops[i] - raw);
+    if (d < bd) { bd = d; best = lyrScrollCache.tops[i]; }
   }
   return Math.min(best, maxScroll);
 }
@@ -4190,18 +4334,18 @@ function lyrRafTick(ts) {
   }
   var d = curDur() || 0;
   if (d <= 0) { lyrRafId = requestAnimationFrame(lyrRafTick); return; }
-  if (!lyrCache) lyrBuildCache();
+  if (!lyrScrollCache) lyrBuildCache();
   var p = Math.min(1, Math.max(0, curPos() / d));
-  var raw = p * lyrCache.maxScroll;
+  var raw = p * lyrScrollCache.maxScroll;
   /* lagu habis: menempel ke batas baris TERDEKAT; loop jalan sampai
      menempel walau lagu sudah berhenti */
-  var target = (p >= 1) ? lyrNearestTop(raw, lyrCache.maxScroll) : lyrSnapTop(raw, lyrCache.maxScroll);
+  var target = (p >= 1) ? lyrNearestTop(raw, lyrScrollCache.maxScroll) : lyrSnapTop(raw, lyrScrollCache.maxScroll);
   var dt = lyrRafLast ? Math.min(0.05, (ts - lyrRafLast) / 1000) : 0.016;
   lyrRafLast = ts;
   var diff = target - body.scrollTop;
   if (Math.abs(diff) >= 0.5) {
     var step = diff * Math.min(1, dt / 0.12);
-    var cap = (lyrCache.maxScroll / d) * dt * 1.5; /* maks 1,5x kecepatan lagu */
+    var cap = (lyrScrollCache.maxScroll / d) * dt * 1.5; /* maks 1,5x kecepatan lagu */
     if (step > cap) step = cap;
     if (step < -cap) step = -cap;
     lyrAutoScrolling = true;
@@ -4376,10 +4520,24 @@ function downloadTrack(track) {
    di-pause oleh browser/YouTube sendiri — itu tidak bisa dipaksa 100%
    dari halaman web; Media Session adalah cara resmi memintanya. */
 var msLastPos = -1;
+/* V19: playbackState Media Session — tanpa ini, notifikasi media Android
+   tidak tahu lagu sedang jalan atau jeda (tombol putar di lock screen
+   bisa tidak merespons). Diperbarui dari syncPlayIcons (state asli). */
+var msLastState = "";
+function msSetState() {
+  if (!("mediaSession" in navigator)) return;
+  var st = !current ? "none" : ((isYT(current) ? ytIsPlaying() : !audio.paused) ? "playing" : "paused");
+  if (st === msLastState) return;
+  msLastState = st;
+  try { navigator.mediaSession.playbackState = st; } catch (e) {}
+}
 function msPlay() {
   if (!current) return;
-  var playing = isYT(current) ? !!ytPlaying : !audio.paused;
-  if (!playing) togglePlay();
+  var playing = isYT(current) ? ytIsPlaying() : !audio.paused;
+  if (playing) return;
+  togglePlay();
+  /* V19: dari lock screen / notifikasi — verifikasi benar-benar jalan */
+  if (isYT(current)) ytWatchdog(current); else auWatchdog();
 }
 function msPause() {
   if (!current) return;
@@ -4504,15 +4662,25 @@ document.addEventListener("visibilitychange", function () {
   }
   sleepTick(); /* waktu tidur berbasis timestamp: cek langsung saat kembali */
   resyncPlaybackUI();
-  /* V18: kalau lagu sedang jalan sebelum tab disembunyikan (mis. pemutar
-     YouTube di-pause sendiri oleh browser saat background), lanjutkan
-     otomatis saat kembali — dari posisi yang sama, tanpa reset. */
-  if (wasPlayingBeforeHide && current) {
-    wasPlayingBeforeHide = false;
-    if (isYT(current)) { if (ytPlayer && ytPlayer.playVideo) { try { ytPlayer.playVideo(); } catch (e) {} } }
-    else if (audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function () {}); }
-  }
+  resumeAfterHide(); /* V19: lanjutkan otomatis + verifikasi benar-benar jalan */
 });
+/* V19: background watchdog — saat tab kembali terlihat dan lagu SEHARUSNYA
+   sedang jalan (pengguna tidak pernah menekan jeda) tapi pemutar ternyata
+   paused/mentok, panggil ulang play dari posisi terakhir (jangan reset ke
+   0:00) lalu verifikasi lewat watchdog. Jeda eksplisit TIDAK memicu ini:
+   togglePlay/msPause selalu mengosongkan wasPlayingBeforeHide. */
+function resumeAfterHide() {
+  if (!wasPlayingBeforeHide || !current) return;
+  wasPlayingBeforeHide = false;
+  if (isYT(current)) {
+    if (ytPlayer && ytPlayer.playVideo) { try { ytPlayer.playVideo(); } catch (e) {} }
+    ytWatchdog(current);
+  } else if (audio.paused) {
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () {});
+    auWatchdog();
+  }
+}
 
 /* ---------- waktu tidur ---------- */
 var sleepTimer = null, sleepTickTimer = null, sleepEnd = 0, sleepMode = null;
@@ -5416,9 +5584,14 @@ function findChordEntry(track) {
    chord. Kalau tidak cocok, tombol disembunyikan sepenuhnya — tidak ada
    lagi layar "belum tersedia" dan tidak ada tautan ke web lain. */
 function refreshChordBtn(t) {
+  /* V19: Chord tampil HANYA kalau lagu cocok dengan bank — di baris aksi
+     bawah NP (dan di sheet "..." kalau masih ada). Kalau tidak cocok,
+     tombol hilang total dan 4 tombol lainnya melebar. */
+  var has = !!findChordEntry(t);
   var row = $("more-chord");
-  if (!row) return;
-  row.classList.toggle("hide", !findChordEntry(t));
+  if (row) row.classList.toggle("hide", !has);
+  var b = $("np-act-chord");
+  if (b) b.classList.toggle("hide", !has);
 }
 
 /* ---------- transpose ---------- */
@@ -5873,8 +6046,18 @@ function csApplyBg() {
   if (bg) {
     if (csBg) bg.innerHTML = '<img src="' + esc(csBg) + '" alt="">';
     else if (csTrack) {
+      /* V19: rantai fallback seperti fillArt — dulu satu URL tanpa fallback:
+         kalau maxresdefault 404, img rusak -> latar hitam polos (FOTO 1). */
       var cands = artCandidates(csTrack, "480x480");
-      bg.innerHTML = cands.length ? '<img src="' + esc(cands[0]) + '" alt="" referrerpolicy="no-referrer">' : "";
+      bg.innerHTML = "";
+      if (cands.length) {
+        var bim = document.createElement("img");
+        bim.alt = ""; bim.referrerPolicy = "no-referrer";
+        var bi2 = 0;
+        bim.onerror = function () { bi2++; if (bi2 < cands.length) bim.src = cands[bi2]; else bim.remove(); };
+        bim.src = cands[0];
+        bg.appendChild(bim);
+      }
     } else bg.innerHTML = "";
   }
   var wv = $("cv-wave");
@@ -5889,6 +6072,16 @@ function csApplyArt() {
     if (csArt) el.innerHTML = '<img class="ok" src="' + esc(csArt) + '" alt="Sampul">';
     else if (csTrack) fillArt(el, csTrack, "480x480");
     else el.innerHTML = "";
+    /* V19: blurred-fill di belakang sampul Portrait (bukan Waveform) */
+    if (pair[0] === "cvp-art") {
+      var old = el.querySelector(".art-fill"); if (old) old.remove();
+      if (csArt) {
+        var fd = document.createElement("div");
+        fd.className = "art-fill";
+        fd.style.backgroundImage = 'url("' + csArt.replace(/"/g, "") + '")';
+        el.insertBefore(fd, el.firstChild);
+      } else if (csTrack) addArtFill(el, csTrack, "480x480");
+    }
   });
 }
 function csReadImageFile(file, maxDim, cb) {
@@ -5930,7 +6123,7 @@ function syncCanvasFav() {
 function syncCanvasIcons() {
   var playing;
   if (csSource === "upload" && csUp) playing = !!(csAudio && !csAudio.paused);
-  else playing = current ? (isYT(current) ? !!ytPlaying : !!(audio && !audio.paused)) : false;
+  else playing = current ? (isYT(current) ? ytIsPlaying() : !!(audio && !audio.paused)) : false;
   var icn = playing ? I.pause : I.play;
   var a = $("cvw-play"); if (a) a.innerHTML = icn;
   var b = $("cvp-play"); if (b) b.innerHTML = icn;
@@ -6009,6 +6202,11 @@ function openCsReview() {
   if (ab && ac && ab.parentNode !== ac) ac.appendChild(ab);
   var rv = $("canvasreview");
   rv.classList.add("open"); rv.setAttribute("aria-hidden", "false");
+  /* V19: latar Review = blur sampul untuk Portrait, hitam untuk Waveform */
+  rv.classList.toggle("cr-port", csStyle === "port");
+  csApplyReviewBg();
+  /* V19: tombol kecil Save + Bagikan di Review (editor tetap besar) */
+  csReviewMiniBtns(true);
   syncCanvas(csDispPos(), csDispDur()); syncCanvasIcons();
   try { if (!csRevPushed) { history.pushState({ nxPane: "review" }, ""); csRevPushed = true; } } catch (e) {}
 }
@@ -6020,8 +6218,38 @@ function closeCsReview(fromPop) {
     var ab = $("cs-act-btns"), au = $("cs-audio");
     if (ab && au && au.parentNode) au.parentNode.insertBefore(ab, au);
     rv.classList.remove("open"); rv.setAttribute("aria-hidden", "true");
+    rv.classList.remove("cr-port");
+    csReviewMiniBtns(false);
   }
   if (csRevPushed && !fromPop) { csRevPushed = false; try { history.back(); } catch (e) {} } else csRevPushed = false;
+}
+/* V19: latar blur Review Portrait (sampul lagu, fallback seperti fillArt) */
+function csApplyReviewBg() {
+  var bg = $("cr-bg");
+  if (!bg) return;
+  if (csStyle !== "port" || !csTrack) { bg.innerHTML = ""; return; }
+  if (csBg) { bg.innerHTML = '<img src="' + esc(csBg) + '" alt="">'; return; }
+  var cands = artCandidates(csTrack, "480x480");
+  bg.innerHTML = "";
+  if (!cands.length) return;
+  var im = document.createElement("img");
+  im.alt = ""; im.referrerPolicy = "no-referrer";
+  var i = 0;
+  im.onerror = function () { i++; if (i < cands.length) im.src = cands[i]; else im.remove(); };
+  im.src = cands[0];
+  bg.appendChild(im);
+}
+/* V19: tombol Review kecil — "Save" + ikon unduh, "Bagikan" + ikon share.
+   Hanya di Review; tombol editor ("Simpan Gambar") dikembalikan saat tutup. */
+function csReviewMiniBtns(on) {
+  var sv = $("cs-save"), sh = $("cs-share");
+  if (on) {
+    if (sv) sv.innerHTML = (typeof I !== "undefined" && I.dl ? I.dl : "") + "<span>Save</span>";
+    if (sh) sh.innerHTML = (typeof I !== "undefined" && I.share ? I.share : "") + "<span>Bagikan</span>";
+  } else {
+    if (sv) sv.textContent = "Simpan Gambar";
+    if (sh) sh.textContent = "Bagikan";
+  }
 }
 /* ---------- export PNG (best-effort, seperti Share Lirik V10) ---------- */
 function csGetCoverImg() {
@@ -6029,7 +6257,13 @@ function csGetCoverImg() {
   if (!csTrack) return Promise.resolve(null);
   var cands = artCandidates(csTrack, "1000x1000");
   if (!cands.length) return Promise.resolve(null);
-  return loadCoverImg(cands[0]);
+  /* V19: coba kandidat satu per satu (maxres sering 404) */
+  var i = 0;
+  function next() {
+    if (i >= cands.length) return Promise.resolve(null);
+    return loadCoverImg(cands[i++]).then(function (im) { return im || next(); });
+  }
+  return next();
 }
 function csGetBgImg() {
   if (csBgImg) return Promise.resolve(csBgImg);
@@ -6092,8 +6326,9 @@ function drawCanvasWave(s, pct, cover) {
   var op = s.opacity / 100;
   ctx.fillStyle = "#050506"; ctx.fillRect(0, 0, W, H);
   rr(ctx, 24, 24, W - 48, H - 48, 28);
-  ctx.fillStyle = "rgba(255,255,255," + (0.08 * op).toFixed(3) + ")"; ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = 2; ctx.stroke();
+  /* V19: kaca PNG Waveform TERANG seperti FOTO 4 (dulu 0.08, nyaris hitam) */
+  ctx.fillStyle = "rgba(255,255,255," + (0.22 * op).toFixed(3) + ")"; ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2; ctx.stroke();
   var cs = 360, cx = 48, cy = 24 + (H - 48 - cs) / 2;
   drawCover(ctx, cover, initials(csTitle || "Noctonyx"), cx, cy, cs, true);
   var tx = cx + cs + 36, rw = W - 48 - tx;
@@ -6120,10 +6355,10 @@ function drawCanvasWave(s, pct, cover) {
   rr(ctx, tx, 440, rw, 6, 3);
   ctx.fillStyle = "rgba(255,255,255,.22)"; ctx.fill();
   if (pct > 0) { rr(ctx, tx, 440, Math.max(6, rw * pct), 6, 3); ctx.fillStyle = s.accent; ctx.fill(); }
-  var playing = current ? (isYT(current) ? !!ytPlaying : !!(audio && !audio.paused)) : false;
+  var playing = current ? (isYT(current) ? ytIsPlaying() : !!(audio && !audio.paused)) : false;
   var ccx = tx + rw / 2;
   drawCtlIcon(ctx, "prev", ccx - 84, 512, 34);
-  drawCtlIcon(ctx, playing ? "pause" : "play", ccx, 512, 44);
+  drawCtlIcon(ctx, playing ? "pause" : "play", ccx, 512, 34);
   drawCtlIcon(ctx, "next", ccx + 84, 512, 34);
   return cv;
 }
@@ -6188,12 +6423,12 @@ function drawCanvasPortrait(s, pct, cover, bg) {
   ctx.fillText(rem, 950, 1000);
   ctx.textAlign = "left";
   /* kontrol */
-  var playing = current ? (isYT(current) ? !!ytPlaying : !!(audio && !audio.paused)) : false;
+  var playing = current ? (isYT(current) ? ytIsPlaying() : !!(audio && !audio.paused)) : false;
   var fav = current ? isFav(current.id) : false;
   ctx.strokeStyle = "#fff"; ctx.fillStyle = fav ? "#ffd60a" : "#fff";
   drawStarShape(ctx, 175, 1090, 26, fav);
   drawCtlIcon(ctx, "prev", 420, 1090, 40);
-  drawCtlIcon(ctx, playing ? "pause" : "play", 540, 1090, 52);
+  drawCtlIcon(ctx, playing ? "pause" : "play", 540, 1090, 40);
   drawCtlIcon(ctx, "next", 660, 1090, 40);
   /* volume */
   ctx.fillStyle = "#fff";
