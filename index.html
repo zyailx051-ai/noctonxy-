@@ -1070,9 +1070,115 @@ try {
   .nx-switch[aria-checked="true"]::after{transform:translateX(20px);background:#000}
 
 
+
+  /* ================= V21: Dynamic Island =================
+     Pill pemutar di atas layar (desain preview yang disetujui Zxleu).
+     Terikat pemutaran sungguhan; tampil saat ada lagu aktif dan NP
+     tertutup. Posisi DI BAWAH kamera/notch: top memakai
+     env(safe-area-inset-top) + margin — tidak pernah menabrak safe area
+     atas. Kamera adalah lubang fisik di layar, tidak ada web yang bisa
+     menggambar di atasnya; island hanya meniru TAMPILAN pill hitamnya
+     di dalam halaman. Tanpa properti blur baru (budget tetap 4). */
+  #di{position:fixed;top:calc(10px + env(safe-area-inset-top, 0px));left:50%;transform:translateX(-50%);width:150px;height:37px;background:#000;border:1px solid rgba(255,255,255,.16);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12);z-index:55;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:width .55s var(--ease),height .55s var(--ease),border-radius .55s var(--ease),opacity .3s ease,visibility 0s linear .3s}
+  #di.hide{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s linear .3s}
+  #di.expanded{width:min(340px,calc(100vw - 24px));height:224px;border-radius:38px;cursor:default}
+  #di.playing{box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 18px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.12)}
+  .di-mini{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:0 12px 0 7px;opacity:1;visibility:visible;transition:opacity .28s ease,visibility 0s}
+  #di.expanded .di-mini{opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s linear .2s}
+  .di-full{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;padding:14px 18px 12px;display:flex;flex-direction:column;transition:opacity .25s ease,visibility 0s linear .3s}
+  #di.expanded .di-full{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s ease .14s,visibility 0s}
+  #di.swap .di-mini{animation:diSwap .45s var(--ease)}
+  @keyframes diSwap{0%{opacity:.35;transform:translateY(3px)}100%{opacity:1;transform:none}}
+  .di-cover{width:25px;height:25px;border-radius:7px;flex:none}
+  .di-cover-full{width:54px;height:54px;border-radius:12px;flex:none}
+  .di-cover .ph .ini{font-size:11px}
+  .di-cover-full .ph .ini{font-size:22px}
+  .di-cover .ph svg,.di-cover-full .ph svg{display:none}
+  .di-title{flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent 0,#000 8px,#000 calc(100% - 10px),transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8px,#000 calc(100% - 10px),transparent 100%)}
+  .di-marquee-inner{display:inline-flex;white-space:nowrap;will-change:transform}
+  .di-marquee-inner span{font-size:12.5px;font-weight:600;color:#fff}
+  .di-marquee-inner span.dup{display:none}
+  .di-marquee-inner.scroll span{padding-right:28px}
+  .di-marquee-inner.scroll span.dup{display:inline}
+  .di-marquee-inner.scroll{animation:diMarquee 7s linear infinite}
+  @keyframes diMarquee{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(-50%)}}
+  .di-eq{display:flex;align-items:flex-end;gap:2.5px;height:14px;flex:none}
+  .di-eq i{display:block;width:3px;border-radius:2px;background:#fff;height:4px}
+  .di-eq.playing i{animation:diEq .9s ease-in-out infinite}
+  .di-eq.playing i:nth-child(1){animation-duration:.82s}
+  .di-eq.playing i:nth-child(2){animation-duration:.64s;animation-delay:.12s}
+  .di-eq.playing i:nth-child(3){animation-duration:.95s;animation-delay:.05s}
+  .di-eq.playing i:nth-child(4){animation-duration:.72s;animation-delay:.2s}
+  @keyframes diEq{0%,100%{height:4px}35%{height:13px}65%{height:7px}}
+  .di-eq.big{height:18px}
+  .di-eq.big i{width:3.5px}
+  .di-top{display:flex;align-items:center;gap:12px}
+  .di-meta{flex:1;min-width:0}
+  .di-ftitle{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .di-fartist{font-size:13px;color:#a7a7ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .di-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center}
+  .di-x:active{background:rgba(255,255,255,.2)}
+  .di-x svg{width:13px;height:13px}
+  .di-seek-wrap{margin-top:10px}
+  .di-seek{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:99px;background:linear-gradient(90deg,#fff var(--fill,0%),rgba(255,255,255,.22) var(--fill,0%));outline:none;margin:0;display:block;cursor:pointer}
+  .di-seek::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+  .di-seek::-moz-range-thumb{width:13px;height:13px;border:none;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+  .di-times{display:flex;justify-content:space-between;font-size:11.5px;color:#a7a7ae;font-variant-numeric:tabular-nums;margin-top:5px}
+  .di-controls{display:flex;align-items:center;justify-content:center;gap:30px;margin-top:4px}
+  .di-ctl{background:none;border:none;color:#fff;display:flex;align-items:center;justify-content:center;border-radius:50%;min-width:44px;min-height:44px}
+  .di-ctl:active{opacity:.6}
+  .di-ctl svg{width:26px;height:26px}
+  .di-ctl.main{width:52px;height:52px;background:#fff;color:#000}
+  .di-ctl.main svg{width:24px;height:24px}
+  .di-ctl.main:active{opacity:.85}
+  .di-open-np{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.75);padding:6px 0 0}
+  .di-open-np:active{color:#fff}
+  .di-open-np .di-chev svg{width:14px;height:14px;transform:rotate(180deg)}
+  html.di-on .wrap{padding-top:calc(46px + env(safe-area-inset-top, 0px))}
+  @media (prefers-reduced-motion:reduce){#di{transition-duration:.15s}.di-marquee-inner.scroll{animation:none}.di-eq.playing i{animation-duration:1.8s}}
+  /* V21: hapus riwayat pemutaran — tombol × per baris + "Hapus Riwayat" di header seksi */
+  .row-x{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--dimmer);margin-left:2px}
+  .row-x svg{width:13px;height:13px}
+  .row-x:active{background:rgba(255,255,255,.12);color:#fff}
+  .jh-clear{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--dim);white-space:nowrap;padding:6px 2px}
+  .jh-clear svg{width:14px;height:14px}
+  .jh-clear:active{color:#fff}
+  .confirm-note{font-size:13.5px;color:var(--dim);line-height:1.55;padding:2px 4px 12px;text-align:center}
+  #confirm-yes{color:#ff6961;justify-content:center;font-weight:700}
+  .bg-clear{font-size:12.5px;font-weight:700;color:var(--dim);padding:4px 2px}
+  .bg-clear:active{color:#fff}
 </style>
 </head>
 <body>
+
+<!-- V21: Dynamic Island — pill pemutar di atas layar, terikat pemutaran sungguhan.
+     Tampil saat ada lagu aktif dan Sedang Diputar tertutup. Posisi di bawah
+     kamera/notch (safe-area-inset-top); tidak menutupi kamera. -->
+<div id="di" class="hide" role="button" aria-label="Pemutar mini — ketuk untuk membesar" aria-expanded="false" tabindex="0">
+  <div class="di-mini">
+    <div class="art di-cover" id="di-cover"></div>
+    <div class="di-title"><div class="di-marquee-inner" id="di-marquee"><span id="di-title">—</span><span id="di-title-dup" class="dup" aria-hidden="true">—</span></div></div>
+    <div class="di-eq" id="di-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="di-full">
+    <button class="di-x" id="di-close" aria-label="Tutup pemutar"></button>
+    <div class="di-top">
+      <div class="art di-cover-full" id="di-cover-full"></div>
+      <div class="di-meta"><div class="di-ftitle" id="di-ftitle">—</div><div class="di-fartist" id="di-fartist">—</div></div>
+      <div class="di-eq big" id="di-eq-full" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="di-seek-wrap">
+      <input class="di-seek" type="range" id="di-seek" min="0" max="100" step="0.1" value="0" aria-label="Posisi lagu">
+      <div class="di-times"><span id="di-cur">0:00</span><span id="di-rem">-0:00</span></div>
+    </div>
+    <div class="di-controls">
+      <button class="di-ctl" id="di-prev" aria-label="Lagu sebelumnya"></button>
+      <button class="di-ctl main" id="di-play" aria-label="Putar atau jeda"></button>
+      <button class="di-ctl" id="di-next" aria-label="Lagu berikutnya"></button>
+    </div>
+    <button class="di-open-np" id="di-open-np" type="button"><span>Buka Pemutar</span><span class="di-chev" id="di-chev"></span></button>
+  </div>
+</div>
 
 <div class="wrap">
   <!-- ================= BERANDA ================= -->
@@ -1180,6 +1286,8 @@ try {
       <button data-per="y">Tahun Ini</button>
     </div>
     <div id="wrapped-body"></div>
+    <div class="sech-row"><h3 class="sech">Background</h3><button class="bg-clear" id="bg-diag-clear" type="button">Hapus data</button></div>
+    <p class="libempty" id="bg-diag">Belum ada data.</p>
   </section>
 </div>
 
@@ -1465,6 +1573,16 @@ try {
   <button class="act cancel" id="speed-cancel">Batal</button>
 </div>
 
+<!-- V21: konfirmasi hapus riwayat pemutaran -->
+<div id="confirmsheet" class="sheet glass" aria-hidden="true">
+  <p class="stitle" id="confirm-title">Hapus semua riwayat pemutaran?</p>
+  <p class="confirm-note" id="confirm-note">Lagu-lagunya tetap ada di Noctonyx — yang hilang hanya daftar riwayatnya.</p>
+  <div id="confirm-actions">
+    <button class="act" id="confirm-yes">Hapus</button>
+    <button class="act cancel" id="confirm-no">Batal</button>
+  </div>
+</div>
+
 <!-- gerbang login (Firebase Auth) -->
 <div id="auth">
   <div class="inner">
@@ -1738,6 +1856,7 @@ var I = {
   clock:   ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
   video:   ic('<rect x="3" y="5.5" width="18" height="13" rx="4"/><path d="M10.2 9.6v4.8c0 .6.68 1 1.2.68l4-2.4a.82.82 0 0 0 0-1.36l-4-2.4a.82.82 0 0 0-1.2.68Z"/>', true),
   x:       ic('<path d="m6 6 12 12M18 6 6 18"/>'),
+  trash:   ic('<path d="M4.5 6.5h15"/><path d="M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6"/><path d="M6.5 6.5 7.4 20a1.5 1.5 0 0 0 1.5 1.4h6.2a1.5 1.5 0 0 0 1.5-1.4l.9-13.5"/><path d="M10 10.5v6M14 10.5v6"/>'),
   moon:    ic('<path d="M20 13.6A8.5 8.5 0 0 1 10.4 4 8.5 8.5 0 1 0 20 13.6Z"/>', true),
   speaker: ic('<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.4 7.4 0 0 1 0 10.4"/>'),
   card:    ic('<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M3 9.5h18"/><path d="M6.5 14.5h5"/>'),
@@ -2024,6 +2143,14 @@ var audio = $("audio");
 
 /* ---------------- YouTube player (pemutar resmi, selalu terlihat saat video jalan) ---------------- */
 var ytPlayer = null, ytPlaying = false, ytTimer = null, ytPending = null, ytReady = false, ytWatchTimer = null, wasPlayingBeforeHide = false, ytLoadFailed = false;
+/* V20: niat putar — penjaga putar (playback guard). wantPlaying = true
+   berarti lagu HARUSNYA sedang jalan; pauseByUser = true berarti jeda
+   terakhir dipicu eksplisit oleh pengguna (tombol / lock screen / waktu
+   tidur / antrean habis / ganti sumber canvas). Penjaga hanya memutar
+   ulang kalau wantPlaying DAN BUKAN jeda pengguna. guardYTLast/guardAuLast
+   membatasi re-play penjaga (maks 1x per 1,5 detik) supaya tidak
+   memalu pemutar kalau browser terus-menerus mem-pause. */
+var wantPlaying = false, pauseByUser = false, guardYTLast = 0, guardAuLast = 0;
 /* V19: status putar YouTube yang JUJUR — hanya state PLAYING (1) yang
    dihitung jalan. BUFFERING (3) BUKAN jalan: video yang mentok buffering
    sebelumnya dikira jalan (ikon jeda tampil, watchdog keluar, poster
@@ -2067,7 +2194,7 @@ function playYT(track) {
       events: {
         onReady: function () { ytReady = true; if (ytPending) { var t = ytPending; ytPending = null; ytLoad(t); } },
         onStateChange: onYTState,
-        onError: function () { ytPlaying = false; ytLoadFailed = true; setNpLoading(false); syncPlayIcons(); refreshYtPoster(); toast("Video ini tidak bisa diputar di sini."); }
+        onError: function () { ytPlaying = false; ytLoadFailed = true; wantPlaying = false; /* V20: video error = jangan diputar ulang penjaga */ setNpLoading(false); syncPlayIcons(); refreshYtPoster(); toast("Video ini tidak bisa diputar di sini."); }
       }
     });
     return;
@@ -2077,10 +2204,142 @@ function playYT(track) {
   ytPending = null;
   ytLoad(track);
 }
+/* V20: penjaga putar (playback guard) — memaksa lagu TETAP JALAN di luar
+   web tanpa aksi pengguna. Akar masalah V19 (ditelusuri dari kode, bukan
+   dugaan): (1) tidak ada yang membedakan "pause oleh pengguna" vs "pause
+   oleh browser/YouTube saat tab hidden" — onYTState PAUSED hanya
+   menyinkronkan ikon/poster, event 'pause' <audio> hanya menyinkronkan
+   ikon; (2) watchdog (ytWatchdog/auWatchdog) hanya jalan beberapa detik
+   setelah load lalu menyerah — tidak menutupi pause yang datang belakangan;
+   (3) resumeAfterHide hanya jalan saat tab KEMBALI terlihat — tidak bisa
+   menolong selama pengguna masih di luar web; (4) tidak ada flag niat
+   putar, jadi kode tidak bisa membedakan jeda pengguna vs jeda browser.
+   Sekarang: setiap perubahan state ke PAUSED yang TIDAK diminta pengguna
+   langsung memutar ulang (event-driven, BUKAN timer — timer di-throttle
+   saat tab hidden). Hanya API resmi IFrame YouTube + <audio> + Media
+   Session yang dipakai; pemutar tidak disembunyikan; tidak ada ekstraksi
+   audio. Batasan jujur: kalau browser/OS membekukan tab total atau
+   Chrome dimatikan (battery saver agresif), tidak ada halaman web yang
+   bisa memaksa putar — penjaga memaksimalkan peluang, bukan jaminan 100%
+   untuk video YouTube di semua HP; lagu Audius (elemen <audio> native)
+   tidak punya batasan ini. */
+function ytResume() {
+  /* putar ulang YouTube dari posisi terakhir (bukan 0:00) */
+  wantPlaying = true; pauseByUser = false;
+  if (ytPlayer && ytPlayer.playVideo) { try { ytPlayer.playVideo(); } catch (e) {} }
+}
+function guardYTResume() {
+  /* dipanggil saat pemutar YouTube berpindah ke PAUSED */
+  if (!current || !isYT(current)) return;
+  if (!wantPlaying || pauseByUser) return;
+  if (ytLoadFailed) return; /* video error = jangan diputar ulang */
+  var now = Date.now();
+  if (now - guardYTLast < 1500) return;
+  guardYTLast = now;
+  bgDiagLog("YouTube", "di-pause browser", false); /* V21: catat pause tak diminta */
+  ytResume();
+  bgRetry("YouTube"); /* V21: verifikasi + retry berjenjang kalau masih diam */
+}
+function guardAuResume() {
+  /* dipanggil saat <audio> Audius menerima event 'pause' */
+  if (!current || isYT(current)) return;
+  if (!wantPlaying || pauseByUser) return;
+  if (auFailed) return; /* audio error = jangan diputar ulang */
+  var now = Date.now();
+  if (now - guardAuLast < 1500) return;
+  guardAuLast = now;
+  bgDiagLog("Audius", "di-pause browser", false); /* V21: catat pause tak diminta */
+  var p = audio.play();
+  if (p && p.catch) p.catch(function () {});
+  bgRetry("Audius"); /* V21: verifikasi + retry berjenjang kalau masih diam */
+}
+/* V21: diagnosis background — catat pause tak diminta + upaya putar ulang
+   ke nx_bgdiag (maks 20 kejadian terakhir) supaya bisa dilihat apa yang
+   sebenarnya terjadi di HP Zxleu, bukan menebak. Ringkasan tampil di
+   halaman Akun. Yang dicatat HANYA kejadian pause/putar-ulang (waktu,
+   sumber, hasil) — bukan isi lagu atau data pribadi. */
+var bgDiag = store.get("bgdiag", []);
+var bgGuardPending = false, bgGuardSrc = "";
+var bgRetryTimer = null, bgRetryN = 0, bgRetrySrc = "";
+function bgDiagLog(src, act, ok) {
+  try {
+    bgDiag.push({ ts: Date.now(), src: src, act: act, ok: !!ok });
+    if (bgDiag.length > 20) bgDiag = bgDiag.slice(-20);
+    store.set("bgdiag", bgDiag);
+  } catch (e) {}
+  renderBgDiag();
+}
+function bgOnPlaying(src) {
+  /* pemutar jalan lagi setelah penjaga memutar ulang */
+  if (bgGuardPending && bgGuardSrc === src) {
+    bgGuardPending = false;
+    bgDiagLog(src, "berhasil diputar ulang", true);
+  }
+}
+function bgRetry(src) {
+  /* retry berjenjang (1,5 dtk -> 4 dtk -> 10 dtk, maks 3x) kalau putar
+     ulang tidak membuat pemutar jalan. Timer di-throttle di background
+     (min ~1/menit) tapi tetap jalan akhirnya — penjaga event-driven
+     tetap yang utama, retry ini jaring pengaman. */
+  bgGuardSrc = src; bgGuardPending = true; bgRetrySrc = src; bgRetryN = 0;
+  if (bgRetryTimer) { clearTimeout(bgRetryTimer); bgRetryTimer = null; }
+  bgRetryTimer = setTimeout(bgRetryCheck, 1500);
+}
+function bgRetryCheck() {
+  bgRetryTimer = null;
+  if (!current || !wantPlaying || pauseByUser) { bgGuardPending = false; return; }
+  var playing = isYT(current) ? ytIsPlaying() : !audio.paused;
+  if (playing) { if (bgGuardPending) { bgGuardPending = false; bgDiagLog(bgRetrySrc, "berhasil diputar ulang", true); } return; }
+  bgRetryN++;
+  if (bgRetryN > 3) { bgGuardPending = false; bgDiagLog(bgRetrySrc, "putar ulang gagal 3×", false); return; }
+  if (isYT(current)) ytResume();
+  else { var p = audio.play(); if (p && p.catch) p.catch(function () {}); }
+  bgRetryTimer = setTimeout(bgRetryCheck, bgRetryN === 1 ? 4000 : 10000);
+}
+var bgInterval = null;
+function bgStartInterval() {
+  /* re-assert berkala selama tab hidden (10 dtk; di-throttle browser
+     jadi ~1/menit di background — tetap lebih baik daripada tidak ada,
+     untuk sesi background panjang dan pause yang tidak memicu event). */
+  if (bgInterval) return;
+  bgInterval = setInterval(function () {
+    if (!document.hidden) return;
+    if (!current || !wantPlaying || pauseByUser) return;
+    var playing = isYT(current) ? ytIsPlaying() : !audio.paused;
+    if (!playing) {
+      if (isYT(current)) ytResume();
+      else { var p = audio.play(); if (p && p.catch) p.catch(function () {}); }
+      bgRetry(isYT(current) ? "YouTube" : "Audius");
+    }
+  }, 10000);
+}
+function bgStopInterval() { if (bgInterval) { clearInterval(bgInterval); bgInterval = null; } }
+function reassertPlayback(why) {
+  /* tegaskan ulang putar saat tab kembali / pageshow / focus: kalau lagu
+     SEHARUSNYA jalan tapi pemutar diam, putar ulang dari posisi terakhir.
+     Jeda eksplisit (wantPlaying false / pauseByUser) TIDAK disentuh. */
+  if (!current || !wantPlaying || pauseByUser) return;
+  var playing = isYT(current) ? ytIsPlaying() : !audio.paused;
+  if (playing) return;
+  if (isYT(current)) { ytResume(); ytWatchdog(current); }
+  else { var p = audio.play(); if (p && p.catch) p.catch(function () {}); auWatchdog(); }
+  bgRetry(isYT(current) ? "YouTube" : "Audius");
+}
+function renderBgDiag() {
+  var el = $("bg-diag"); if (!el) return;
+  if (!bgDiag.length) { el.textContent = "Belum ada kejadian — lagu belum pernah di-pause browser di background."; return; }
+  var paused = 0, resumed = 0;
+  bgDiag.forEach(function (e) { if (e.act === "di-pause browser") paused++; else if (e.ok) resumed++; });
+  var last = bgDiag[bgDiag.length - 1];
+  var t = "";
+  try { t = new Date(last.ts).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }); } catch (e) {}
+  el.textContent = "Background: " + paused + "× di-pause browser, " + resumed + "× berhasil diputar ulang" + (t ? " · terakhir " + t : "");
+}
 function ytLoad(track) {
   if (!ytPlayer || !ytPlayer.loadVideoById) return;
   ytPlaying = false; /* V19: reset flag basi lagu sebelumnya SEBELUM load */
   ytLoadFailed = false;
+  wantPlaying = true; pauseByUser = false; /* V20: load baru = niat putar */
   ytPlayer.loadVideoById(track.videoId);
   if (ytPlayer.setVolume) { try { ytPlayer.setVolume(Math.round(getCanvasVol() * 100)); } catch (e) {} }
   refreshYtPoster(); /* poster tampil selama video belum jalan */
@@ -2106,6 +2365,7 @@ function ytWatchdog(track) {
   function check() {
     if (!current || !isYT(current) || current.videoId !== track.videoId) return;
     if (ytLoadFailed) return; /* onError sudah memberi tahu */
+    if (!wantPlaying || pauseByUser) return; /* V21: jeda eksplisit dihormati — jangan putar ulang */
     if (playingWithProgress()) { setNpLoading(false); return; }
     tries++;
     if (tries <= 2) {
@@ -2122,6 +2382,7 @@ function ytWatchdog(track) {
     }
     /* gagal jujur: jangan diam-diam mentok di jeda 0:00 */
     ytPlaying = false;
+    wantPlaying = false; /* V20: video gagal = jangan diputar ulang penjaga */
     setNpLoading(false); syncPlayIcons(); refreshYtPoster();
     toast("Lagu gagal dimuat, coba lagi");
   }
@@ -2137,6 +2398,7 @@ function auWatchdog() {
   function check() {
     if (!current || isYT(current)) return;
     if (auFailed) return; /* error handler sudah memberi tahu */
+    if (!wantPlaying || pauseByUser) return; /* V21: jeda eksplisit dihormati — jangan putar ulang */
     if (!audio.paused && (audio.currentTime || 0) > lastPos + 0.05) { setNpLoading(false); return; }
     lastPos = audio.currentTime || 0;
     tries++;
@@ -2147,6 +2409,7 @@ function auWatchdog() {
       return;
     }
     setNpLoading(false); syncPlayIcons();
+    wantPlaying = false; /* V20: audio gagal = jangan diputar ulang penjaga */
     toast("Lagu gagal diputar. Coba lagu lain ya.");
   }
   auWatchTimer = setTimeout(check, 3000);
@@ -2174,13 +2437,14 @@ function refreshYtPoster() {
 }
 function onYTState(e) {
   if (!window.YT) return;
-  if (e.data === window.YT.PlayerState.PLAYING) { ytPlaying = true; setNpLoading(false); syncPlayIcons(); refreshYtPoster(); startYTTimer(); syncVisualMode(); if (ytWatchTimer) { clearTimeout(ytWatchTimer); ytWatchTimer = null; } }
+  if (e.data === window.YT.PlayerState.PLAYING) { ytPlaying = true; setNpLoading(false); syncPlayIcons(); bgOnPlaying("YouTube"); refreshYtPoster(); startYTTimer(); syncVisualMode(); if (ytWatchTimer) { clearTimeout(ytWatchTimer); ytWatchTimer = null; } }
   else if (e.data === window.YT.PlayerState.BUFFERING) { ytPlaying = false; setNpLoading(true); refreshYtPoster(); syncVisualMode(); }
-  else if (e.data === window.YT.PlayerState.PAUSED) { ytPlaying = false; setNpLoading(false); syncPlayIcons(); refreshYtPoster(); syncVisualMode(); }
+  else if (e.data === window.YT.PlayerState.PAUSED) { ytPlaying = false; setNpLoading(false); syncPlayIcons(); refreshYtPoster(); syncVisualMode(); guardYTResume(); /* V20: pause tanpa perintah = putar ulang otomatis */ }
   else if (e.data === window.YT.PlayerState.ENDED) { ytPlaying = false; refreshYtPoster(); nextTrack(true); }
 }
 function stopYT() {
   ytPlaying = false;
+  wantPlaying = false; /* V20: ganti sumber = niat putar YouTube dicabut */
   ytPending = null;
   if (ytWatchTimer) { clearTimeout(ytWatchTimer); ytWatchTimer = null; }
   var poster = $("yt-poster"); if (poster) poster.classList.remove("show");
@@ -2704,20 +2968,56 @@ function renderJustHeard() {
   link.className = "ytlink";
   link.textContent = justHeardExpanded ? "Tampilkan lebih sedikit" : "Tampilkan semua";
   link.addEventListener("click", function () { justHeardExpanded = !justHeardExpanded; renderJustHeard(); });
-  right.appendChild(count); right.appendChild(link);
+  var clearBtn = document.createElement("button");
+  clearBtn.className = "jh-clear";
+  clearBtn.innerHTML = I.trash + "<span>Hapus Riwayat</span>";
+  clearBtn.setAttribute("aria-label", "Hapus semua riwayat pemutaran");
+  clearBtn.addEventListener("click", function () {
+    openConfirm("Hapus semua riwayat pemutaran?", "Lagu-lagunya tetap ada di Noctonyx — yang hilang hanya daftar riwayatnya.", "Hapus", clearRecent);
+  });
+  right.style.flexWrap = "wrap"; right.style.justifyContent = "flex-end";
+  right.appendChild(count); right.appendChild(clearBtn); right.appendChild(link);
   head.appendChild(right);
   sec.appendChild(head);
   reveal(head);
-  sec.appendChild(renderRows(recent.slice(0, justHeardExpanded ? 12 : 6), false));
+  sec.appendChild(renderRows(recent.slice(0, justHeardExpanded ? 12 : 6), false, { onRemove: function (t) { removeRecent(t.id); } }));
   box.appendChild(sec);
 }
+/* V21: hapus riwayat pemutaran — HANYA nx_recent yang disentuh. Lagu
+   tetap ada di katalog/rak, tetap bisa dicari + diputar; favorit,
+   unduhan, riwayat kata kunci pencarian, dan statistik Wrapped TIDAK
+   disentuh. Hapus satu item langsung (tanpa konfirmasi); hapus semua
+   pakai konfirmasi supaya tidak kepencet tidak sengaja. */
+function removeRecent(id) {
+  recent = recent.filter(function (r) { return r.id !== id; });
+  store.set("recent", recent);
+  renderJustHeard();
+  toast("Dihapus dari riwayat");
+}
+function clearRecent() {
+  recent = [];
+  store.set("recent", recent);
+  justHeardExpanded = false;
+  renderJustHeard();
+  toast("Riwayat pemutaran dihapus");
+}
+var confirmYesFn = null;
+function openConfirm(title, note, yesLabel, onYes) {
+  $("confirm-title").textContent = title;
+  $("confirm-note").textContent = note;
+  $("confirm-yes").textContent = yesLabel;
+  confirmYesFn = onYes;
+  showSheetEl($("confirmsheet"));
+}
+$("confirm-yes").addEventListener("click", function () { hideSheets(); if (confirmYesFn) { var f = confirmYesFn; confirmYesFn = null; f(); } });
+$("confirm-no").addEventListener("click", hideSheets);
 function updateHomeAva() {
   var el = $("home-ava");
   if (el) el.textContent = initials((profile.name || "Noctonyx").trim() || "Noctonyx");
 }
 
 /* ---------------- track rows ---------------- */
-function renderRows(tracks, isDownloads) {
+function renderRows(tracks, isDownloads, opts) {
   var box = document.createElement("div");
   box.className = "rows";
   tracks.forEach(function (t, idx) {
@@ -2740,6 +3040,13 @@ function renderRows(tracks, isDownloads) {
     dots.className = "dots"; dots.setAttribute("aria-label", "Pilihan untuk " + t.title);
     dots.innerHTML = I.vdots;
     dots.addEventListener("click", function (e) { e.stopPropagation(); openSheet(t, tracks); });
+    if (opts && opts.onRemove) {
+      var rx = document.createElement("button");
+      rx.className = "row-x"; rx.setAttribute("aria-label", "Hapus dari riwayat: " + t.title);
+      rx.innerHTML = I.x;
+      rx.addEventListener("click", function (e) { e.stopPropagation(); opts.onRemove(t); });
+      row.insertBefore(rx, dots);
+    }
     row.appendChild(dots);
     row.addEventListener("click", function () { playFromList(tracks, idx, true); });
     box.appendChild(row);
@@ -3171,6 +3478,67 @@ function ytRank(tracks, q) {
   }
   return tracks.slice().sort(function (a, b) { return score(b) - score(a); });
 }
+/* V20: filter hasil pencarian YouTube — lawan spam/clickbait (laporan
+   Zxleu 2026-12-05 19:30, screenshot: cari "night changes" penuh upload
+   ulang thumbnail perempuan berbikini dari "Tejuh bai", "Bakul Welut",
+   "Mbak Cukong", "Kania War"). Lapis 1 (API): safeSearch=strict di
+   api/yt-search.js. Lapis 2 (client, di sini): blocklist channel spam +
+   pola upload-berulang + dedupe judul+durasi. Berlaku untuk hasil
+   pencarian mentah DAN rak berbasis search (semuanya lewat ytSearch di
+   bawah). TIDAK berlaku untuk rak kurasi/playlist terverifikasi
+   (yt-videos/yt-playlist), favorit, dan unduhan. Batasan jujur: filter
+   ini menyembunyikan hasil spam dari tampilan Noctonyx — video aslinya
+   tetap ada di YouTube (web tidak bisa menghapus video orang lain);
+   channel spam baru yang belum dikenal tetap bisa lolos sampai namanya
+   ditambahkan ke daftar di bawah. */
+var YT_SPAM_CHANNELS = ["bakul welut", "tejuh bai", "mbak cukong", "kania war"];
+function normSearchTitle(t) {
+  return String(t || "").toLowerCase()
+    .replace(/^[-\s]+/, "") /* buang awalan "- " */
+    .replace(/[\s\-_.,!?()\[\]{}'":;|/\\]+/g, " ") /* tanda baca -> spasi */
+    .replace(/\b(official video|official audio|official music video|official|lyrics?|lirik|remix|slowed|reverb|sped up|nightcore|hd|4k|audio|video)\b/g, "")
+    .replace(/\s+/g, " ").trim();
+}
+function isSpamChannel(name) {
+  return YT_SPAM_CHANNELS.indexOf(String(name || "").toLowerCase().trim()) >= 0;
+}
+function searchResultScore(t) {
+  /* skor untuk memilih entri terbaik saat judul+durasi sama (dedupe):
+     channel resmi/VEVO dulu, lalu judul paling bersih. */
+  var ch = (t.user && t.user.name) || "", ti = t.title || "", s = 0;
+  if (/vevo|official/i.test(ch)) s += 3;
+  if (/^[-\s]/.test(ti)) s -= 2; /* awalan "- " aneh */
+  if (/\b(bikini|sexy|xxx|porn|bugil|telanjang)\b/i.test(ti)) s -= 5;
+  return s;
+}
+function filterSearchResults(list) {
+  if (!list || !list.length) return list || [];
+  /* 1) hitung pola upload-berulang: channel yang sama mengunggah judul
+     yang sama >= 3x dalam satu hasil pencarian = spam re-upload. */
+  var counts = {};
+  list.forEach(function (t) {
+    var ch = ((t.user && t.user.name) || "").toLowerCase().trim();
+    var k = ch + "|" + normSearchTitle(t.title);
+    counts[k] = (counts[k] || 0) + 1;
+  });
+  var seen = {}, out = [];
+  list.forEach(function (t) {
+    var ch = (t.user && t.user.name) || "";
+    if (isSpamChannel(ch)) return; /* 2) blocklist channel spam */
+    var k = ch.toLowerCase().trim() + "|" + normSearchTitle(t.title);
+    if (counts[k] >= 3) return; /* 3) pola upload-berulang */
+    /* 4) dedupe: judul ternormalisasi sama + durasi sama = SATU lagu */
+    var key = normSearchTitle(t.title) + "|" + (t.duration || 0);
+    var prev = seen[key];
+    if (!prev) { seen[key] = t; out.push(t); return; }
+    if (searchResultScore(t) > searchResultScore(prev)) {
+      var i = out.indexOf(prev);
+      if (i >= 0) out[i] = t;
+      seen[key] = t;
+    }
+  });
+  return out;
+}
 function ytSearch(q) {
   var cached = ytCacheGet(q);
   if (cached) return Promise.resolve(cached);
@@ -3179,6 +3547,7 @@ function ytSearch(q) {
       var items = (res && res.items) || [];
       var tracks = items.filter(function (v) { return v && v.id; })
         .map(function (v) { return ytTrack(v.id, v.title, v.author, v.duration); });
+      tracks = filterSearchResults(tracks); /* V20: lawan spam/clickbait */
       if (!tracks.length) throw new Error("empty");
       /* V12: search.list kini mengembalikan sampai 50 hasil (biaya kuota
          tetap 100 unit) — pakai semuanya, lalu urutkan seperti biasa. */
@@ -3415,6 +3784,7 @@ function renderAccount() {
   if (downloads.length) db.appendChild(renderRows(downloads, true));
   else db.innerHTML = '<p class="libempty">Belum ada unduhan. Unduh lagu dari layar Sedang Diputar atau menu titik tiga.</p>';
   renderWrapped();
+  renderBgDiag(); /* V21: ringkasan diagnosis background */
 }
 
 /* edit profile form */
@@ -3650,12 +4020,13 @@ function setTrackUI(t) {
   mini.setAttribute("aria-hidden", "false");
   mini.removeAttribute("aria-disabled");
   syncVisualMode(t);
+  syncIsland(); diPulse(); /* V21: island ikut ganti lagu */
   refreshDlBtn();
   refreshFavUI();
   refreshChordBtn(t);
   onTrackChangeLyrics(t);
   recordPlay(t);      /* V10: catat pemutaran untuk Wrapped */
-  if (chordOpen()) { chordEntry = findChordEntry(t); chordManual = null; chordManualFor = null; chordLastActive = null; renderChordBody(); }
+  if (chordOpen()) { chordEntry = findChordEntry(t); chordShownFor = null; chordManual = null; chordManualFor = null; chordLastActive = null; renderChordBody(); }
   refreshQueueUI();
   updateCardUI();
   updateCanvasTrack(t);
@@ -3712,7 +4083,110 @@ function syncPlayIcons() {
   markPlayingCards();
   updateLyricVisual();
   syncCanvasIcons();
+  syncIsland(); /* V21: island ikut status putar/jeda */
 }
+
+/* ================= V21 — Dynamic Island =================
+   Pill pemutar di atas layar, desain preview yang disetujui Zxleu.
+   Terikat pemutaran SUNGGUHAN (satu sumber state dengan NP + miniplayer):
+   judul/artis/sampul/progres/status dibaca dari track aktif; tombolnya
+   memanggil togglePlay/nextTrack/prevTrack/npSeekToRatio yang sama.
+   Tampil kalau ada track aktif dan NP tertutup; sembunyi kalau belum ada
+   lagu / NP terbuka (NP sudah menampilkan semuanya — seperti iPhone:
+   island tampil saat keluar dari aplikasi musik). Miniplayer bawah
+   TETAP seperti biasa. */
+var diExpanded = false, diSeeking = false, diTrackId = null;
+function diIsNPOpen() { return $("np").classList.contains("open"); }
+function syncIsland() {
+  var el = $("di"); if (!el) return;
+  var show = !!current && !diIsNPOpen();
+  el.classList.toggle("hide", !show);
+  document.documentElement.classList.toggle("di-on", show);
+  if (!current) return;
+  if (diTrackId !== current.id) {
+    diTrackId = current.id;
+    $("di-title").textContent = current.title;
+    $("di-title-dup").textContent = current.title;
+    $("di-ftitle").textContent = current.title;
+    $("di-fartist").textContent = current.user.name;
+    fillArt($("di-cover"), current, "150x150");
+    fillArt($("di-cover-full"), current, "480x480");
+    /* marquee hanya kalau judul benar-benar melebihi pill */
+    var mq = $("di-marquee");
+    mq.classList.remove("scroll");
+    requestAnimationFrame(function () {
+      var pb = mq.parentElement; if (!pb) return;
+      var single = $("di-title").getBoundingClientRect().width;
+      var box = pb.getBoundingClientRect().width;
+      if (single > box - 2) mq.classList.add("scroll");
+    });
+  }
+  var playing = isYT(current) ? ytIsPlaying() : !audio.paused;
+  $("di-play").innerHTML = playing ? I.pause : I.play;
+  $("di-play").setAttribute("aria-label", playing ? "Jeda" : "Putar");
+  $("di-eq").classList.toggle("playing", playing);
+  $("di-eq-full").classList.toggle("playing", playing);
+  el.classList.toggle("playing", playing);
+  el.setAttribute("aria-expanded", diExpanded ? "true" : "false");
+  syncIslandProg(curPos(), curDur());
+}
+function syncIslandProg(c, d) {
+  if (diSeeking) return;
+  var seek = $("di-seek"); if (!seek) return;
+  if (d > 0) seek.max = d;
+  seek.value = Math.min(c, d || c);
+  var pct = d > 0 ? Math.max(0, Math.min(100, (c / d) * 100)) : 0;
+  seek.style.setProperty("--fill", pct + "%");
+  $("di-cur").textContent = fmt(c);
+  $("di-rem").textContent = "-" + fmt(Math.max(0, (d || 0) - c));
+}
+function diSetExpanded(e) {
+  diExpanded = !!e;
+  $("di").classList.toggle("expanded", diExpanded);
+  syncIsland();
+}
+function diPulse() {
+  var el = $("di"); if (!el) return;
+  el.classList.remove("swap");
+  void el.offsetWidth;
+  el.classList.add("swap");
+  setTimeout(function () { el.classList.remove("swap"); }, 500);
+}
+(function diInit() {
+  $("di-play").innerHTML = I.play;
+  $("di-prev").innerHTML = I.prev;
+  $("di-next").innerHTML = I.next;
+  $("di-close").innerHTML = I.x;
+  $("di-chev").innerHTML = I.chevD;
+  $("di").addEventListener("click", function () { if (!diExpanded) diSetExpanded(true); });
+  $("di").addEventListener("keydown", function (e) {
+    if (!diExpanded && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); diSetExpanded(true); }
+  });
+  $("di-close").addEventListener("click", function (e) { e.stopPropagation(); diSetExpanded(false); });
+  $("di-play").addEventListener("click", function (e) { e.stopPropagation(); togglePlay(); });
+  $("di-prev").addEventListener("click", function (e) { e.stopPropagation(); prevTrack(); });
+  $("di-next").addEventListener("click", function (e) { e.stopPropagation(); nextTrack(false); });
+  $("di-open-np").addEventListener("click", function (e) { e.stopPropagation(); diSetExpanded(false); openNP(); });
+  $("di-seek").addEventListener("click", function (e) { e.stopPropagation(); });
+  $("di-seek").addEventListener("input", function () {
+    diSeeking = true;
+    var m = Number(this.max) || 0;
+    npSeekToRatio(m > 0 ? Number(this.value) / m : 0);
+  });
+  $("di-seek").addEventListener("change", function () { diSeeking = false; });
+  document.addEventListener("click", function (e) {
+    if (!diExpanded) return;
+    var d = $("di");
+    if (!d.contains || !d.contains(e.target)) diSetExpanded(false);
+  });
+  $("bg-diag-clear").addEventListener("click", function () {
+    bgDiag = [];
+    try { store.set("bgdiag", []); } catch (e) {}
+    renderBgDiag();
+    toast("Data diagnosis background dihapus");
+  });
+  renderBgDiag();
+})();
 
 var streamRetryHost = -1; /* index into HOSTS for one retry on error */
 function loadAndPlay() {
@@ -3732,6 +4206,7 @@ function loadAndPlay() {
   audio.volume = getCanvasVol();
   audio.playbackRate = curRate;
   auFailed = false;
+  wantPlaying = true; pauseByUser = false; /* V20: putar lagu Audius = niat putar */
   var p = audio.play();
   if (p && p.catch) p.catch(function () { /* ditolak: watchdog yang menilai */ });
   syncPlayIcons();
@@ -3821,7 +4296,7 @@ function nextTrack(auto) {
   /* V10: mode "habis lagu ini" — saat lagu berakhir sendiri, jeda, jangan lanjut */
   if (auto && sleepMode === "song") { endSleep(); return; }
   if (auto && repeat === 2) {
-    if (isYT(current)) { if (ytPlayer) { ytPlayer.seekTo(0); ytPlayer.playVideo(); } }
+    if (isYT(current)) { if (ytPlayer) { wantPlaying = true; pauseByUser = false; ytPlayer.seekTo(0); ytPlayer.playVideo(); } }
     else { audio.currentTime = 0; audio.play(); }
     return;
   }
@@ -3832,7 +4307,7 @@ function nextTrack(auto) {
     n = qIndex + 1;
     if (n >= queue.length) {
       if (repeat === 1 || !auto) n = 0;
-      else { flushListen(true); if (isYT(current) && ytPlayer) ytPlayer.pauseVideo(); else audio.pause(); return; }
+      else { flushListen(true); wantPlaying = false; pauseByUser = true; /* V20: antrean habis = jeda sengaja */ if (isYT(current) && ytPlayer) ytPlayer.pauseVideo(); else audio.pause(); return; }
     }
   }
   playAt(n);
@@ -3852,17 +4327,21 @@ function togglePlay() {
   if (!current) return;
   if (isYT(current)) {
     if (!ytPlayer) { playYT(current); return; }
-    if (ytIsPlaying()) { wasPlayingBeforeHide = false; ytPlayer.pauseVideo(); } else { ytPlayer.playVideo(); ytWatchdog(current); }
+    /* V20: jeda eksplisit (tombol) vs putar — penjaga membacanya dari flag */
+    if (ytIsPlaying()) { wasPlayingBeforeHide = false; pauseByUser = true; wantPlaying = false; ytPlayer.pauseVideo(); }
+    else { ytResume(); ytWatchdog(current); }
     return;
   }
-    if (audio.paused) { syncPlayIcons(); audio.play().catch(function () { }); }
-    else { wasPlayingBeforeHide = false; audio.pause(); }
+    if (audio.paused) { wantPlaying = true; pauseByUser = false; syncPlayIcons(); audio.play().catch(function () { }); }
+    else { wasPlayingBeforeHide = false; pauseByUser = true; wantPlaying = false; audio.pause(); }
 }
 
 audio.addEventListener("play", syncPlayIcons);
 audio.addEventListener("playing", function () { setNpLoading(false); });
+audio.addEventListener("playing", function () { bgOnPlaying("Audius"); }); /* V21: catat putar ulang berhasil */
 audio.addEventListener("waiting", function () { if (current && !isYT(current)) setNpLoading(true); });
 audio.addEventListener("pause", syncPlayIcons);
+audio.addEventListener("pause", guardAuResume); /* V20: penjaga putar Audius — pause tanpa perintah = putar ulang otomatis */
 audio.addEventListener("ended", function () { nextTrack(true); });
 audio.addEventListener("error", function () {
   if (!current || isYT(current)) return;
@@ -3909,6 +4388,7 @@ function syncNpProg(c, d) {
   if (bar) bar.setAttribute("aria-valuenow", String(Math.round(pct * 10)));
   $("np-cur").textContent = fmt(c);
   var rem = $("np-rem"); if (rem) rem.textContent = "-" + fmt(Math.max(0, (d || 0) - c));
+  syncIslandProg(c, d); /* V21: progres island ikut tick */
 }
 function npSeekToRatio(v) {
   v = Math.max(0, Math.min(1, v));
@@ -3963,10 +4443,11 @@ $("np2-vol").addEventListener("input", function () {
 $("np2-out").addEventListener("click", function () { openOutput(); });
 $("np-menu").addEventListener("click", function () { if (current) openMore(); });
 
-function openNP() { $("np").classList.add("open"); $("np").setAttribute("aria-hidden", "false"); }
+function openNP() { $("np").classList.add("open"); $("np").setAttribute("aria-hidden", "false"); diSetExpanded(false); }
 function closeNP() {
   closeLyrics();
   $("np").classList.remove("open"); $("np").setAttribute("aria-hidden", "true");
+  syncIsland(); /* V21: island muncul lagi saat NP ditutup */
 }
 
 /* swipe down to close now playing */
@@ -4254,12 +4735,22 @@ function lyrActiveVisible() {
 function scrollToActiveLine(smooth) {
   var body = $("lyr-body"), el = lyrActiveEl();
   if (!body || !el) return;
+  /* V20: target dari cache (koordinat wadah) — offsetTop lama salah
+     karena offsetParent baris adalah #lyrics, bukan #lyr-body. */
+  if (!lyrScrollCache) lyrBuildCache();
+  var top;
+  if (lyrScrollCache && lyrScrollCache.tops.length > lyrActive && lyrActive >= 0) {
+    top = lyrScrollCache.tops[lyrActive] - body.clientHeight * 0.4;
+  } else {
+    top = el.offsetTop - body.clientHeight / 2 + 20;
+  }
+  var maxS = lyrScrollCache ? lyrScrollCache.maxScroll : top;
   lyrAutoScrolling = true;
-  body.scrollTo({ top: Math.max(0, el.offsetTop - body.clientHeight / 2 + 20), behavior: smooth ? "smooth" : "auto" });
+  body.scrollTo({ top: Math.max(0, Math.min(maxS, top)), behavior: smooth ? "smooth" : "auto" });
   setTimeout(function () {
     if (lyrRafId) return; /* loop rAF jalan: flag dipegang loop, bukan timeout ini */
     lyrAutoScrolling = false;
-  }, 800);
+  }, 900);
   updateLyrJumpBtn();
 }
 function updateLyrJumpBtn() {
@@ -4286,78 +4777,81 @@ function updateLyrJumpBtn() {
    Lagu habis (progres 100%): menempel ke batas baris TERDEKAT.
    Lirik polos (tanpa baris timestamp): tidak ada snap, merayap
    mengikuti progres seperti biasa. */
-var lyrScrollCache = null, lyrRafId = null, lyrRafLast = 0, lyrFlagTimer = null;
+var lyrScrollCache = null, lyrRafId = null, lyrRafLast = 0; /* V20: timer 200 ms dihapus — flag dipegang selama loop hidup */
 function lyrBuildCache() {
   var body = $("lyr-body");
   if (!body) { lyrScrollCache = null; return; }
+  /* V20: posisi baris dihitung dari getBoundingClientRect (relatif terhadap
+     wadah + scrollTop) — BUKAN offsetTop. Akar bug V19: #lyr-body TIDAK
+     ber-position, jadi offsetParent baris adalah #lyrics (yang ber-position:
+     relative); offsetTop ikut menghitung tinggi header + vinyl (~300px).
+     Akibatnya target snap selalu 0 selama ~35% pertama lagu (video HP:
+     lirik tidak pernah bergeser walau highlight berpindah), lalu melompat
+     ke bawah saat target akhirnya melewati offset itu. */
   var tops = [];
+  var br = body.getBoundingClientRect();
   var kids = body.children;
   for (var i = 0; i < kids.length; i++) {
-    if (kids[i].classList && kids[i].classList.contains("lyr-line")) tops.push(kids[i].offsetTop);
+    if (kids[i].classList && kids[i].classList.contains("lyr-line")) {
+      var er = kids[i].getBoundingClientRect();
+      tops.push(er.top - br.top + body.scrollTop);
+    }
   }
   lyrScrollCache = { tops: tops, maxScroll: Math.max(0, body.scrollHeight - body.clientHeight) };
-}
-function lyrSnapTop(raw, maxScroll) {
-  if (!lyrScrollCache || lyrScrollCache.tops.length < 2) return Math.min(raw, maxScroll);
-  var best = 0;
-  for (var i = 0; i < lyrScrollCache.tops.length; i++) {
-    if (lyrScrollCache.tops[i] <= raw + 0.5) best = lyrScrollCache.tops[i]; else break;
-  }
-  return Math.min(best, maxScroll);
-}
-function lyrNearestTop(raw, maxScroll) {
-  if (!lyrScrollCache || lyrScrollCache.tops.length < 2) return Math.min(raw, maxScroll);
-  var best = lyrScrollCache.tops[0], bd = Math.abs(lyrScrollCache.tops[0] - raw);
-  for (var i = 1; i < lyrScrollCache.tops.length; i++) {
-    var d = Math.abs(lyrScrollCache.tops[i] - raw);
-    if (d < bd) { bd = d; best = lyrScrollCache.tops[i]; }
-  }
-  return Math.min(best, maxScroll);
 }
 function lyrEnsureRaf() {
   if (lyrRafId) return;
   if (!lyricsModeOn() || !lyrAutoScrollOn() || !lyrIsPlaying()) return;
   lyrRafLast = 0;
+  lyrAutoScrolling = true; /* V20: flag dipegang selama loop hidup */
   lyrRafId = requestAnimationFrame(lyrRafTick);
 }
 function lyrStopRaf() {
   if (lyrRafId) { cancelAnimationFrame(lyrRafId); lyrRafId = null; }
-  if (lyrFlagTimer) { clearTimeout(lyrFlagTimer); lyrFlagTimer = null; }
   lyrAutoScrolling = false;
 }
 function lyrRafTick(ts) {
   lyrRafId = null;
   var body = $("lyr-body");
-  if (!body || !lyricsModeOn() || !lyrAutoScrollOn()) {
-    lyrFlagTimer = setTimeout(function () { lyrAutoScrolling = false; }, 200);
+  if (!body || !lyricsModeOn() || !lyrAutoScrollOn() || !lyrIsPlaying()) {
+    /* loop berhenti (mode ditutup / dijeda manual / lagu dijeda):
+       flag dilepas supaya geser manual berikutnya dibaca dengan benar. */
+    lyrAutoScrolling = false;
     return;
   }
   var d = curDur() || 0;
   if (d <= 0) { lyrRafId = requestAnimationFrame(lyrRafTick); return; }
-  if (!lyrScrollCache) lyrBuildCache();
-  var p = Math.min(1, Math.max(0, curPos() / d));
-  var raw = p * lyrScrollCache.maxScroll;
-  /* lagu habis: menempel ke batas baris TERDEKAT; loop jalan sampai
-     menempel walau lagu sudah berhenti */
-  var target = (p >= 1) ? lyrNearestTop(raw, lyrScrollCache.maxScroll) : lyrSnapTop(raw, lyrScrollCache.maxScroll);
+  /* cache kedaluwarsa kalau tinggi konten berubah (mis. ukuran teks diganti) */
+  if (!lyrScrollCache || lyrScrollCache.maxScroll !== Math.max(0, body.scrollHeight - body.clientHeight)) lyrBuildCache();
+  /* V20: target = baris aktif di ~40% dari atas viewport lirik — bukan
+     lagi posisi proporsional yang di-snap ke batas baris (target lama
+     salah karena offsetTop, dan batas 1,5x kecepatan lagu terlalu lambat
+     untuk mengejar ketertinggalan). Lirik polos (tanpa timestamp) tetap
+     merayap proporsional dengan progres lagu. */
+  var target;
+  if (lyrLines && lyrActive >= 0 && lyrScrollCache && lyrScrollCache.tops.length > lyrActive) {
+    target = lyrScrollCache.tops[lyrActive] - body.clientHeight * 0.4;
+  } else {
+    var p = Math.min(1, Math.max(0, curPos() / d));
+    target = p * lyrScrollCache.maxScroll;
+  }
+  target = Math.max(0, Math.min(lyrScrollCache.maxScroll, target));
   var dt = lyrRafLast ? Math.min(0.05, (ts - lyrRafLast) / 1000) : 0.016;
   lyrRafLast = ts;
   var diff = target - body.scrollTop;
   if (Math.abs(diff) >= 0.5) {
+    /* lerp ~120 ms + batas 8px/frame: mulus, tanpa lompatan */
     var step = diff * Math.min(1, dt / 0.12);
-    var cap = (lyrScrollCache.maxScroll / d) * dt * 1.5; /* maks 1,5x kecepatan lagu */
-    if (step > cap) step = cap;
-    if (step < -cap) step = -cap;
-    lyrAutoScrolling = true;
+    if (step > 8) step = 8;
+    if (step < -8) step = -8;
     body.scrollTop = body.scrollTop + step;
-    if (lyrFlagTimer) clearTimeout(lyrFlagTimer);
-    lyrFlagTimer = setTimeout(function () { lyrAutoScrolling = false; }, 200);
-    lyrRafId = requestAnimationFrame(lyrRafTick);
-    return;
   }
-  /* sudah menempel di batas baris: lanjutkan hanya kalau lagu jalan */
-  if (lyrIsPlaying() && p < 1) { lyrRafId = requestAnimationFrame(lyrRafTick); return; }
-  lyrFlagTimer = setTimeout(function () { lyrAutoScrolling = false; }, 200);
+  /* loop HIDUP selama lagu jalan + mode lirik terbuka; flag dipegang
+     selama loop hidup (V20: flag TIDAK lagi dilepas timer 200 ms di
+     tengah loop — itulah yang membuat scroll programatik kadang dibaca
+     sebagai geser manual lalu auto-scroll dijeda 7 detik terus). */
+  lyrAutoScrolling = true;
+  lyrRafId = requestAnimationFrame(lyrRafTick);
 }
 function lyrManualScroll() {
   if (!lyricsModeOn()) return;
@@ -4535,13 +5029,16 @@ function msPlay() {
   if (!current) return;
   var playing = isYT(current) ? ytIsPlaying() : !audio.paused;
   if (playing) return;
+  wantPlaying = true; pauseByUser = false; /* V20: putar dari lock screen = niat putar */
   togglePlay();
   /* V19: dari lock screen / notifikasi — verifikasi benar-benar jalan */
   if (isYT(current)) ytWatchdog(current); else auWatchdog();
+  bgRetry(isYT(current) ? "YouTube" : "Audius"); /* V21: retry kalau play dari lock screen tidak jalan */
 }
 function msPause() {
   if (!current) return;
   wasPlayingBeforeHide = false; /* V18: jeda eksplisit (mis. dari lock screen) tidak memicu auto-resume */
+  pauseByUser = true; wantPlaying = false; /* V20: jeda dari lock screen = jeda eksplisit */
   var playing = isYT(current) ? ytIsPlaying() : !audio.paused;
   if (playing) togglePlay();
 }
@@ -4588,6 +5085,7 @@ document.addEventListener("keydown", function (e) {
     if ($("pedit").classList.contains("open")) closeEditProfile();
     else if (chordOpen()) closeChord();
     else if (lyricsModeOn()) closeLyrics();
+    else if (diExpanded) diSetExpanded(false);
     else if ($("np").classList.contains("open")) closeNP();
   }
 });
@@ -4658,12 +5156,29 @@ document.addEventListener("visibilitychange", function () {
   if (document.hidden) {
     wasPlayingBeforeHide = current ? (isYT(current) ? ytIsPlaying() : !audio.paused) : false;
     flushListen(true);
+    /* V20: tegaskan ulang putar saat tab disembunyikan — melawan pause
+       yang dipicu hide. Kalau browser mem-pause SETELAH handler ini,
+       penjaga (onYTState PAUSED / event 'pause' audio) yang menangkap. */
+    if (wasPlayingBeforeHide && current) {
+      wantPlaying = true; pauseByUser = false;
+      if (isYT(current)) ytResume();
+      else { var hp = audio.play(); if (hp && hp.catch) hp.catch(function () {}); }
+      msSetState();
+    }
+    bgStartInterval(); /* V21: re-assert berkala selama di luar web */
     return;
   }
   sleepTick(); /* waktu tidur berbasis timestamp: cek langsung saat kembali */
   resyncPlaybackUI();
   resumeAfterHide(); /* V19: lanjutkan otomatis + verifikasi benar-benar jalan */
+  bgStopInterval();
+  reassertPlayback("visible"); /* V21: tegaskan ulang kalau masih diam saat kembali */
 });
+/* V21: re-assert putar saat halaman ditampilkan lagi / fokus kembali
+   (menutupi pause yang terjadi saat tab ter-throttle dan guard event
+   tidak sempat jalan). */
+window.addEventListener("pageshow", function () { reassertPlayback("pageshow"); });
+window.addEventListener("focus", function () { reassertPlayback("focus"); });
 /* V19: background watchdog — saat tab kembali terlihat dan lagu SEHARUSNYA
    sedang jalan (pengguna tidak pernah menekan jeda) tapi pemutar ternyata
    paused/mentok, panggil ulang play dari posisi terakhir (jangan reset ke
@@ -4672,10 +5187,13 @@ document.addEventListener("visibilitychange", function () {
 function resumeAfterHide() {
   if (!wasPlayingBeforeHide || !current) return;
   wasPlayingBeforeHide = false;
+  /* V20: pakai ytResume (niat putar + playVideo) supaya penjaga tetap
+     aktif; watchdog memverifikasi progres nyata (bukan cuma state). */
   if (isYT(current)) {
-    if (ytPlayer && ytPlayer.playVideo) { try { ytPlayer.playVideo(); } catch (e) {} }
+    ytResume();
     ytWatchdog(current);
   } else if (audio.paused) {
+    wantPlaying = true; pauseByUser = false;
     var p = audio.play();
     if (p && p.catch) p.catch(function () {});
     auWatchdog();
@@ -4728,6 +5246,7 @@ function endSleep() {
   var was = sleepMode;
   clearSleep();
   if (!was || !current) return;
+  wantPlaying = false; pauseByUser = true; /* V20: waktu tidur habis = jeda sengaja */
   if (isYT(current)) { if (ytPlayer) ytPlayer.pauseVideo(); }
   else audio.pause();
   toast("Waktu tidur habis — pemutaran dijeda");
@@ -5580,18 +6099,17 @@ function findChordEntry(track) {
   return null;
 }
 
-/* V14: tombol Chord HANYA muncul kalau lagu saat ini cocok dengan bank
-   chord. Kalau tidak cocok, tombol disembunyikan sepenuhnya — tidak ada
-   lagi layar "belum tersedia" dan tidak ada tautan ke web lain. */
+/* V20: tombol Chord SELALU tampil untuk SEMUA lagu — di baris aksi bawah
+   NP (dan di sheet "..." kalau masih ada). Dulu (V14–V19) tombol
+   disembunyikan kalau lagu tidak cocok dengan bank, sehingga dari sisi
+   pengguna fitur chord "hilang". Panel chord tetap dibuka DI DALAM web;
+   lagu di luar bank menampilkan pesan jujur + 3 chip saran (lihat
+   renderChordBody). TIDAK ADA tautan ke situs luar. */
 function refreshChordBtn(t) {
-  /* V19: Chord tampil HANYA kalau lagu cocok dengan bank — di baris aksi
-     bawah NP (dan di sheet "..." kalau masih ada). Kalau tidak cocok,
-     tombol hilang total dan 4 tombol lainnya melebar. */
-  var has = !!findChordEntry(t);
   var row = $("more-chord");
-  if (row) row.classList.toggle("hide", !has);
+  if (row) row.classList.remove("hide");
   var b = $("np-act-chord");
-  if (b) b.classList.toggle("hide", !has);
+  if (b) b.classList.remove("hide");
 }
 
 /* ---------- transpose ---------- */
@@ -5718,6 +6236,20 @@ function chordAt(entry, pos, dur) {
 
 /* ---------- state + render panel ---------- */
 var chordEntry = null, chordTab = "song", chordTransMap = {};
+var chordShownFor = null; /* V20: entri bank yang sedang ditampilkan (chip saran); null = lagu yang sedang diputar */
+/* V20: 3 chip saran untuk lagu di luar bank — lagu populer yang ADA di bank. */
+function chordSuggestions() {
+  var picks = [["Akad", "Payung Teduh"], ["Terlalu Manis", "Slank"], ["Let Her Go", "Passenger"]];
+  var out = [];
+  picks.forEach(function (p) {
+    var e = CHORD_INDEX[normStr(cleanTitleForChord(p[0])) + "|" + cleanArtistForChord(p[1])];
+    if (e) out.push(e);
+  });
+  for (var i = 0; out.length < 3 && i < CHORD_BANK.length; i++) {
+    if (out.indexOf(CHORD_BANK[i]) < 0) out.push(CHORD_BANK[i]);
+  }
+  return out.slice(0, 3);
+}
 var chordManual = null, chordManualFor = null, chordLastActive = null;
 function chordOpen() { var p = $("chord"); return !!(p && p.classList.contains("open")); }
 function chordTransFor(id) { return chordTransMap[id] || 0; }
@@ -5741,14 +6273,38 @@ function renderChordBody() {
   var entry = chordEntry;
   var tr = chordTransFor(current.id);
   if (!entry) {
-    /* V14: tidak ada lagi layar "belum tersedia", tidak ada tautan ke web
-       lain, tidak ada chip saran. Tombol Chord memang disembunyikan untuk
-       lagu di luar bank, jadi cabang ini hanya pengaman. */
-    body.innerHTML = '<p class="note">Buka tab "Belajar" di atas untuk kamus chord dan latihan.</p>';
+    /* V20: lagu di luar bank — panel TETAP terbuka DI DALAM web dengan
+       pesan jujur + 3 chip saran lagu yang ADA di bank. Ketuk chip =
+       buka chord lagu itu (tetap di dalam web). TIDAK ADA tautan ke
+       situs luar, TIDAK ADA tautan chord ke web lain. */
+    var sugg = chordSuggestions();
+    var h2 = '<div class="ch-track"><h3>' + esc(current.title) + "</h3><p>" + esc(current.user.name) + "</p></div>";
+    h2 += '<p class="note">Chord belum tersedia untuk lagu ini.</p>';
+    h2 += '<p class="note">Coba chord lagu ini:</p>';
+    h2 += '<div class="ch-chips">';
+    sugg.forEach(function (s) {
+      h2 += '<button class="ch-chip ch-sugg" data-t="' + esc(s.t) + '" data-a="' + esc(s.a) + '">' + esc(s.t) + " — " + esc(s.a) + "</button>";
+    });
+    h2 += "</div>";
+    h2 += '<p class="note">Atau buka tab "Belajar" di atas untuk kamus chord.</p>';
+    body.innerHTML = h2;
+    Array.prototype.forEach.call(body.querySelectorAll(".ch-sugg"), function (b) {
+      b.addEventListener("click", function () {
+        var e = CHORD_INDEX[normStr(cleanTitleForChord(b.getAttribute("data-t"))) + "|" + cleanArtistForChord(b.getAttribute("data-a"))];
+        if (!e) return;
+        chordEntry = e;
+        chordShownFor = e;
+        chordManual = null; chordManualFor = null; chordLastActive = null;
+        renderChordBody();
+      });
+    });
     return;
   }
   var h = "";
-  h += '<div class="ch-track"><h3>' + esc(current.title) + "</h3><p>" + esc(current.user.name) + " · Kunci dasar " + esc(entry.k) + (tr ? " · Transpose " + (tr > 0 ? "+" : "") + tr : "") + "</p></div>";
+  var shownT = chordShownFor ? chordShownFor.t : current.title;
+  var shownA = chordShownFor ? chordShownFor.a : current.user.name;
+  h += '<div class="ch-track"><h3>' + esc(shownT) + "</h3><p>" + esc(shownA) + " · Kunci dasar " + esc(entry.k) + (tr ? " · Transpose " + (tr > 0 ? "+" : "") + tr : "") + "</p></div>";
+  if (chordShownFor) h += '<p class="note">Chord untuk lagu saran di atas — lagu yang sedang diputar: ' + esc(current.title) + ".</p>";
   h += '<div class="ch-now"><div class="ch-now-name" id="ch-now-name">—</div><div class="ch-now-diag" id="ch-now-diag"></div></div>';
   ["i", "v", "c"].forEach(function (key) {
     var label = key === "i" ? "Intro" : key === "v" ? "Verse" : "Chorus";
@@ -5825,7 +6381,9 @@ function chordOpen() { var p = $("chord"); return !!(p && p.classList.contains("
 function openChord() {
   if (!current) { toast("Putar lagu dulu, lalu buka Chord."); return; }
   chordEntry = findChordEntry(current);
-  if (!chordEntry) return; /* V14: lagu di luar bank = tombol disembunyikan, panel tidak dibuka */
+  chordShownFor = null; /* V20: buka panel = tampilkan chord lagu yang sedang diputar (atau pesan + saran kalau di luar bank) */
+  /* V20: panel SELALU dibuka di dalam web, walau lagu tidak ada di bank
+     (dulu: return diam-diam sehingga Chord terasa "hilang"). */
   chordManual = null; chordManualFor = null; chordLastActive = null;
   var tv = $("ch-trans-val");
   if (tv) { var v = chordTransFor(current.id); tv.textContent = v > 0 ? "+" + v : String(v); }
@@ -6585,6 +7143,7 @@ function csSetSource(src) {
   if (src === "upload" && !csUp) { toast("Upload audio dulu ya"); return; }
   csSource = src;
   if (src === "upload") {
+    wantPlaying = false; pauseByUser = true; /* V20: ganti sumber canvas = jeda sengaja, penjaga jangan memutar ulang lagu utama */
     try { audio.pause(); } catch (e) {}
     if (ytPlayer && ytPlayer.pauseVideo) { try { ytPlayer.pauseVideo(); } catch (e) {} }
     syncPlayIcons();
