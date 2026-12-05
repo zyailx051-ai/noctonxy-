@@ -70,9 +70,15 @@ module.exports = async function handler(req, res) {
     /* videoCategoryId=10 (Musik): menyaring hasil non-musik
        (gosip, Shorts, vlog) supaya yang muncul benar-benar lagu.
        V12: maxResults 50 — satu panggilan search.list biayanya TETAP
-       100 unit berapapun hasilnya, jadi 50 hasil = 2x lagu per kuota. */
+       100 unit berapapun hasilnya, jadi 50 hasil = 2x lagu per kuota.
+       V20: safeSearch=strict — memfilter konten yang dibatasi/eksplisit
+       dari hasil pencarian (laporan Zxleu: hasil "night changes" penuh
+       upload spam thumbnail perempuan berbikini). Batasan jujur:
+       safeSearch tidak menjamin 100% bersih — spam yang tidak ditandai
+       YouTube tetap lolos, jadi halaman juga memfilter di client
+       (filterSearchResults di index.html). */
     var searchUrl = "https://www.googleapis.com/youtube/v3/search?part=snippet&type=video" +
-      "&videoEmbeddable=true&videoCategoryId=10&maxResults=50&q=" + encodeURIComponent(q) +
+      "&videoEmbeddable=true&videoCategoryId=10&safeSearch=strict&maxResults=50&q=" + encodeURIComponent(q) +
       "&key=" + encodeURIComponent(key);
     var sRes = await fetch(searchUrl);
     if (!sRes.ok) throw new Error("search HTTP " + sRes.status);
