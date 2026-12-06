@@ -2152,6 +2152,12 @@ function api(path) {
 function cleanTracks(list) {
   return (list || []).filter(function (t) {
     return t && t.id && t.is_streamable !== false && !t.is_delete && !t.is_unlisted;
+  }).map(function (t) {
+    /* V25 (B): API Audius tidak menjamin field user — tanpa ini, track
+       tanpa user membuat openSheet/lirik/antrean/kartu/download melempar
+       TypeError di t.user.name (kelas bug yang sama dengan V24). */
+    if (!t.user) t.user = { name: "" };
+    return t;
   });
 }
 function streamUrl(track, host) {
@@ -3682,6 +3688,8 @@ function runSearch(q) {
     });
     rowsBox.innerHTML = "";
     moreWrap.innerHTML = "";
+    /* V25: ranking gabungan Audius + YouTube (bukan urutan datangnya) */
+    list = ytRank(list, q);
     if (list.length) {
       /* V23 (H): kalau pencarian YouTube gagal tapi ada hasil lain
          (Audius / kurasi tersimpan), tampilkan pesan jujurnya di atas
@@ -3834,17 +3842,94 @@ function ytCacheSet(q, tracks) {
       JSON.stringify({ t: Date.now(), v: tracks.map(slimTrack) }));
   } catch (err) {}
 }
-/* V7: dahulukan hasil yang channel-nya cocok dengan artis yang dicari, lalu
-   yang judulnya mengandung kata kunci — supaya lagu asli muncul sebelum
-   gosip/Shorts. */
-function ytRank(tracks, q) {
-  var words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  function score(t) {
-    var ch = (t.user.name || "").toLowerCase(), ti = (t.title || "").toLowerCase(), s = 0;
-    words.forEach(function (w) { if (ch.indexOf(w) > -1) s += 2; if (ti.indexOf(w) > -1) s += 1; });
-    return s;
+/* V25: pencarian pintar — re-ranking hasil mentah supaya lagu yang dicari
+   muncul PALING ATAS (ytRank V7 dulu cuma +2/+1 per kata DAN regex split-nya
+   salah tulis /\\s+/ sehingga query multi-kata tidak pernah terpecah —
+   itulah kenapa hasil mentah campur aduk). Berlaku untuk SEMUA sumber
+   (YouTube live, cache, pool fallback, Audius) karena dipanggil di ytSearch,
+   runSearch, dan rak search — SELALU setelah filterSearchResults. Rak
+   playlist/kurasi TIDAK disentuh (sudah berurutan).
+   Tingkatan (jarak skor 100 supaya tingkatan tidak saling tembus):
+   (1) judul persis = 1000 · (1.5) fragmen lirik dari cache = 900 ·
+   (2) judul dimulai dengan query = 800 · (3) frasa query berurutan di
+   judul = 700 · (4) artis/channel sama/dimulai query = 600 ·
+   (5) semua kata query ada (urutan bebas) = 500 · (6) cocok sebagian =
+   100 + 20/kata · (7) tidak cocok = 0 (urutan asal dipertahankan, sort
+   stabil). Tie-breaker kecil: channel resmi/VEVO + judul yang panjangnya
+   paling dekat dengan query (mis. "I Wanna Be Yours" menang atas
+   "I Wanna Dance with Somebody" untuk query "i wanna"). */
+function normRankText(s) {
+  var t = normSearchTitle(String(s || "").replace(/&/g, " and "));
+  return t.replace(/^the\s+/, "");
+}
+function rankTitleParts(title) {
+  var full = normRankText(title);
+  var parts = String(title || "").split(/\s+[-–—]\s+/);
+  var song = parts.length > 1 ? normRankText(parts[parts.length - 1]) : full;
+  var artistInTitle = parts.length > 1 ? normRankText(parts[0]) : "";
+  return { full: full, song: song, artistInTitle: artistInTitle };
+}
+var lyrRankText = {}; /* V25: teks lirik ternormalisasi per trackId (memo, sesi ini) */
+function lyrRankTextFor(t) {
+  try {
+    if (typeof lyrCache === "undefined" || !lyrCache || !t || !lyrCache[t.id]) return "";
+    if (lyrRankText[t.id] !== undefined) return lyrRankText[t.id];
+    var c = lyrCache[t.id], txt = "";
+    if (c.lines) txt += c.lines.map(function (l) { return l.text || ""; }).join(" ");
+    if (c.plain) txt += " " + c.plain;
+    txt = normRankText(txt);
+    lyrRankText[t.id] = txt;
+    return txt;
+  } catch (e) { return ""; }
+}
+function rankTie(t, qNorm, tp) {
+  var s = 0;
+  try { s += searchResultScore(t); } catch (e) {}
+  var ch = ((t.user && t.user.name) || "").toLowerCase();
+  if (/vevo|official/.test(ch)) s += 2;
+  var len = (tp.song || tp.full).length;
+  s += Math.max(0, 8 - Math.floor(Math.abs(len - qNorm.length) / 4));
+  return s;
+}
+function rankScore(t, qNorm, qWords) {
+  if (!t) return 0;
+  var tp = rankTitleParts(t.title || "");
+  var aNorm = normRankText((t.user && t.user.name) || "");
+  /* (1) judul persis */
+  if (qNorm && (qNorm === tp.full || qNorm === tp.song)) return 1000 + rankTie(t, qNorm, tp);
+  /* (1.5) fragmen lirik dari cache lirik (hanya yang sudah diketahui — tidak
+     mengambil lirik baru untuk semua hasil, itu akan membanjiri LRCLIB) */
+  if (qNorm && qNorm.length >= 4) {
+    var lt = lyrRankTextFor(t);
+    if (lt && lt.indexOf(qNorm) > -1) return 900 + rankTie(t, qNorm, tp);
   }
-  return tracks.slice().sort(function (a, b) { return score(b) - score(a); });
+  /* (2) judul dimulai dengan query (batas kata) */
+  if (qNorm && (tp.full.indexOf(qNorm + " ") === 0 || tp.song.indexOf(qNorm + " ") === 0)) return 800 + rankTie(t, qNorm, tp);
+  /* (3) semua kata query berurutan sebagai frasa di judul (batas kata) */
+  if (qNorm && ((" " + tp.full + " ").indexOf(" " + qNorm + " ") > -1 || (" " + tp.song + " ").indexOf(" " + qNorm + " ") > -1)) return 700 + rankTie(t, qNorm, tp);
+  /* (4) artis/channel sama dengan atau dimulai dengan query */
+  if (qNorm && (aNorm === qNorm || aNorm.indexOf(qNorm + " ") === 0 || tp.artistInTitle === qNorm || tp.artistInTitle.indexOf(qNorm + " ") === 0)) return 600 + rankTie(t, qNorm, tp);
+  var hay = tp.full + " " + aNorm;
+  var hayPad = " " + hay + " ";
+  /* (5) semua kata query ada (urutan bebas, batas kata) */
+  var all = qWords.length > 0;
+  qWords.forEach(function (w) { if (hayPad.indexOf(" " + w + " ") === -1) all = false; });
+  if (all) return 500 + rankTie(t, qNorm, tp);
+  /* (6) cocok sebagian (substring per kata, lebih longgar) */
+  var hit = 0;
+  qWords.forEach(function (w) { if (hay.indexOf(w) > -1) hit++; });
+  if (hit > 0) return 100 + hit * 20 + rankTie(t, qNorm, tp);
+  /* (7) tidak cocok — urutan asal */
+  return 0;
+}
+function ytRank(tracks, q) {
+  if (!tracks || !tracks.length) return tracks || [];
+  var qNorm = normRankText(q);
+  var qWords = qNorm.split(/\s+/).filter(Boolean);
+  if (!qWords.length) return tracks.slice();
+  var scored = tracks.map(function (t, i) { return { t: t, i: i, s: rankScore(t, qNorm, qWords) }; });
+  scored.sort(function (a, b) { if (b.s !== a.s) return b.s - a.s; return a.i - b.i; });
+  return scored.map(function (x) { return x.t; });
 }
 /* V20: filter hasil pencarian YouTube — lawan spam/clickbait (laporan
    Zxleu 2026-12-05 19:30, screenshot: cari "night changes" penuh upload
@@ -4027,7 +4112,7 @@ function ytSearch(q) {
       var fb = ytCuratedFallback(q);
       if (fb.length) {
         ytLastFallbackMsg = "Pencarian YouTube lagi dibatasi, menampilkan hasil tersimpan.";
-        return fb;
+        return ytRank(fb, q); /* V25: pool fallback ikut di-ranking */
       }
       ytLastFallbackMsg = "Pencarian YouTube lagi dibatasi — coba lagi sebentar lagi.";
       throw err;
@@ -4100,7 +4185,7 @@ function loadYTShelf(def, group) {
       api("/v1/tracks/search?query=" + encodeURIComponent(def.q) + "&limit=20&app_name=" + APP)
         .then(function (res) {
           var tracks = cleanTracks(res.data);
-          if (tracks.length) showTracks(tracks.slice(0, 20), null, true);
+          if (tracks.length) showTracks(ytRank(tracks, def.q).slice(0, 20), null, true);
           else showShelfNote("Rak ini belum bisa dimuat — YouTube lagi membatasi pencarian. Coba lagi nanti ya.");
         })
         .catch(function () { showShelfNote("Rak ini belum bisa dimuat — YouTube lagi membatasi pencarian. Coba lagi nanti ya."); });
@@ -4119,7 +4204,7 @@ function loadYTShelf(def, group) {
             var merged = tracks.concat(au.filter(function (t) {
               return tracks.every(function (x) { return x.id !== t.id; });
             }));
-            if (merged.length) showTracks(merged.slice(0, 20), null, true);
+            if (merged.length) showTracks(ytRank(merged, def.q).slice(0, 20), null, true);
             else showShelfNote("Rak ini belum bisa dimuat — YouTube lagi membatasi pencarian. Coba lagi nanti ya.");
           })
           .catch(function () {
@@ -4977,6 +5062,7 @@ function playFromList(list, idx, openPlayer) {
   queue = list.slice();
   qIndex = idx;
   current = queue[qIndex];
+  if (current && !current.user) current.user = { name: "YouTube" }; /* V25 (B) */
   /* V23 (I): update UI TIDAK BOLEH menggagalkan pemutaran. Dulu
      setTrackUI dipanggil tanpa pelindung — satu throw di sana (mis.
      komponen island/UI rusak) membuat loadAndPlay TIDAK PERNAH jalan,
@@ -5053,6 +5139,7 @@ function playAt(idx) {
   if (idx < 0 || idx >= queue.length) return;
   qIndex = idx;
   current = queue[qIndex];
+  if (current && !current.user) current.user = { name: "YouTube" }; /* V25 (B) */
   pushRecent(current);
   setTrackUI(current);
   loadAndPlay();
@@ -5266,8 +5353,9 @@ function parseLRC(text) {
 function fetchLyrics(track) {
   if (lyrCache[track.id]) return Promise.resolve(lyrCache[track.id]);
   var base = "https://lrclib.net/api";
+  var an = (track.user && track.user.name) || ""; /* V25 (B): user bisa kosong */
   var q = "?track_name=" + encodeURIComponent(track.title) +
-          "&artist_name=" + encodeURIComponent(track.user.name) +
+          "&artist_name=" + encodeURIComponent(an) +
           "&duration=" + Math.round(track.duration || 0);
   function settle(data) {
     var res = { lines: null, plain: null, instrumental: false };
@@ -5282,7 +5370,7 @@ function fetchLyrics(track) {
   }
   return fetchJSON(base + "/get" + q, 12000).then(settle).catch(function () {
     return fetchJSON(base + "/search?track_name=" + encodeURIComponent(track.title) +
-      "&artist_name=" + encodeURIComponent(track.user.name), 12000)
+      "&artist_name=" + encodeURIComponent(an), 12000)
       .then(function (list) {
         if (!list || !list.length) return settle(null);
         var best = null;
@@ -5427,7 +5515,7 @@ function loadLyricsView(track) {
   lyrActive = -2;
   lyrPauseUntil = 0; /* V13: buka panel = mulai mengikuti lagu lagi */
   $("lyr-title").textContent = track.title;
-  $("lyr-artist").textContent = track.user.name;
+  $("lyr-artist").textContent = (track.user && track.user.name) || "YouTube"; /* V25 (B) */
   fillArt($("lyr-vlabel"), track, "480x480");
   fillArt($("lyr-cover"), track, "480x480");
   updateLyricVisual();
@@ -5696,7 +5784,7 @@ $("sheet-cancel").addEventListener("click", hideSheets);
 function openSheet(track, ctxList) {
   sheetTrack = track; sheetCtx = ctxList || null;
   $("sheet-title").textContent = track.title;
-  $("sheet-artist").textContent = track.user.name;
+  $("sheet-artist").textContent = (track.user && track.user.name) || "YouTube"; /* V25 (B) */
   fillArt($("sheet-art"), track, "150x150");
   var box = $("sheet-actions");
   box.innerHTML = "";
@@ -5761,7 +5849,7 @@ function downloadTrack(track) {
   }).then(function (blob) {
     var type = blob.type || "audio/mpeg";
     var ext = type.indexOf("wav") > -1 ? "wav" : type.indexOf("mp4") > -1 || type.indexOf("m4a") > -1 ? "m4a" : "mp3";
-    var name = (track.user.name + " - " + track.title).replace(/[\\/:*?"<>|]/g, "").slice(0, 120) + "." + ext;
+    var name = (((track.user && track.user.name) || "Noctonyx") + " - " + track.title).replace(/[\\/:*?"<>|]/g, "").slice(0, 120) + "." + ext; /* V25 (B) */
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url; a.download = name;
@@ -6073,7 +6161,7 @@ function openQueue() {
       row.setAttribute("data-tid", t.id);
       var art = document.createElement("div"); art.className = "art"; fillArt(art, t, "150x150");
       var meta = document.createElement("div"); meta.className = "meta";
-      meta.innerHTML = "<h4>" + esc(t.title) + "</h4><p>" + esc(t.user.name) + "</p>";
+      meta.innerHTML = "<h4>" + esc(t.title) + "</h4><p>" + esc((t.user && t.user.name) || "") + "</p>"; /* V25 (B) */
       row.appendChild(art); row.appendChild(meta);
       if (i === qIndex) { var b = document.createElement("span"); b.className = "badge"; b.textContent = "Diputar"; row.appendChild(b); }
       var dur = document.createElement("span"); dur.className = "dur"; dur.textContent = fmt(t.duration);
@@ -6167,7 +6255,7 @@ function curDur() {
 function updateCardUI() {
   if (!current) return;
   $("npc-title").textContent = current.title;
-  $("npc-artist").textContent = current.user.name;
+  $("npc-artist").textContent = (current.user && current.user.name) || "YouTube"; /* V25 (B) */
   fillArt($("npc-art"), current, "480x480");
   $("npc-dur").textContent = fmt(current.duration);
   updateCardProg(curPos(), curDur());
@@ -6527,7 +6615,7 @@ function renderLyrShare() {
   if (!lines.length) return;
   var coverUrl = (artCandidates(current, "480x480") || [])[0] || null;
   loadCoverImg(coverUrl).then(function (img) {
-    lyrShareCanvas = drawLyricsCard({ style: lyrShareCfg.style, format: lyrShareCfg.format, font: lyrShareCfg.font, title: current.title, artist: current.user.name, lines: lines, cover: img });
+    lyrShareCanvas = drawLyricsCard({ style: lyrShareCfg.style, format: lyrShareCfg.format, font: lyrShareCfg.font, title: current.title, artist: (current.user && current.user.name) || "YouTube", lines: lines, cover: img }); /* V25 (B) */
     var prev = $("lyrshare-prev");
     try { prev.src = lyrShareCanvas.toDataURL("image/png"); } catch (e) { prev.removeAttribute("src"); }
   });
@@ -7057,7 +7145,7 @@ function renderChordBody() {
        buka chord lagu itu (tetap di dalam web). TIDAK ADA tautan ke
        situs luar, TIDAK ADA tautan chord ke web lain. */
     var sugg = chordSuggestions();
-    var h2 = '<div class="ch-track"><h3>' + esc(current.title) + "</h3><p>" + esc(current.user.name) + "</p></div>";
+    var h2 = '<div class="ch-track"><h3>' + esc(current.title) + "</h3><p>" + esc((current.user && current.user.name) || "YouTube") + "</p></div>"; /* V25 (B) */
     h2 += '<p class="note">Chord belum tersedia untuk lagu ini.</p>';
     h2 += '<p class="note">Coba chord lagu ini:</p>';
     h2 += '<div class="ch-chips">';
@@ -7081,7 +7169,7 @@ function renderChordBody() {
   }
   var h = "";
   var shownT = chordShownFor ? chordShownFor.t : current.title;
-  var shownA = chordShownFor ? chordShownFor.a : current.user.name;
+  var shownA = chordShownFor ? chordShownFor.a : ((current.user && current.user.name) || "YouTube"); /* V25 (B) */
   h += '<div class="ch-track"><h3>' + esc(shownT) + "</h3><p>" + esc(shownA) + " · Kunci dasar " + esc(entry.k) + (tr ? " · Transpose " + (tr > 0 ? "+" : "") + tr : "") + "</p></div>";
   if (chordShownFor) h += '<p class="note">Chord untuk lagu saran di atas — lagu yang sedang diputar: ' + esc(current.title) + ".</p>";
   h += '<div class="ch-now"><div class="ch-now-name" id="ch-now-name">—</div><div class="ch-now-diag" id="ch-now-diag"></div></div>';
