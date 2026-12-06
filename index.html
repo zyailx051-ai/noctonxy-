@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <link id="app-favicon" rel="icon" type="image/png" href="assets/logo.png">
 <link rel="manifest" href="manifest.json">
 <title>Noctonyx — Musik Gratis</title>
@@ -33,14 +33,14 @@ try {
 </script>
 <style>
   :root{
-    --bg:#000000;
-    --glass:rgba(255,255,255,.11);
-    --glass-strong:rgba(34,34,38,.50);
-    --stroke:rgba(255,255,255,.22);
-    --stroke-soft:rgba(255,255,255,.13);
-    --text:#ffffff;
-    --dim:rgba(255,255,255,.6);
-    --dimmer:rgba(255,255,255,.4);
+    --bg:#f4f4f6;
+    --glass:rgba(255,255,255,.72);
+    --glass-strong:rgba(255,255,255,.78);
+    --stroke:rgba(0,0,0,.14);
+    --stroke-soft:rgba(0,0,0,.08);
+    --text:#17171a;
+    --dim:rgba(23,23,26,.62);
+    --dimmer:rgba(23,23,26,.45);
     --radius:22px;
     --ease:cubic-bezier(.32,.72,.24,1);
   }
@@ -57,14 +57,13 @@ try {
   /* static light wash (no animation -> no repaint cost while scrolling) */
   body::before{
     content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-    background:
-      radial-gradient(560px 380px at 12% -60px, rgba(255,255,255,.14), transparent 65%),
-      radial-gradient(640px 420px at 95% 18%, rgba(255,255,255,.08), transparent 65%),
-      radial-gradient(700px 500px at 50% 115%, rgba(255,255,255,.07), transparent 65%);
+    background:radial-gradient(560px 380px at 12% -60px, rgba(148,163,184,.28), transparent 65%),
+      radial-gradient(640px 420px at 95% 18%, rgba(203,213,225,.45), transparent 65%),
+      radial-gradient(700px 500px at 50% 115%, rgba(148,163,184,.22), transparent 65%);
   }
   button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
   img{display:block}
-  ::selection{background:#fff;color:#000}
+  ::selection{background:#17171a;color:#ffffff}
 
   /* thick iPhone glass — used ONLY on floating chrome (bars, sheets, cards),
      never on repeated list items, so scrolling stays smooth */
@@ -77,17 +76,16 @@ try {
      V26: blur dinaikkan lagi (glass 26px, soft 20px) + latar lebih
      transparan, atas permintaan user (kaca TEBAL di semua permukaan). */
   .glass{
-    background:
-      linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 42%,rgba(255,255,255,.08)),
+    background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 42%,rgba(255,255,255,.08)),
       var(--glass-strong);
-    border:1px solid rgba(255,255,255,.3);
+    border:1px solid rgba(23,23,26,.3);
     backdrop-filter:blur(26px) saturate(1.4);
     -webkit-backdrop-filter:blur(26px) saturate(1.4);
-    box-shadow:0 18px 44px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(255,255,255,.08);
+    box-shadow:0 18px 44px rgba(0,0,0,0.1925), inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(255,255,255,.08);
   }
   .glass-soft{
     background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.04) 45%,rgba(255,255,255,.07)),rgba(26,26,29,.45);
-    border:1px solid rgba(255,255,255,.24);
+    border:1px solid rgba(23,23,26,.24);
     backdrop-filter:blur(20px) saturate(1.4);
     -webkit-backdrop-filter:blur(20px) saturate(1.4);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
@@ -99,7 +97,7 @@ try {
   .brandrow{display:flex;align-items:center;gap:13px}
   .brandlogo{
     width:47px;height:47px;border-radius:14px;flex:0 0 auto;
-    box-shadow:0 12px 28px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.1);
+    box-shadow:0 12px 28px rgba(0,0,0,0.2), inset 0 0 0 1px rgba(255,255,255,.1);
   }
   .greeting{font-size:13.5px;color:var(--dim);font-weight:500;letter-spacing:.01em}
   .brandname{font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
@@ -123,12 +121,12 @@ try {
     transition:transform .35s var(--ease);
     /* V9: kartu rak ikut bernuansa kaca (gradasi + garis tipis, tanpa blur) */
     background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
-    border:1px solid rgba(255,255,255,.12);
+    border:1px solid rgba(23,23,26,.12);
   }
   /* V9: kartu "Lihat Semua" di ujung rail */
-  .more-art{display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#2a2a30,#101013);border:1px solid var(--stroke-soft);color:#fff;font-size:15px;font-weight:700;line-height:1.35;text-align:center}
+  .more-art{display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#e9e9ed,#f4f4f6);border:1px solid var(--stroke-soft);color:#17171a;font-size:15px;font-weight:700;line-height:1.35;text-align:center}
   .card:active{transform:scale(.965)}
-  .card .art{box-shadow:0 14px 34px rgba(0,0,0,.55)}
+  .card .art{box-shadow:0 14px 34px rgba(0,0,0,0.1925)}
   .card h3{font-size:14px;font-weight:700;line-height:1.25;margin-top:11px;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .card p{font-size:12.5px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -136,14 +134,14 @@ try {
   .card.playing .eq{display:flex}
 
   /* artwork box: initials placeholder lives behind the img */
-  .art{position:relative;overflow:hidden;background:#17171a;flex:0 0 auto;border-radius:14px}
+  .art{position:relative;overflow:hidden;background:#ececef;flex:0 0 auto;border-radius:14px}
   /* V19: blurred-fill di belakang sampul — salinan gambar yang sama yang
      di-blur + digelapkan, supaya wadah sampul selalu terisi penuh tanpa
      zoom agresif (zoom 110%x140% dulu memotong teks sampul). */
   .art-fill{position:absolute;inset:-14px;background-size:cover;background-position:center;filter:blur(18px) brightness(.55) saturate(1.25);pointer-events:none}
   .art .ph{
     position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-    background:linear-gradient(145deg,#26262b,#101013);color:rgba(255,255,255,.85);
+    background:linear-gradient(145deg,#e5e5e9,#f4f4f6);color:rgba(23,23,26,.85);
   }
   .art .ph .ini{font-size:34px;font-weight:800;letter-spacing:.02em}
   .art .ph svg{width:22px;height:22px;opacity:.5}
@@ -151,7 +149,7 @@ try {
   .art img.ok{opacity:1}
   .art.sq{width:140px;height:140px}
   .eq{display:flex;align-items:flex-end;gap:2.5px;height:13px}
-  .eq i{display:block;width:3px;background:#fff;border-radius:2px;animation:eqb .9s ease-in-out infinite}
+  .eq i{display:block;width:3px;background:#17171a;border-radius:2px;animation:eqb .9s ease-in-out infinite}
   .eq i:nth-child(2){animation-delay:.25s}
   .eq i:nth-child(3){animation-delay:.5s}
   @keyframes eqb{0%,100%{height:5px}50%{height:13px}}
@@ -162,8 +160,8 @@ try {
   .skl .l{height:13px;border-radius:7px;margin-top:12px}
   .skl .l.s{width:62%;margin-top:8px}
   /* V9: placeholder rak malas — blok statis tanpa animasi shimmer */
-  .lazy-ph .skl .a,.lazy-ph .skl .l{background:#1b1b1f}
-  .shimmer{background:linear-gradient(100deg,#161619 40%,#232329 50%,#161619 60%);background-size:200% 100%;animation:shim 1.3s linear infinite}
+  .lazy-ph .skl .a,.lazy-ph .skl .l{background:#e9e9ed}
+  .shimmer{background:linear-gradient(100deg,#ededf1 40%,#e7e7eb 50%,#ededf1 60%);background-size:200% 100%;animation:shim 1.3s linear infinite}
   @keyframes shim{to{background-position:-200% 0}}
 
   .state-box{
@@ -173,14 +171,14 @@ try {
   .state-box p{color:var(--dim);font-size:14.5px;line-height:1.55;margin:8px auto 0;max-width:420px}
   .btn{
     display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;margin-top:18px;
-    background:#fff;color:#000;font-weight:700;font-size:15px;border-radius:999px;
+    background:#17171a;color:#ffffff;font-weight:700;font-size:15px;border-radius:999px;
     transition:transform .25s var(--ease);
   }
   .btn:active{transform:scale(.96)}
-  .btn.ghost{background:var(--glass);color:#fff;border:1px solid var(--stroke)}
+  .btn.ghost{background:var(--glass);color:#17171a;border:1px solid var(--stroke)}
 
   .loadmore{display:flex;justify-content:center;margin-top:14px}
-  .home-search{width:100%;text-align:left;cursor:pointer;font-family:inherit;color:#fff}
+  .home-search{width:100%;text-align:left;cursor:pointer;font-family:inherit;color:#17171a}
   .home-search span{flex:1;font-size:16.5px;color:var(--dimmer);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* V7: pemutar YouTube tampil sebagai preview kecil di bawah sampul (tetap
      kelihatan, minimal 200x200 sesuai ketentuan YouTube — tidak pernah
@@ -207,22 +205,22 @@ try {
   .sugg{display:none;margin-top:10px;border-radius:18px;overflow:hidden}
   .sugg.show{display:block}
   .sugg .slabel{font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dimmer);padding:10px 12px 2px}
-  .sugg .srow{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;text-align:left;color:#fff;border-radius:14px}
-  .sugg .srow:active{background:rgba(255,255,255,.06)}
-  .sugg .sic{width:44px;height:44px;flex:0 0 auto;border-radius:10px;background:linear-gradient(145deg,#26262b,#101013);border:1px solid var(--stroke-soft);display:flex;align-items:center;justify-content:center;color:var(--dim);overflow:hidden}
+  .sugg .srow{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;text-align:left;color:#17171a;border-radius:14px}
+  .sugg .srow:active{background:rgba(23,23,26,.06)}
+  .sugg .sic{width:44px;height:44px;flex:0 0 auto;border-radius:10px;background:linear-gradient(145deg,#e5e5e9,#f4f4f6);border:1px solid var(--stroke-soft);display:flex;align-items:center;justify-content:center;color:var(--dim);overflow:hidden}
   .sugg .sic svg{width:19px;height:19px}
-  .sugg .sic.round{border-radius:50%;color:#fff;font-size:15px;font-weight:800}
+  .sugg .sic.round{border-radius:50%;color:#17171a;font-size:15px;font-weight:800}
   .sugg .smeta{flex:1;min-width:0}
   .sugg .smeta h4{font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sugg .smeta p{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
   .sugg .sarrow{color:var(--dimmer);flex:0 0 auto;display:flex}
   .sugg .sarrow svg{width:17px;height:17px}
   .artistrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-  .artistchip{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:5px 16px 5px 6px;border-radius:999px;background:var(--glass);border:1px solid var(--stroke-soft);color:#fff;font-size:14.5px;font-weight:600}
-  .artistchip .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(150deg,#3a3a40,#101012);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;overflow:hidden;flex:0 0 auto}
+  .artistchip{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:5px 16px 5px 6px;border-radius:999px;background:var(--glass);border:1px solid var(--stroke-soft);color:#17171a;font-size:14.5px;font-weight:600}
+  .artistchip .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(150deg,#dddde1,#f4f4f6);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;overflow:hidden;flex:0 0 auto}
   .artistchip .av img{width:100%;height:100%;object-fit:cover}
   .shelf-head .ytlink{font-size:13px;font-weight:700;color:var(--dim);white-space:nowrap;padding:6px 2px}
-  .shelf-head .ytlink:active{color:#fff}
+  .shelf-head .ytlink:active{color:#17171a}
 
   /* ---------- views ---------- */
   .view{display:none}
@@ -234,23 +232,23 @@ try {
     border-radius:16px;
   }
   .searchbar>svg{width:20px;height:20px;color:var(--dim);flex:0 0 auto}
-  .searchbar input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:16.5px;font-family:inherit;min-width:0;height:52px}
+  .searchbar input{flex:1;background:none;border:none;outline:none;color:#17171a;font-size:16.5px;font-family:inherit;min-width:0;height:52px}
   .searchbar input::placeholder{color:var(--dimmer)}
   .searchbar .clear{display:none;width:36px;height:36px;align-items:center;justify-content:center;color:var(--dim);flex:0 0 auto}
   .searchbar .clear svg{width:18px;height:18px}
   .hint{color:var(--dim);font-size:14.5px;line-height:1.6;margin-top:22px;max-width:520px}
-  .hint b{color:#fff}
+  .hint b{color:#17171a}
 
   .sech{font-size:19px;font-weight:800;letter-spacing:-.01em;margin-top:30px}
   .sech-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:30px}
   .sech-row .sech{margin-top:0}
   .sech-row .count{font-size:13px;color:var(--dimmer);font-weight:600;white-space:nowrap}
   .linkbtn{font-size:13.5px;font-weight:700;color:var(--dim);padding:6px 2px}
-  .linkbtn:active{color:#fff}
+  .linkbtn:active{color:#17171a}
   .chips-wrap{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
   .qchip{
     display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;
-    background:var(--glass);border:1px solid var(--stroke-soft);font-size:14.5px;font-weight:600;color:#fff;
+    background:var(--glass);border:1px solid var(--stroke-soft);font-size:14.5px;font-weight:600;color:#17171a;
     transition:transform .25s var(--ease);
   }
   .qchip:active{transform:scale(.94)}
@@ -262,7 +260,7 @@ try {
     display:flex;align-items:center;gap:12px;padding:6px 8px;min-height:48px;border-radius:16px;text-align:left;width:100%;
     transition:background .2s ease,transform .2s var(--ease);
   }
-  .row:active{transform:scale(.99);background:rgba(255,255,255,.05)}
+  .row:active{transform:scale(.99);background:rgba(23,23,26,.05)}
   .row .art{width:44px;height:44px;border-radius:10px}
   .row .art .ph .ini{font-size:17px}
   .row .art .ph svg{width:14px;height:14px}
@@ -272,15 +270,15 @@ try {
   .row .dur{font-size:13px;color:var(--dimmer);font-variant-numeric:tabular-nums}
   .row .dots{width:44px;height:44px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:var(--dim);border-radius:50%}
   .row .dots svg{width:20px;height:20px}
-  .row .badge{font-size:11px;font-weight:700;color:#000;background:#fff;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .row .badge{font-size:11px;font-weight:700;color:#ffffff;background:#17171a;border-radius:999px;padding:3px 9px;white-space:nowrap}
   .row.playing .meta h4{font-weight:800}
 
   /* ---------- account ---------- */
   .pcard{margin-top:24px;border-radius:26px;padding:0 22px 24px;text-align:center;overflow:hidden}
   /* V32 (B): banner equalizer + avatar besar menonjol + statistik angka */
-  .pcard-banner{height:112px;margin:0 -22px;background:linear-gradient(135deg,#232329 0%,#0c0c0e 60%,#000 100%);display:flex;align-items:flex-end;justify-content:center;gap:11px;position:relative}
+  .pcard-banner{height:112px;margin:0 -22px;background:linear-gradient(135deg,#e7e7eb 0%,#f1f1f4 60%,#ffffff 100%);display:flex;align-items:flex-end;justify-content:center;gap:11px;position:relative}
   .pcard-banner::after{content:"";position:absolute;inset:0;background:radial-gradient(140px 70px at 50% 100%,rgba(255,255,255,.16),transparent 70%)}
-  .pcard-banner i{width:15px;border-radius:5px 5px 0 0;background:rgba(255,255,255,.22);position:relative;z-index:1}
+  .pcard-banner i{width:15px;border-radius:5px 5px 0 0;background:rgba(23,23,26,.22);position:relative;z-index:1}
   .pcard-banner i:nth-child(1){height:26px}
   .pcard-banner i:nth-child(2){height:56px}
   .pcard-banner i:nth-child(3){height:46px}
@@ -292,19 +290,19 @@ try {
   .pf-stat span{display:block;font-size:12px;color:var(--dim);font-weight:600;margin-top:2px}
   .avatar{
     width:96px;height:96px;margin:-48px auto 0;border-radius:50%;
-    background:linear-gradient(150deg,#3a3a40,#101012);
-    border:3px solid #161618;
+    background:linear-gradient(150deg,#dddde1,#f4f4f6);
+    border:3px solid #f2f2f4;
     display:flex;align-items:center;justify-content:center;position:relative;z-index:1;
-    font-size:36px;font-weight:800;letter-spacing:.01em;color:#fff;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 14px 30px rgba(0,0,0,.5);
+    font-size:36px;font-weight:800;letter-spacing:.01em;color:#17171a;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 14px 30px rgba(0,0,0,0.175);
   }
   .pcard h2{font-size:23px;font-weight:800;letter-spacing:-.015em;margin-top:15px;line-height:1.2}
   .pcard .pmeta{color:var(--dim);font-size:14px;margin-top:5px;font-weight:500}
-  .pcard .pbio{color:rgba(255,255,255,.85);font-size:15px;line-height:1.55;margin:12px auto 0;max-width:420px}
+  .pcard .pbio{color:rgba(23,23,26,.85);font-size:15px;line-height:1.55;margin:12px auto 0;max-width:420px}
   .pcard .pnote{color:var(--dimmer);font-size:12.5px;margin-top:16px;line-height:1.5}
   .editbtn{
     display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;margin-top:18px;
-    background:#fff;color:#000;font-weight:700;font-size:15px;border-radius:999px;
+    background:#17171a;color:#ffffff;font-weight:700;font-size:15px;border-radius:999px;
     transition:transform .25s var(--ease);
   }
   .editbtn:active{transform:scale(.96)}
@@ -324,15 +322,15 @@ try {
   #mini .meta{flex:1;min-width:0}
   #mini .meta h4{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #mini .meta p{font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #mini .prog{position:absolute;left:14px;right:14px;bottom:0;height:2.5px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
-  #mini .prog i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+  #mini .prog{position:absolute;left:14px;right:14px;bottom:0;height:2.5px;border-radius:3px;background:rgba(23,23,26,.16);overflow:hidden}
+  #mini .prog i{display:block;height:100%;width:0;background:#17171a;border-radius:3px}
   .iconbtn{
     width:44px;height:44px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:50%;
-    transition:transform .25s var(--ease),background .2s ease;color:#fff;position:relative;
+    transition:transform .25s var(--ease),background .2s ease;color:#17171a;position:relative;
   }
   .iconbtn:active{transform:scale(.9)}
   .iconbtn svg{width:23px;height:23px}
-  .iconbtn.solid{background:#fff;color:#000}
+  .iconbtn.solid{background:#17171a;color:#ffffff}
   .iconbtn.solid svg{width:21px;height:21px}
 
   /* ---------- bottom tab bar ---------- */
@@ -347,7 +345,7 @@ try {
   }
   nav#tabs button:active{transform:scale(.94)}
   nav#tabs button svg{width:22px;height:22px}
-  nav#tabs button.on{background:#fff;color:#000}
+  nav#tabs button.on{background:#17171a;color:#ffffff}
   nav#tabs button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
   /* ---------- now playing ---------- */
@@ -355,7 +353,7 @@ try {
     position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;
     /* V23: latar kaca — sampul blur + lapisan gelap TEMBUS PANDANG
        (bukan hitam solid) supaya Beranda samar terlihat di balik NP. */
-    background:linear-gradient(180deg,rgba(20,20,23,.64) 0%,rgba(0,0,0,.58) 58%);
+    background:linear-gradient(180deg,rgba(255,255,255,.64) 0%,rgba(255,255,255,.58) 58%);
     backdrop-filter:blur(26px) saturate(1.4);
     -webkit-backdrop-filter:blur(26px) saturate(1.4);
     transform:translateY(103%);transition:transform .55s var(--ease);visibility:hidden;
@@ -367,10 +365,10 @@ try {
   #np:not(.open){transition:transform .55s var(--ease),visibility 0s linear .55s}
   #np .inner{flex:1;display:flex;flex-direction:column;max-width:560px;width:100%;margin:0 auto;padding:12px 20px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
   #np .inner::-webkit-scrollbar{display:none}
-  #np .grab{width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.28);margin:2px auto 10px}
+  #np .grab{width:42px;height:5px;border-radius:3px;background:rgba(23,23,26,.28);margin:2px auto 10px}
   #np .top{display:flex;align-items:center;justify-content:space-between}
   #np .top .lbl{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
-  #np .bigart{margin:0;width:100%;aspect-ratio:1;height:auto;border-radius:20px;box-shadow:0 30px 70px rgba(0,0,0,.65)}
+  #np .bigart{margin:0;width:100%;aspect-ratio:1;height:auto;border-radius:20px;box-shadow:0 30px 70px rgba(0,0,0,0.2)}
   #np .bigart .ph .ini{font-size:74px}
   #np .bigart .ph svg{width:40px;height:40px}
   #np .bigart.playing{animation:breathe 5s ease-in-out infinite}
@@ -382,10 +380,10 @@ try {
      kontrol bintang/sebelum/jeda/berikut, slider volume, pill iPhone.
      TIDAK ADA lagi baris tile horizontal yang bisa di-scroll (bug V13):
      semua fungsi lain pindah ke sheet "..." di header. */
-  .np-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(130% 110% at 50% 25%,#26262c,#0a0a0c 75%)}
-  .np-bg img{width:100%;height:100%;object-fit:cover;filter:blur(28px) brightness(.5) saturate(1.3);transform:scale(1.6)}
-  .np-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 45%,rgba(0,0,0,.18),rgba(0,0,0,.55))}
-  .nx-smooth .np-bg img{filter:blur(8px) brightness(.5) saturate(1.3)}
+  .np-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(130% 110% at 50% 25%,#e5e5e9,#f0f0f3 75%)}
+  .np-bg img{width:100%;height:100%;object-fit:cover;filter:blur(28px) brightness(1.05) saturate(1.3);transform:scale(1.6)}
+  .np-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 45%,rgba(255,255,255,.18),rgba(255,255,255,.55))}
+  .nx-smooth .np-bg img{filter:blur(8px) brightness(1.05) saturate(1.3)}
   /* V28 (B): Mode Lancar ON — EFEK RINGAN, bukan efek mati.
      Kaca tebal V26 (24-28px) diturunkan ke blur KECIL 8px (murah di
      GPU) di semua permukaan; latar agak transparan (.88, bukan .94
@@ -394,34 +392,33 @@ try {
      transisi pendek (.18s) tetap jalan supaya tidak kaku. Berlaku
      langsung tanpa reload. */
   .nx-smooth .glass,.nx-smooth .glass-soft,.nx-smooth .bar-solid,.nx-smooth #np,.nx-smooth #di,
-  .nx-smooth #browseview.open,.nx-smooth #chanview.open,.nx-smooth .npc2-card,.nx-smooth .pcard,.nx-smooth .cs-editor,.nx-smooth .lyr-opts,
+  .nx-smooth #browseview.open,.nx-smooth #chanview.open,.nx-smooth #kamuacc.open,.nx-smooth .npc2-card,.nx-smooth .pcard,.nx-smooth .cs-editor,.nx-smooth .lyr-opts,
   .nx-smooth #moresheet,.nx-smooth .tool-card,.nx-smooth .state-box,.nx-smooth .sugg,.nx-smooth .auth-card,.nx-smooth .searchbar,
   .nx-smooth .np-bg img{backdrop-filter:blur(8px) saturate(1.3) !important;-webkit-backdrop-filter:blur(8px) saturate(1.3) !important}
   .nx-smooth .glass,.nx-smooth .glass-soft,.nx-smooth .bar-solid,.nx-smooth #di,
-  .nx-smooth #browseview.open,.nx-smooth #chanview.open,.nx-smooth .npc2-card,.nx-smooth .pcard,.nx-smooth .cs-editor,.nx-smooth .lyr-opts,
-  .nx-smooth #moresheet,.nx-smooth .tool-card,.nx-smooth .state-box,.nx-smooth .sugg,.nx-smooth .auth-card,.nx-smooth .searchbar{background:rgba(16,16,19,.88)}
-  .nx-smooth .np-bg img{filter:blur(8px) brightness(.5) saturate(1.3)}
+  .nx-smooth #browseview.open,.nx-smooth #chanview.open,.nx-smooth #kamuacc.open,.nx-smooth .npc2-card,.nx-smooth .pcard,.nx-smooth .cs-editor,.nx-smooth .lyr-opts,
+  .nx-smooth #moresheet,.nx-smooth .tool-card,.nx-smooth .state-box,.nx-smooth .sugg,.nx-smooth .auth-card,.nx-smooth .searchbar{background:rgba(255,255,255,.88)}
+  .nx-smooth .np-bg img{filter:blur(8px) brightness(1.05) saturate(1.3)}
   #np .inner{position:relative;z-index:1}
   .np-cardwrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px 0 2px}
   .npc2-card{width:100%;max-width:330px;margin:0 auto;padding:14px;border-radius:28px;
-    background-color:rgba(22,22,24,.55);
-    background-image:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.03) 45%,rgba(255,255,255,.08)),rgba(22,22,24,.55);
-    border:1px solid rgba(255,255,255,.22);
-    box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.28)}
+    background-color:rgba(255,255,255,.55);
+    background-image:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.03) 45%,rgba(255,255,255,.08)),rgba(255,255,255,.55);
+    border:1px solid rgba(23,23,26,.22);
+    box-shadow:0 18px 44px rgba(0,0,0,0.1925),inset 0 1px 0 rgba(255,255,255,.28)}
   .npc2-visual{position:relative;width:100%}
   #np .npc2-visual .bigart{width:100%;height:208px;aspect-ratio:auto;border-radius:14px;box-shadow:none}
   #np .npc2-visual .bigart img{top:0;left:0;width:100%;height:100%;object-fit:cover;transform:rotate(-7deg)}
-  .npc2-meta{display:flex;align-items:flex-start;gap:10px;margin-top:12px}
   .npc2-t{flex:1;min-width:0;text-align:left}
-  .npc2-t h2{font-size:21px;font-weight:800;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;word-break:break-word}
-  .npc2-t p{font-size:13.5px;color:rgba(255,255,255,.6);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .npc2-prog{height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:12px;overflow:hidden;cursor:pointer;touch-action:none}
-  .npc2-prog i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+  .npc2-t h2{font-size:21px;font-weight:800;color:#17171a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;word-break:break-word}
+  .npc2-t p{font-size:13.5px;color:rgba(23,23,26,.6);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .npc2-prog{height:5px;border-radius:3px;background:rgba(23,23,26,.25);margin-top:12px;overflow:hidden;cursor:pointer;touch-action:none}
+  .npc2-prog i{display:block;height:100%;width:0;background:#17171a;border-radius:3px}
   .npc2-times{display:flex;justify-content:space-between;font-size:12px;color:var(--dimmer);margin-top:5px;font-variant-numeric:tabular-nums}
   .npc2-ctl{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;justify-items:center;gap:16px;margin-top:12px;padding:0 2px}
   .npc2-ctl .npc2-fav{justify-self:start}
   .npc2-ctl .iconbtn{width:44px;height:44px}
-  .npc2-ctl .play{width:62px;height:62px;background:#fff;color:#000}
+  .npc2-ctl .play{width:62px;height:62px;background:#17171a;color:#ffffff}
   .npc2-ctl .play svg{width:26px;height:26px}
   .npc2-fav.on{color:#ffd60a}
   .npc2-fav.on svg{fill:currentColor}
@@ -431,21 +428,21 @@ try {
   /* V23: pill kaca seragam, jarak rata (8px), ikon + label sejajar,
      tidak ada yang terpotong. Chord selalu terlihat (V20). */
   .np-actions{display:flex;gap:8px;margin-top:10px}
-  .np-act{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;border-radius:16px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:11px;font-weight:700}
+  .np-act{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;border-radius:16px;background:rgba(23,23,26,.09);border:1px solid rgba(23,23,26,.18);color:#17171a;font-size:11px;font-weight:700}
   .np-act .na-ic{display:flex}
   .np-act .na-ic svg{width:20px;height:20px}
   .np-act .na-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .np-act:active{transform:scale(.95)}
-  .np-act.on{background:rgba(255,255,255,.16)}
+  .np-act.on{background:rgba(23,23,26,.16)}
   .np-act.hide{display:none}
   /* V14: baris menu garis tiga di dalam sheet — ikon + label + sub status. */
   .mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:0 14px;border-radius:16px;font-size:16px;font-weight:600;text-align:left;transition:background .2s ease}
-  .mrow:active{background:rgba(255,255,255,.08)}
-  .mrow .m-ic{flex:0 0 auto;display:flex;color:#fff}
+  .mrow:active{background:rgba(23,23,26,.08)}
+  .mrow .m-ic{flex:0 0 auto;display:flex;color:#17171a}
   .mrow .m-ic svg{width:20px;height:20px}
   .mrow .m-lbl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mrow .m-sub{font-size:13px;color:var(--dimmer);font-weight:600;white-space:nowrap}
-  .mrow.on .m-lbl{color:#fff}
+  .mrow.on .m-lbl{color:#17171a}
   .mrow.hide{display:none}
   @keyframes rot{to{transform:rotate(360deg)}}
 
@@ -458,10 +455,10 @@ try {
   .np-load .ring{width:48px;height:48px;border-radius:50%;border:3.5px solid rgba(255,255,255,.22);border-top-color:#fff;animation:rot .8s linear infinite}
   .np-load .bar{width:118px;height:5px;border-radius:3px;overflow:hidden}
   .np-load p{font-size:13.5px;font-weight:600;color:rgba(255,255,255,.88);letter-spacing:.02em}
-  .spinbig{display:block;width:27px;height:27px;border-radius:50%;border:3px solid rgba(0,0,0,.22);border-top-color:#000;animation:rot .7s linear infinite}
+  .spinbig{display:block;width:27px;height:27px;border-radius:50%;border:3px solid rgba(0,0,0,.22);border-top-color:#ffffff;animation:rot .7s linear infinite}
   .yt-load{display:none;align-items:center;justify-content:center;gap:10px;margin-top:14px;color:var(--dim);font-size:13.5px;font-weight:600}
   .yt-load.show{display:flex}
-  .yt-load .ring{width:19px;height:19px;border-radius:50%;border:2.5px solid rgba(255,255,255,.25);border-top-color:#fff;animation:rot .7s linear infinite}
+  .yt-load .ring{width:19px;height:19px;border-radius:50%;border:2.5px solid rgba(23,23,26,.25);border-top-color:#17171a;animation:rot .7s linear infinite}
 
   /* V9: animasi muncul saat scroll — item jatuh dari ATAS, sekali saja,
      transform+opacity saja. Stagger via transition-delay per kartu (diatur JS). */
@@ -478,7 +475,7 @@ try {
      in-flow di dalam .inner, dengan bar kontrol ringkas di bawah. ---------- */
   #lyrics{
     display:none;flex-direction:column;position:relative;
-    background:linear-gradient(180deg,#101012 0%,#000 55%);
+    background:linear-gradient(180deg,#f4f4f6 0%,#ffffff 55%);
   }
   /* header generik (dipakai Lirik + Chord) — V10 hanya menata #lyrics .lhead,
      sehingga header Chord tidak berformat dan tombol tutupnya tak terlihat */
@@ -495,27 +492,27 @@ try {
   }
   #lyr-body::-webkit-scrollbar{display:none}
   .lyr-line{
-    font-size:20px;font-weight:700;line-height:1.6;color:rgba(255,255,255,.3);
+    font-size:20px;font-weight:700;line-height:1.6;color:rgba(23,23,26,.3);
     padding:8px 0;cursor:pointer;transition:color .3s ease;text-decoration:none;
   }
-  .lyr-line.on{color:#fff}
+  .lyr-line.on{color:#17171a}
   /* V13: tombol melayang "Baris saat ini" — muncul saat auto-scroll
      dijeda manual / dimatikan DAN baris aktif di luar layar. */
   .lyr-jump{
     position:absolute;left:50%;bottom:130px;z-index:5;
     display:none;align-items:center;gap:6px;
     padding:9px 16px;border-radius:999px;
-    background:rgba(255,255,255,.94);color:#000;
+    background:rgba(23,23,26,.94);color:#ffffff;
     font-size:13.5px;font-weight:800;
-    border:1px solid rgba(255,255,255,.4);box-shadow:0 8px 24px rgba(0,0,0,.55);
+    border:1px solid rgba(23,23,26,.4);box-shadow:0 8px 24px rgba(0,0,0,0.1925);
     opacity:0;transform:translate(-50%,8px);
     transition:opacity .25s ease,transform .25s ease;
   }
   .lyr-jump.show{display:flex;opacity:1;transform:translate(-50%,0)}
   .lyr-jump svg{width:15px;height:15px}
-  .lyr-plain{font-size:17.5px;line-height:1.9;color:rgba(255,255,255,.88);white-space:pre-wrap;font-weight:500}
+  .lyr-plain{font-size:17.5px;line-height:1.9;color:rgba(23,23,26,.88);white-space:pre-wrap;font-weight:500}
   .lyr-msg{color:var(--dim);font-size:15.5px;line-height:1.65;text-align:center;margin:44px auto 0;max-width:340px}
-  .lyr-msg b{color:#fff}
+  .lyr-msg b{color:#17171a}
   /* V9: panel lirik ala vinyl — hitam-putih kaca Noctonyx, TANPA pastel.
      Vinyl berputar pelan (transform rotate saja, murah); tonearm mengayun
      masuk saat lagu jalan. Di layar lebar, lirik di samping vinyl. */
@@ -525,8 +522,7 @@ try {
   .lyr-visual{position:relative;width:216px;margin:2px auto 0}
   .vinyl{
     width:190px;height:190px;border-radius:50%;margin:0 auto;position:relative;
-    background:
-      radial-gradient(circle at 50% 50%,#050505 0 33%,transparent 34%),
+    background:radial-gradient(circle at 50% 50%,#050505 0 33%,transparent 34%),
       repeating-radial-gradient(circle at 50% 50%,#101012 0 2px,#202024 2px 4px);
     box-shadow:0 18px 44px rgba(0,0,0,.65), inset 0 0 0 1px rgba(255,255,255,.09), inset 0 0 28px rgba(255,255,255,.05);
     animation:spin 14s linear infinite;animation-play-state:paused;
@@ -545,8 +541,8 @@ try {
   .vinyl-label img.ok{opacity:1}
   .tonearm{position:absolute;top:-2px;right:-4px;width:120px;height:132px;transform-origin:98px 18px;transform:rotate(-24deg);transition:transform .9s var(--ease);pointer-events:none;z-index:3}
   .lyr-visual.playing .tonearm{transform:rotate(2deg)}
-  .tonearm::before{content:"";position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#55555c,#151517 70%);border:1px solid rgba(255,255,255,.25);box-shadow:0 6px 16px rgba(0,0,0,.65)}
-  .tonearm::after{content:"";position:absolute;top:18px;right:16px;width:5px;height:108px;border-radius:3px;background:linear-gradient(90deg,#ececef,#8f8f96);transform:rotate(16deg);transform-origin:top center;box-shadow:0 3px 10px rgba(0,0,0,.55)}
+  .tonearm::before{content:"";position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#55555c,#151517 70%);border:1px solid rgba(23,23,26,.25);box-shadow:0 6px 16px rgba(0,0,0,0.2)}
+  .tonearm::after{content:"";position:absolute;top:18px;right:16px;width:5px;height:108px;border-radius:3px;background:linear-gradient(90deg,#ececef,#8f8f96);transform:rotate(16deg);transform-origin:top center;box-shadow:0 3px 10px rgba(0,0,0,0.1925)}
   .lyr-cover{display:none;width:190px;height:190px;margin:0 auto}
   .lyr-visual.cover .lyr-cover{display:block}
   .lyr-visual.cover .vinyl,.lyr-visual.cover .tonearm{display:none}
@@ -563,9 +559,9 @@ try {
   .lyr-opts.show{display:block}
   .opt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0}
   .opt-row>span{font-size:13.5px;font-weight:600;color:var(--dim)}
-  .opt-seg{display:flex;background:rgba(255,255,255,.07);border:1px solid var(--stroke-soft);border-radius:999px;padding:2px}
+  .opt-seg{display:flex;background:rgba(23,23,26,.07);border:1px solid var(--stroke-soft);border-radius:999px;padding:2px}
   .opt-seg button{min-height:30px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;color:var(--dim)}
-  .opt-seg button.on{background:#fff;color:#000}
+  .opt-seg button.on{background:#17171a;color:#ffffff}
   @media (min-width:720px){
     .lyr-main{flex-direction:row;align-items:stretch;gap:8px}
     .lyr-side{flex:0 0 320px;display:flex;flex-direction:column;justify-content:center;padding:8px 10px 8px 26px}
@@ -584,7 +580,7 @@ try {
      video di belakangnya menumpuk dengan baris menu (VIDEO 3). V23: atas
      permintaan user, sheet jadi kaca tembus pandang (rgba .62 + blur dari
      class .glass) — teks sheet tetap terbaca karena lapisannya cukup gelap. */
-  #moresheet{background:rgba(20,20,23,.62)}
+  #moresheet{background:rgba(255,255,255,.62)}
   .sheet .stitle{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-align:center;padding:10px 0 6px}
   #sheet .head{display:flex;align-items:center;gap:12px;padding:10px 10px 12px;border-bottom:1px solid var(--stroke-soft);margin-bottom:6px}
   #sheet .head .art{width:46px;height:46px;border-radius:10px}
@@ -597,7 +593,7 @@ try {
     display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 12px;border-radius:16px;
     font-size:15.5px;font-weight:600;text-align:left;transition:background .2s ease;
   }
-  .act:active{background:rgba(255,255,255,.08)}
+  .act:active{background:rgba(23,23,26,.08)}
   .act svg{width:21px;height:21px;color:var(--dim);flex:0 0 auto}
   .act.cancel{justify-content:center;color:var(--dim);font-weight:700}
   .srow{
@@ -605,14 +601,14 @@ try {
     min-height:54px;padding:0 14px;border-radius:16px;font-size:16px;font-weight:600;text-align:left;
     transition:background .2s ease;
   }
-  .srow:active{background:rgba(255,255,255,.08)}
+  .srow:active{background:rgba(23,23,26,.08)}
   .srow .sub{font-size:13px;color:var(--dimmer);font-weight:600;margin-left:8px}
-  .srow svg{width:20px;height:20px;color:#fff;flex:0 0 auto}
+  .srow svg{width:20px;height:20px;color:#17171a;flex:0 0 auto}
 
   /* ---------- edit profile overlay ---------- */
   #pedit{
     position:fixed;inset:0;z-index:65;display:flex;flex-direction:column;
-    background:linear-gradient(180deg,#141416 0%,#000 58%);
+    background:linear-gradient(180deg,#f2f2f4 0%,#ffffff 58%);
     transform:translateY(103%);transition:transform .55s var(--ease);visibility:hidden;
   }
   #pedit.open{transform:none;visibility:visible}
@@ -624,9 +620,9 @@ try {
   .field label{display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
   .field input,.field select,.field textarea{
     width:100%;background:var(--glass);border:1px solid var(--stroke-soft);border-radius:14px;
-    color:#fff;font:inherit;font-size:16px;padding:13px 15px;outline:none;appearance:none;-webkit-appearance:none;
+    color:#17171a;font:inherit;font-size:16px;padding:13px 15px;outline:none;appearance:none;-webkit-appearance:none;
   }
-  .field select option{color:#000;background:#fff}
+  .field select option{color:#ffffff;background:#17171a}
   .field textarea{min-height:88px;resize:vertical;line-height:1.5}
   .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--stroke)}
   .daterow{display:flex;gap:10px}
@@ -637,24 +633,24 @@ try {
 
   #toast{
     position:fixed;left:50%;bottom:calc(182px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:130;
-    background:#fff;color:#000;font-size:14px;font-weight:600;padding:11px 20px;border-radius:999px;
-    box-shadow:0 14px 34px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:all .35s var(--ease);
+    background:#17171a;color:#ffffff;font-size:14px;font-weight:600;padding:11px 20px;border-radius:999px;
+    box-shadow:0 14px 34px rgba(0,0,0,0.175);opacity:0;pointer-events:none;transition:all .35s var(--ease);
     max-width:calc(100vw - 40px);text-align:center;
   }
   #toast.show{opacity:1;transform:translate(-50%,0)}
 
-  /* ---------- gerbang login (Firebase) ---------- */
+  /* ---------- gerbang login ---------- */
   body.locked{overflow:hidden}
   #auth{
     position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;
-    background:linear-gradient(180deg,#141416 0%,#000 60%);
+    background:linear-gradient(180deg,#f2f2f4 0%,#ffffff 60%);
     overflow-y:auto;scrollbar-width:none;
     transition:opacity .45s ease,visibility 0s linear .45s;
   }
   #auth::-webkit-scrollbar{display:none}
   #auth.hide{opacity:0;visibility:hidden;pointer-events:none}
   #auth .inner{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:430px;margin:0 auto;padding:36px 24px calc(30px + env(safe-area-inset-bottom))}
-  .auth-logo{width:74px;height:74px;border-radius:20px;margin:0 auto;box-shadow:0 18px 40px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.12)}
+  .auth-logo{width:74px;height:74px;border-radius:20px;margin:0 auto;box-shadow:0 18px 40px rgba(0,0,0,0.2), inset 0 0 0 1px rgba(255,255,255,.12)}
   .auth-name{font-size:27px;font-weight:800;letter-spacing:-.02em;text-align:center;margin-top:16px}
   .auth-tag{color:var(--dim);font-size:14.5px;text-align:center;margin-top:6px;line-height:1.55}
   .auth-card{margin-top:26px;border-radius:26px;padding:22px 20px}
@@ -662,7 +658,7 @@ try {
   .auth-card .asub{color:var(--dim);font-size:13.5px;margin-top:4px;line-height:1.5}
   .gbtn{
     display:flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:50px;
-    background:#fff;color:#000;font-size:15.5px;font-weight:700;border-radius:14px;margin-top:18px;
+    background:#17171a;color:#ffffff;font-size:15.5px;font-weight:700;border-radius:14px;margin-top:18px;
     transition:transform .25s var(--ease),opacity .2s ease;
   }
   .gbtn:active{transform:scale(.97)}
@@ -672,11 +668,11 @@ try {
   .auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--stroke-soft)}
   .auth-submit{width:100%;justify-content:center;min-height:50px;margin-top:20px;font-size:15.5px}
   .auth-switch{text-align:center;color:var(--dim);font-size:14px;margin-top:16px;line-height:1.5}
-  .auth-switch button{color:#fff;font-weight:700;font-size:14px;padding:4px 2px}
+  .auth-switch button{color:#17171a;font-weight:700;font-size:14px;padding:4px 2px}
   .auth-err{display:none;margin-top:14px;padding:11px 14px;border-radius:12px;background:rgba(255,90,90,.13);border:1px solid rgba(255,90,90,.35);color:#ffb9b9;font-size:13.5px;line-height:1.5}
   .auth-err.show{display:block}
   .auth-spin{display:flex;justify-content:center;padding-top:10px}
-  .spin2{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.22);border-top-color:#fff;animation:rot .7s linear infinite}
+  .spin2{width:26px;height:26px;border-radius:50%;border:3px solid rgba(23,23,26,.22);border-top-color:#17171a;animation:rot .7s linear infinite}
   .auth-wait{color:var(--dim);font-size:14.5px;text-align:center;margin:14px 0 6px}
   .auth-foot{color:var(--dimmer);font-size:12.5px;text-align:center;margin-top:18px;line-height:1.6}
   .pf-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
@@ -719,25 +715,25 @@ try {
   #npc-view{display:none;flex:1;align-items:center;justify-content:center;padding:20px 22px calc(26px + env(safe-area-inset-bottom));position:relative;z-index:2}
   #np.cardmode .inner{display:none}
   #np.cardmode #npc-view{display:flex}
-  .npc-card{width:100%;max-width:380px;border-radius:28px;padding:18px;background:#161618;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 44px rgba(0,0,0,.6)}
+  .npc-card{width:100%;max-width:380px;border-radius:28px;padding:18px;background:#f2f2f4;border:1px solid rgba(23,23,26,.14);box-shadow:0 18px 44px rgba(0,0,0,0.2)}
   .npc-top{display:flex;flex-direction:column;gap:0;align-items:stretch}
   .npc-top .art{width:100%;aspect-ratio:1/1;height:auto;border-radius:20px;flex:none}
   .npc-top .art .ph .ini{font-size:64px}
   .npc-top .art .ph svg{display:none}
   .npc-meta{flex:1;min-width:0;margin-top:14px}
-  .npc-meta h3{font-size:19px;font-weight:800;color:#fff;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
-  .npc-meta p{font-size:14px;color:rgba(255,255,255,.6);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .npc-prog{height:4px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:14px;overflow:hidden}
-  .npc-prog i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
-  .npc-times{display:flex;justify-content:space-between;font-size:11.5px;color:rgba(255,255,255,.45);margin-top:5px;font-variant-numeric:tabular-nums}
+  .npc-meta h3{font-size:19px;font-weight:800;color:#17171a;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .npc-meta p{font-size:14px;color:rgba(23,23,26,.6);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .npc-prog{height:4px;border-radius:3px;background:rgba(23,23,26,.18);margin-top:14px;overflow:hidden}
+  .npc-prog i{display:block;height:100%;width:0;background:#17171a;border-radius:3px}
+  .npc-times{display:flex;justify-content:space-between;font-size:11.5px;color:rgba(23,23,26,.45);margin-top:5px;font-variant-numeric:tabular-nums}
   .npc-ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px}
   .npc-ctl .iconbtn{width:50px;height:50px}
-  .npc-ctl .play{width:66px;height:66px;background:#fff;color:#000}
+  .npc-ctl .play{width:66px;height:66px;background:#17171a;color:#ffffff}
   .npc-ctl .play svg{width:28px;height:28px}
   .npc-foot{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
-  .npc-foot .logo{font-size:12.5px;font-weight:800;letter-spacing:.06em;color:#fff}
-  .npc-foot .fbtns button{font-size:13px;font-weight:700;color:rgba(255,255,255,.6);padding:6px 0 6px 14px}
-  .npc-foot .fbtns button:active{color:#fff}
+  .npc-foot .logo{font-size:12.5px;font-weight:800;letter-spacing:.06em;color:#17171a}
+  .npc-foot .fbtns button{font-size:13px;font-weight:700;color:rgba(23,23,26,.6);padding:6px 0 6px 14px}
+  .npc-foot .fbtns button:active{color:#17171a}
 
   /* sheet bisa digulir kalau isinya panjang (antrean) */
   .sheet{max-height:82vh;overflow-y:auto;scrollbar-width:none}
@@ -745,15 +741,15 @@ try {
   .sheet .scroll{max-height:56vh;overflow-y:auto;scrollbar-width:none}
   .sheet .scroll::-webkit-scrollbar{display:none}
   .sheet .note{font-size:13px;color:var(--dim);line-height:1.55;padding:4px 14px 10px}
-  .sheet .note b{color:#fff}
+  .sheet .note b{color:#17171a}
 
   /* tombol Bagikan Lirik di panel lirik */
-  .lyr-share-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;padding:10px 18px;border-radius:999px;background:var(--glass);border:1px solid var(--stroke-soft);font-size:13.5px;font-weight:700;color:#fff}
+  .lyr-share-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;padding:10px 18px;border-radius:999px;background:var(--glass);border:1px solid var(--stroke-soft);font-size:13.5px;font-weight:700;color:#17171a}
   .lyr-share-btn:active{transform:scale(.95)}
   .lyr-share-btn svg{width:17px;height:17px}
 
   /* pratinjau kartu gambar (lirik / wrapped) */
-  .share-prev{width:100%;max-width:300px;margin:6px auto 0;border-radius:16px;display:block;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+  .share-prev{width:100%;max-width:300px;margin:6px auto 0;border-radius:16px;display:block;box-shadow:0 14px 34px rgba(0,0,0,0.1925)}
   .share-btns{display:flex;gap:10px;padding:12px 10px 6px}
   .share-btns .btn{flex:1}
 
@@ -785,12 +781,12 @@ try {
   #chord.open{display:flex}
   #chord .chord-body{max-height:52vh}
   .chord-trans{display:flex;align-items:center;gap:10px}
-  .chord-trans button{width:34px;height:34px;border-radius:50%;background:var(--glass);border:1px solid var(--stroke-soft);color:#fff;font-size:18px;font-weight:700}
+  .chord-trans button{width:34px;height:34px;border-radius:50%;background:var(--glass);border:1px solid var(--stroke-soft);color:#17171a;font-size:18px;font-weight:700}
   .chord-trans button:active{transform:scale(.92)}
   .chord-trans span{min-width:26px;text-align:center;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
   .chord-tabs{display:flex;gap:8px;max-width:560px;width:100%;margin:0 auto;padding:8px 22px 0}
   .chord-tabs button{flex:1;min-height:38px;border-radius:999px;background:var(--glass);border:1px solid var(--stroke-soft);color:var(--dim);font-size:13.5px;font-weight:700}
-  .chord-tabs button.on{background:#fff;color:#000}
+  .chord-tabs button.on{background:#17171a;color:#ffffff}
   .chord-body{flex:1;min-height:0;overflow-y:auto;max-width:560px;width:100%;margin:0 auto;padding:14px 22px calc(26px + env(safe-area-inset-bottom));scrollbar-width:none}
   .chord-body::-webkit-scrollbar{display:none}
   .ch-track h3{font-size:18px;font-weight:800}
@@ -800,12 +796,12 @@ try {
   .ch-now-diag{flex:0 0 auto}
   .ch-now-diag svg{display:block}
   .ch-sec{margin-top:20px}
-  .ch-sec.active{color:#fff}
+  .ch-sec.active{color:#17171a}
   .ch-sec.active::after{content:" · main";font-size:12px;color:var(--dim);font-weight:600}
   .ch-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-  .ch-chip{min-width:52px;min-height:44px;padding:0 14px;border-radius:14px;background:var(--glass);border:1px solid var(--stroke-soft);color:#fff;font-size:16px;font-weight:800}
-  .ch-chip.on{background:#fff;color:#000;border-color:#fff;transform:scale(1.06)}
-  .ch-chip.picked{border-color:#fff}
+  .ch-chip{min-width:52px;min-height:44px;padding:0 14px;border-radius:14px;background:var(--glass);border:1px solid var(--stroke-soft);color:#17171a;font-size:16px;font-weight:800}
+  .ch-chip.on{background:#17171a;color:#ffffff;border-color:#17171a;transform:scale(1.06)}
+  .ch-chip.picked{border-color:#17171a}
   .learn-grid{margin-top:14px}
   .chord-body .note{margin-top:16px}
   /* V17: layar pendek — kartu Now Playing mengecil supaya tetap muat
@@ -817,7 +813,6 @@ try {
     #np .inner{padding-top:8px}
     #np .npc2-visual .bigart{height:182px}
     .npc2-card{padding:10px}
-    .npc2-meta{margin-top:6px}
     .npc2-prog{margin-top:10px}
     .npc2-ctl{margin-top:8px}
     .npc2-ctl .play{width:56px;height:56px}
@@ -826,6 +821,7 @@ try {
     .npc2-card .npc2-out{margin-top:8px}
     .np-cardwrap{padding:4px 0 2px}
     .np-actions{margin-top:8px}
+    .np-lyrline{padding-top:6px}
   }
   /* V17: layar sangat pendek (mis. 320x568) — ketatkan jarak + tombol
      supaya Now Playing tetap muat satu layar tanpa scroll vertikal.
@@ -836,7 +832,6 @@ try {
     #np .top .iconbtn{width:30px;height:30px}
     #np .npc2-visual .bigart{height:158px}
     .npc2-card{padding:10px}
-    .npc2-meta{margin-top:8px}
     .npc2-t h2{font-size:17px}
     .npc2-prog{margin-top:8px}
     .npc2-ctl{margin-top:6px}
@@ -852,13 +847,13 @@ try {
   /* V23: bar bawah (#mini, #tabs) jadi kaca — blur 18px + latar lebih
      tembus pandang, atas permintaan user. Blur tetap ringan karena
      permukaannya kecil; Mode Lancar menurunkannya ke 10px. */
-  .bar-solid{background:rgba(20,20,23,.52);border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(26px) saturate(1.4);-webkit-backdrop-filter:blur(26px) saturate(1.4);box-shadow:0 18px 44px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.3)}
+  .bar-solid{background:rgba(255,255,255,.52);border:1px solid rgba(23,23,26,.24);backdrop-filter:blur(26px) saturate(1.4);-webkit-backdrop-filter:blur(26px) saturate(1.4);box-shadow:0 18px 44px rgba(0,0,0,0.1925), inset 0 1px 0 rgba(255,255,255,.3)}
   /* chip filter Beranda (sticky) + avatar profil */
-  .home-chips{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 20px 6px;margin:0 -20px;background:#000}
+  .home-chips{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 20px 6px;margin:0 -20px;background:#ffffff}
   .home-chips::-webkit-scrollbar{display:none}
   .fchip{flex:0 0 auto;padding:8px 16px;border-radius:999px;background:var(--glass);border:1px solid var(--stroke-soft);color:var(--dim);font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer}
-  .fchip.on{background:#fff;color:#000;border-color:#fff}
-  .pf-ava-mini{width:38px;height:38px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:0 0 auto;border:none;cursor:pointer;font-family:inherit}
+  .fchip.on{background:#17171a;color:#ffffff;border-color:#17171a}
+  .pf-ava-mini{width:38px;height:38px;border-radius:50%;background:#17171a;color:#ffffff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:0 0 auto;border:none;cursor:pointer;font-family:inherit}
   /* seksi riwayat Beranda: grid "Musik yang Baru Kamu Dengar" */
   .np-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
   .np-grid .card{width:auto}
@@ -870,18 +865,18 @@ try {
   /* V32 (C): panel lirik lebih luas — wadah NP melebar di mode lirik */
   #np.lyr-mode .inner{max-width:680px;padding-left:12px;padding-right:12px}
   .lyr-ctl{flex:0 0 auto;max-width:560px;width:100%;margin:0 auto;padding:10px 26px calc(14px + env(safe-area-inset-bottom))}
-  .lyr-prog{height:4px;border-radius:2px;background:rgba(255,255,255,.18);cursor:pointer}
-  .lyr-prog i{display:block;height:100%;width:0;background:#fff;border-radius:2px}
+  .lyr-prog{height:4px;border-radius:2px;background:rgba(23,23,26,.18);cursor:pointer}
+  .lyr-prog i{display:block;height:100%;width:0;background:#17171a;border-radius:2px}
   .lyr-ctl-row{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px;color:var(--dim);font-size:12.5px;font-weight:600}
   .lyr-ctl-row .iconbtn{width:46px;height:46px}
-  .lyr-ctl-row .play{width:56px;height:56px;background:#fff;color:#000}
+  .lyr-ctl-row .play{width:56px;height:56px;background:#17171a;color:#ffffff}
   .lyr-note{font-size:11.5px;color:var(--dimmer);text-align:center;padding:8px 26px 0;line-height:1.5}
 
   /* ================= V15: Tools — Canvas Kartu ================= */
   .tools-sec{margin-top:26px}
   .tool-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:20px;transition:transform .25s var(--ease)}
   .tool-card:active{transform:scale(.98)}
-  .tool-ic{width:48px;height:48px;border-radius:14px;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .tool-ic{width:48px;height:48px;border-radius:14px;background:#17171a;color:#ffffff;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
   .tool-ic svg{width:26px;height:26px}
   .tool-meta{flex:1;min-width:0}
   .tool-meta b{display:block;font-size:16px;font-weight:800}
@@ -889,16 +884,16 @@ try {
   .tool-go{font-size:22px;color:var(--dimmer);flex:0 0 auto}
 
   /* overlay studio */
-  #canvasstudio{position:fixed;inset:0;z-index:65;background:#000;display:none;overflow-y:auto;overscroll-behavior:contain}
+  #canvasstudio{position:fixed;inset:0;z-index:65;background:#ffffff;display:none;overflow-y:auto;overscroll-behavior:contain}
   #canvasstudio.open{display:block}
   .cs-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;background:rgba(0,0,0,.88)}
   .cs-head h2{flex:1;text-align:center;font-size:17px;font-weight:800}
   .cs-head .iconbtn{flex:0 0 auto}
   .cs-note{padding:26px 24px;text-align:center;color:var(--dim);font-size:14.5px;line-height:1.6}
   .cs-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 20px 20px;max-width:720px;margin:0 auto}
-  .cs-opt{display:block;text-align:left;padding:14px;border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.02) 45%,rgba(255,255,255,.06)),rgba(28,28,31,.6);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.22);transition:transform .25s var(--ease),border-color .25s ease}
+  .cs-opt{display:block;text-align:left;padding:14px;border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.02) 45%,rgba(255,255,255,.06)),rgba(28,28,31,.6);border:1px solid rgba(23,23,26,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.22);transition:transform .25s var(--ease),border-color .25s ease}
   .cs-opt:active{transform:scale(.97)}
-  .cs-opt.on{border-color:#fff}
+  .cs-opt.on{border-color:#17171a}
   .cs-opt b{display:block;font-size:16px;font-weight:800;margin-top:10px}
   .cs-opt i{display:block;font-style:normal;font-size:12.5px;color:var(--dim);margin-top:3px;line-height:1.45}
   .cs-opt-thumb{display:block;border-radius:12px;overflow:hidden;position:relative;background:#0a0a0c;border:1px solid rgba(255,255,255,.14)}
@@ -918,39 +913,39 @@ try {
 
   /* ---- Canvas Waveform (Foto 2, landscape) ---- */
   .cv-wave{width:100%;max-width:520px;margin:0 auto;border-radius:26px;overflow:hidden;background:radial-gradient(120% 140% at 50% 0%,#17171b 0%,#050506 70%);padding:18px 0}
-  .cv-wave.has-bg{background-size:cover;background-position:center;box-shadow:inset 0 0 0 9999px rgba(0,0,0,.72)}
+  .cv-wave.has-bg{background-size:cover;background-position:center;box-shadow:inset 0 0 0 9999px rgba(0,0,0,0.2)}
   .cvw-card{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:stretch;margin:0 16px;padding:16px;border-radius:24px;
     /* V19: kaca Waveform TERANG seperti FOTO 4 (perak silver-gray, dulu
        gelap nyaris hitam). Tetap kaca + terbaca; tanpa blur-latar. */
     background-color:rgba(148,154,166,.55);
     background-image:linear-gradient(135deg,rgba(255,255,255,calc(.42*var(--cs-glass,1))),rgba(255,255,255,calc(.10*var(--cs-glass,1))) 45%,rgba(255,255,255,calc(.20*var(--cs-glass,1)))),rgba(148,154,166,calc(.55*var(--cs-glass,1)));
-    border:1px solid rgba(255,255,255,.45);
-    box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+    border:1px solid rgba(23,23,26,.45);
+    box-shadow:0 18px 44px rgba(0,0,0,0.1925),inset 0 1px 0 rgba(255,255,255,.45)}
   .cvw-art{height:100%;aspect-ratio:1/1;border-radius:12px;min-height:150px}
   .cvw-right{display:flex;flex-direction:column;gap:10px;min-width:0}
-  .cvw-meta h3{font-size:18px;font-weight:800;color:var(--cs-text,#fff);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;word-break:break-word}
+  .cvw-meta h3{font-size:18px;font-weight:800;color:var(--cs-text,#17171a);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;word-break:break-word}
   .cs-sz-s .cvw-meta h3{font-size:15px}
   .cs-sz-l .cvw-meta h3{font-size:22px}
-  .cvw-meta p{font-size:13px;color:var(--cs-text,#fff);opacity:.6;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cvw-meta p{font-size:13px;color:var(--cs-text,#17171a);opacity:.6;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cvw-box{position:relative;flex:1;min-height:64px;background:#000;border-radius:12px;padding:10px 12px;display:flex;align-items:center;overflow:hidden}
   .cvw-bars{position:relative;flex:1;height:100%;display:flex;align-items:center;gap:1px;overflow:hidden}
-  .cvw-bars i{flex:1;min-width:1px;background:var(--cs-accent,#fff);border-radius:2px;opacity:.32;display:block}
+  .cvw-bars i{flex:1;min-width:1px;background:var(--cs-accent,#17171a);border-radius:2px;opacity:.32;display:block}
   .cvw-bars i.on{opacity:1}
-  .cvw-playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;border-radius:2px;box-shadow:0 0 6px rgba(255,255,255,.9);pointer-events:none;z-index:2}
-  .cvw-prog{height:4px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
-  .cvw-prog i{display:block;height:100%;width:0;background:var(--cs-accent,#fff);border-radius:3px}
+  .cvw-playhead{position:absolute;top:0;bottom:0;width:2px;background:#17171a;border-radius:2px;box-shadow:0 0 6px rgba(255,255,255,.9);pointer-events:none;z-index:2}
+  .cvw-prog{height:4px;border-radius:3px;background:rgba(23,23,26,.22);overflow:hidden}
+  .cvw-prog i{display:block;height:100%;width:0;background:var(--cs-accent,#17171a);border-radius:3px}
   .cvw-ctl{display:flex;align-items:center;justify-content:center;gap:26px}
   .cvw-ctl .iconbtn{width:44px;height:44px}
   /* V19: kontrol Waveform = ikon POLOS seperti FOTO 4 (tanpa lingkaran
      putih), seukuran ikon lain, jeda tepat di tengah grup. */
-  .cvw-ctl .play{width:44px;height:44px;background:transparent;color:#fff}
+  .cvw-ctl .play{width:44px;height:44px;background:transparent;color:#17171a}
   .cvw-ctl .play svg{width:28px;height:28px}
 
   /* ---- Canvas Portrait (Foto 4, portrait) ---- */
   .cv-port{position:relative;width:100%;max-width:340px;margin:0 auto;border-radius:26px;overflow:hidden;background:#0a0a0c}
   .cvp-bg{position:absolute;inset:0}
   .cvp-bg img{width:100%;height:100%;object-fit:cover;filter:blur(var(--cs-blur,16px)) brightness(.45) saturate(1.3);transform:scale(1.6)}
-  .cvp-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 45%,rgba(0,0,0,.18),rgba(0,0,0,.55))}
+  .cvp-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 45%,rgba(255,255,255,.18),rgba(255,255,255,.55))}
   .cvp-card{position:relative;margin:5% 5%;padding:14px;border-radius:28px;
     background-color:rgba(22,22,24,.55);
     background-image:linear-gradient(135deg,rgba(255,255,255,calc(.20*var(--cs-glass,1))),rgba(255,255,255,calc(.03*var(--cs-glass,1))) 45%,rgba(255,255,255,calc(.08*var(--cs-glass,1)))),rgba(22,22,24,calc(.55*var(--cs-glass,1)));
@@ -960,10 +955,10 @@ try {
   #cv-port .cvp-art img{top:0;left:0;width:100%;height:100%;object-fit:cover;transform:rotate(-7deg)}
   .cvp-meta{display:flex;align-items:flex-start;gap:10px;margin-top:12px}
   .cvp-t{flex:1;min-width:0}
-  .cvp-t h3{font-size:20px;font-weight:800;color:var(--cs-text,#fff);text-transform:uppercase;letter-spacing:.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;word-break:break-word}
+  .cvp-t h3{font-size:20px;font-weight:800;color:var(--cs-text,#17171a);text-transform:uppercase;letter-spacing:.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;word-break:break-word}
   .cs-sz-s .cvp-t h3{font-size:16px}
   .cs-sz-l .cvp-t h3{font-size:24px}
-  .cvp-t p{font-size:13.5px;color:var(--cs-text,#fff);opacity:.6;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cvp-t p{font-size:13.5px;color:var(--cs-text,#17171a);opacity:.6;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cvp-eq{flex:0 0 auto;display:flex;align-items:flex-end;gap:2.5px;height:20px;padding-top:4px;color:#fff}
   .cvp-eq i{width:3.5px;background:currentColor;border-radius:2px;display:block;animation:csEq 1s ease-in-out infinite}
   .cvp-eq i:nth-child(1){height:55%}
@@ -972,8 +967,8 @@ try {
   .cvp-eq i:nth-child(4){height:85%;animation-delay:.45s}
   .cvp-eq.paused i{animation-play-state:paused}
   @keyframes csEq{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
-  .cvp-prog{height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:12px;overflow:hidden}
-  .cvp-prog i{display:block;height:100%;width:0;background:var(--cs-accent,#fff);border-radius:3px}
+  .cvp-prog{height:5px;border-radius:3px;background:rgba(23,23,26,.25);margin-top:12px;overflow:hidden}
+  .cvp-prog i{display:block;height:100%;width:0;background:var(--cs-accent,#17171a);border-radius:3px}
   .cvp-times{display:flex;justify-content:space-between;font-size:12px;color:var(--dimmer);margin-top:5px;font-variant-numeric:tabular-nums}
   /* V19: kontrol Portrait = ikon POLOS seperti FOTO 3 (tanpa lingkaran
      putih), semua seukuran, jeda TEPAT di tengah kartu. Dulu grid 5 kolom
@@ -983,7 +978,7 @@ try {
   .cvp-ctl{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;margin-top:12px;padding:0 4px}
   .cvp-ctl .fav{position:absolute;left:4px;top:50%;transform:translateY(-50%)}
   .cvp-ctl .iconbtn{width:44px;height:44px}
-  .cvp-ctl .play{width:44px;height:44px;background:transparent;color:#fff}
+  .cvp-ctl .play{width:44px;height:44px;background:transparent;color:#17171a}
   .cvp-ctl .play svg{width:28px;height:28px}
   .cvp-ctl .fav.on{color:#ffd60a}
   .cvp-ctl .fav.on svg{fill:currentColor}
@@ -997,7 +992,7 @@ try {
   .cvp-vol input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.25)}
   .cvp-vol input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:#fff}
   .cvp-vol input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:#fff}
-  .cvp-out{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px auto 0;padding:10px 28px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:15px;font-weight:700;color:#fff}
+  .cvp-out{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px auto 0;padding:10px 28px;border-radius:999px;background:rgba(23,23,26,.14);border:1px solid rgba(23,23,26,.2);font-size:15px;font-weight:700;color:#17171a}
   .cvp-out:active{transform:scale(.96)}
   .cvp-out svg{width:18px;height:18px}
 
@@ -1006,21 +1001,21 @@ try {
   .cs-ed-head{display:flex;align-items:center;justify-content:space-between}
   .cs-ed-head h3{font-size:16px;font-weight:800}
   .cs-editor label{display:block;font-size:13px;font-weight:700;color:var(--dim);margin:14px 0 4px}
-  .cs-editor input[type=text]{width:100%;background:rgba(255,255,255,.08);border:1px solid var(--stroke);border-radius:12px;padding:11px 12px;color:#fff;font:inherit;font-size:15px}
-  .cs-editor input[type=text]:focus{outline:none;border-color:#fff}
+  .cs-editor input[type=text]{width:100%;background:rgba(23,23,26,.08);border:1px solid var(--stroke);border-radius:12px;padding:11px 12px;color:#17171a;font:inherit;font-size:15px}
+  .cs-editor input[type=text]:focus{outline:none;border-color:#17171a}
   .cs-ed-btns{display:flex;gap:12px;margin-top:10px}
   .cs-ed-btns .btn{flex:1;min-width:0;margin-top:0;justify-content:center;padding:0 8px;min-height:48px;font-size:14px;white-space:nowrap}
   .cs-tip{font-size:12.5px;color:var(--dimmer);line-height:1.55;margin-top:14px;text-align:center}
   .cs-swatches{display:flex;gap:10px;flex-wrap:wrap}
-  .cs-sw{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;cursor:pointer}
-  .cs-sw.on{border-color:#fff;box-shadow:0 0 0 2px #000,0 0 0 3px #fff}
+  .cs-sw{width:34px;height:34px;border-radius:50%;border:2px solid rgba(23,23,26,.25);padding:0;cursor:pointer}
+  .cs-sw.on{border-color:#17171a;box-shadow:0 0 0 2px #000,0 0 0 3px #fff}
   .cs-set-range{flex:1;min-width:0}
   .cs-set-range input[type=range]{width:100%;appearance:none;-webkit-appearance:none;height:26px;background:transparent;cursor:pointer}
-  .cs-set-range input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#fff var(--fill,50%),rgba(255,255,255,.25) var(--fill,50%))}
-  .cs-set-range input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;margin-top:-5px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-  .cs-set-range input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.25)}
-  .cs-set-range input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:#fff}
-  .cs-set-range input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:#fff}
+  .cs-set-range input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#17171a var(--fill,50%),rgba(23,23,26,.25) var(--fill,50%))}
+  .cs-set-range input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#17171a;margin-top:-5px;box-shadow:0 2px 8px rgba(0,0,0,0.175)}
+  .cs-set-range input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(23,23,26,.25)}
+  .cs-set-range input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:#17171a}
+  .cs-set-range input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:#17171a}
   .cs-set-val{font-size:13px;font-weight:700;color:var(--dim);min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
   #cssettings .cs-x{position:absolute;top:10px;right:12px}
   #cssettings .opt-row{align-items:center}
@@ -1034,38 +1029,38 @@ try {
   .cs-audio .btn{width:100%;justify-content:center;margin-top:12px;min-height:48px}
   .cs-trim{margin-top:12px}
   .cs-trim-name{font-size:13px;font-weight:700;color:var(--dim);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cs-trim-wave{position:relative;height:84px;background:#000;border-radius:12px;overflow:hidden;touch-action:none}
+  .cs-trim-wave{position:relative;height:84px;background:#ffffff;border-radius:12px;overflow:hidden;touch-action:none}
   .cs-trim-bars{position:absolute;inset:0;display:flex;align-items:center;gap:1.5px;padding:8px 10px}
-  .cs-trim-bars i{flex:1;min-width:1px;background:rgba(255,255,255,.55);border-radius:2px;display:block}
+  .cs-trim-bars i{flex:1;min-width:1px;background:rgba(23,23,26,.55);border-radius:2px;display:block}
   .cs-trim-bars i.dim{opacity:.25}
-  .cs-trim-sel{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.14);border-left:2px solid #fff;border-right:2px solid #fff;pointer-events:none}
+  .cs-trim-sel{position:absolute;top:0;bottom:0;background:rgba(23,23,26,.14);border-left:2px solid #17171a;border-right:2px solid #17171a;pointer-events:none}
   .cs-trim-handle{position:absolute;top:0;bottom:0;width:24px;margin-left:-12px;cursor:ew-resize;z-index:2;touch-action:none}
-  .cs-trim-handle::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:6px;height:38px;border-radius:3px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+  .cs-trim-handle::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:6px;height:38px;border-radius:3px;background:#17171a;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
   .cs-trim-times{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--dim);margin-top:8px;font-variant-numeric:tabular-nums}
-  .cs-trim-times span:nth-child(2){color:#fff}
+  .cs-trim-times span:nth-child(2){color:#17171a}
   .cs-trim-hint{font-size:12px;color:var(--dimmer);line-height:1.5;margin-top:8px}
 
   /* ---- V16: alur Review + perbaikan layout canvas ---- */
   .cs-pick[hidden]{display:none}
   #cs-stage .cs-preview{display:none}
   #canvasreview .cs-preview{display:block}
-  .cr-review-btn{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;width:100%;justify-content:center;margin-top:16px;min-height:52px;font-size:16px;box-shadow:0 10px 28px rgba(0,0,0,.65)}
+  .cr-review-btn{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;width:100%;justify-content:center;margin-top:16px;min-height:52px;font-size:16px;box-shadow:0 10px 28px rgba(0,0,0,0.2)}
 
   /* ---- V31: label seksi + thumbnail foto + modal pangkas ---- */
   .cs-sec{font-size:14px;font-weight:800;margin:16px 0 0}
   .cs-photos{display:flex;gap:10px;margin-top:12px}
   .cs-photos[hidden],.cs-photo[hidden]{display:none}
-  .cs-photo{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid var(--stroke);border-radius:12px;padding:6px 8px 6px 6px}
+  .cs-photo{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:rgba(23,23,26,.06);border:1px solid var(--stroke);border-radius:12px;padding:6px 8px 6px 6px}
   .cs-photo img{width:52px;height:52px;flex:0 0 auto;object-fit:cover;border-radius:8px;display:block;background:#111}
   .cs-photo span{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cs-photo-x{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.14);border:none;color:#fff;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .cs-photo-x{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:rgba(23,23,26,.14);border:none;color:#17171a;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
   .cs-photo-x:active{transform:scale(.92)}
-  #cscrop{position:fixed;inset:0;z-index:100;background:#000;display:none;flex-direction:column}
+  #cscrop{position:fixed;inset:0;z-index:100;background:#ffffff;display:none;flex-direction:column}
   #cscrop.open{display:flex}
   .csc-head{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px}
   .csc-head h2{flex:1;text-align:center;font-size:17px;font-weight:800}
   .csc-head .iconbtn{flex:0 0 auto}
-  .csc-apply{flex:0 0 auto;min-height:38px;padding:0 18px;border-radius:999px;border:none;background:#fff;color:#000;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+  .csc-apply{flex:0 0 auto;min-height:38px;padding:0 18px;border-radius:999px;border:none;background:#17171a;color:#ffffff;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
   .csc-apply:active{transform:scale(.96)}
   .csc-view{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
   .csc-frame{position:relative;overflow:hidden;background:#111;border-radius:8px;touch-action:none}
@@ -1074,18 +1069,18 @@ try {
   .csc-zoom{display:flex;align-items:center;gap:12px}
   .csc-zoom-ic{flex:0 0 auto;font-size:18px;font-weight:800;color:var(--dim)}
   .csc-zoom input[type=range]{flex:1;min-width:0;appearance:none;-webkit-appearance:none;height:26px;background:transparent;cursor:pointer}
-  .csc-zoom input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#fff var(--fill,0%),rgba(255,255,255,.25) var(--fill,0%))}
-  .csc-zoom input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;margin-top:-7px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-  .csc-zoom input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.25)}
-  .csc-zoom input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:#fff}
-  .csc-zoom input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-radius:50%;background:#fff}
+  .csc-zoom input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#17171a var(--fill,0%),rgba(23,23,26,.25) var(--fill,0%))}
+  .csc-zoom input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#17171a;margin-top:-7px;box-shadow:0 2px 8px rgba(0,0,0,0.175)}
+  .csc-zoom input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(23,23,26,.25)}
+  .csc-zoom input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:#17171a}
+  .csc-zoom input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-radius:50%;background:#17171a}
   .csc-hint{font-size:12.5px;color:var(--dimmer);line-height:1.5;margin-top:10px;text-align:center}
-  #canvasreview{position:fixed;inset:0;z-index:68;background:#000;display:none;overflow-y:auto;overscroll-behavior:contain}
+  #canvasreview{position:fixed;inset:0;z-index:68;background:#ffffff;display:none;overflow-y:auto;overscroll-behavior:contain}
   /* V19: latar Review Portrait = blur sampul seperti FOTO 3 (dulu hitam
      polos). Waveform tetap hitam (tanpa kelas cr-port). */
   .cr-bg{position:absolute;inset:0;overflow:hidden;display:none;pointer-events:none}
   .cr-bg img{width:100%;height:100%;object-fit:cover;filter:blur(28px) brightness(.45) saturate(1.3);transform:scale(1.6)}
-  .cr-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 45%,rgba(0,0,0,.15),rgba(0,0,0,.5))}
+  .cr-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 45%,rgba(255,255,255,.15),rgba(255,255,255,.5))}
   #canvasreview.cr-port .cr-bg{display:block}
   #canvasreview .cr-stage,#canvasreview .cr-actions{position:relative;z-index:1}
   #canvasreview.open{display:flex;flex-direction:column}
@@ -1136,7 +1131,7 @@ try {
     .cvw-art{width:96px;height:96px}
   }
 
-  /* ---- V17: Mode Lancar (Pengaturan Akun, default ON) ----
+  /* ---- V17: Mode Lancar (Umum, default ON) ----
      Tampilan visual TETAP SAMA (animasi + efek kaca aktif) — yang
      berubah hanya biaya render. Tanpa baris filter kaca baru. */
   html.nx-smooth{scroll-behavior:auto}
@@ -1162,31 +1157,48 @@ try {
   .nx-smooth #np .bigart.playing,.nx-smooth .view.active,.nx-smooth #di.swap .di-mini{animation:none !important}
   .nx-smooth .rv{opacity:1 !important;transform:none !important;transition:none !important}
   .nx-smooth #np,.nx-smooth #np.open,.nx-smooth #np:not(.open),.nx-smooth #di,.nx-smooth .view,.nx-smooth .view.active,
-  .nx-smooth #browseview,.nx-smooth #chanview,.nx-smooth #mini,.nx-smooth #mini.show{transition-duration:.18s !important}
+  .nx-smooth #browseview,.nx-smooth #chanview,.nx-smooth #kamuacc,.nx-smooth #mini,.nx-smooth #mini.show{transition-duration:.18s !important}
   .nx-smooth .bar-solid,.nx-smooth #di,.nx-smooth .npc2-card,.nx-smooth .pcard,.nx-smooth .glass,.nx-smooth .glass-soft,
-  .nx-smooth .tool-card,.nx-smooth .sugg,.nx-smooth .auth-card,.nx-smooth #moresheet{box-shadow:0 2px 8px rgba(0,0,0,.35) !important}
+  .nx-smooth .tool-card,.nx-smooth .sugg,.nx-smooth .auth-card,.nx-smooth #moresheet{box-shadow:0 2px 8px rgba(0,0,0,0.1225) !important}
   .acc-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .acc-head h1{flex:1;min-width:0}
   .acc-head .iconbtn{flex:0 0 auto}
   #accsettings .cs-x{position:absolute;top:10px;right:12px}
-  .acc-sec{font-size:14px;font-weight:800;margin:18px 0 4px;color:#fff}
+  .acc-sec{font-size:14px;font-weight:800;margin:18px 0 4px;color:#17171a}
   .acc-set-row{display:flex;align-items:flex-start;gap:14px;padding:10px 0}
   .acc-set-meta{flex:1;min-width:0}
   .acc-set-meta b{display:block;font-size:15px;font-weight:800}
   .acc-set-meta p{font-size:13px;color:var(--dim);line-height:1.55;margin-top:4px}
-  .nx-switch{position:relative;width:52px;height:32px;border-radius:999px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.25);flex:0 0 auto;padding:0;cursor:pointer;transition:background .25s ease}
-  .nx-switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .25s var(--ease)}
-  .nx-switch[aria-checked="true"]{background:#fff}
-  .nx-switch[aria-checked="true"]::after{transform:translateX(20px);background:#000}
+  .nx-switch{position:relative;width:52px;height:32px;border-radius:999px;background:rgba(23,23,26,.22);border:1px solid rgba(23,23,26,.25);flex:0 0 auto;padding:0;cursor:pointer;transition:background .25s ease}
+  .nx-switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#17171a;box-shadow:0 2px 6px rgba(0,0,0,0.14);transition:transform .25s var(--ease)}
+  .nx-switch[aria-checked="true"]{background:#17171a}
+  .nx-switch[aria-checked="true"]::after{transform:translateX(20px);background:#ffffff}
   /* V28 (D): baris navigasi "Dynamic Island" (ala baris pengaturan iPhone)
      + tombol kembali sub-page + catatan penjelasan. */
-  .acc-nav-row{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:12px 2px;background:none;border:0;color:#fff;text-align:left;cursor:pointer}
+  .acc-nav-row{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:12px 2px;background:none;border:0;color:#17171a;text-align:left;cursor:pointer}
   .acc-nav-row:active{opacity:.7}
   .acc-nav-meta{flex:1;min-width:0}
   .acc-nav-meta b{display:block;font-size:15px;font-weight:800}
   .acc-nav-meta span{display:block;font-size:13px;color:var(--dim);line-height:1.45;margin-top:3px}
   .acc-nav-chev{flex:0 0 auto;color:var(--dim);display:flex}
-  .acc-back{display:inline-flex;align-items:center;gap:0;padding:6px 0;background:none;border:0;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+/* V35: baris-baris halaman "Kamu" (persegi panjang kecil, ala pengaturan) */
+.kamu-rows{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.kamu-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:var(--glass);border:1px solid var(--stroke-soft);border-radius:18px;color:#17171a;text-align:left;cursor:pointer;font-family:inherit}
+.kamu-row:active{transform:scale(.98)}
+.kamu-ava{width:44px;height:44px;border-radius:50%;background:#17171a;color:#ffffff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:0 0 auto}
+/* V35: dashboard Akun (overlay dari Kamu) */
+.kamuacc-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:20px 12px;border-radius:22px;background:rgba(23,23,26,.06);border:1px solid rgba(23,23,26,.12);margin-bottom:18px}
+.kamuacc-ava{width:84px;height:84px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#dddde1,#f2f2f4);border:2px solid rgba(23,23,26,.2);margin-bottom:12px;font-size:34px;font-weight:800;color:#17171a}
+.kamuacc-card h2{font-size:20px;font-weight:800;margin:0 0 4px}
+.kamuacc-card p{font-size:13.5px;color:var(--muted);margin:0 0 8px}
+.kamuacc-card .btn{min-width:140px}
+.kamuacc-card .chan-note{margin-top:12px}
+/* V35: Pustaka — jumlah + pemilih tab */
+.lib-counts{font-size:13.5px;color:var(--dim);margin-top:6px}
+.lib-tabs{margin-top:14px}
+.lib-tabs button{flex:1;min-width:0;font-size:12.5px;padding:0 8px;white-space:nowrap}
+.artistchip .cnt{font-size:12px;color:var(--dim);font-weight:600}
+  .acc-back{display:inline-flex;align-items:center;gap:0;padding:6px 0;background:none;border:0;color:#17171a;font-size:15px;font-weight:700;cursor:pointer}
   .acc-back svg{width:20px;height:20px}
   .acc-back:active{opacity:.7}
   .acc-set-note{font-size:13px;color:var(--dim);line-height:1.55;margin:2px 0 4px}
@@ -1194,11 +1206,11 @@ try {
   #acc-icon-page[hidden]{display:none}
   /* V32 (D): grid pemilih ikon aplikasi (12 gaya) */
   .acc-icon-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
-  .acc-icon-item{position:relative;background:rgba(255,255,255,.06);border:1px solid var(--stroke-soft);border-radius:18px;padding:10px 8px 8px;cursor:pointer;color:#fff;text-align:center}
+  .acc-icon-item{position:relative;background:rgba(23,23,26,.06);border:1px solid var(--stroke-soft);border-radius:18px;padding:10px 8px 8px;cursor:pointer;color:#17171a;text-align:center}
   .acc-icon-item img{width:100%;aspect-ratio:1/1;border-radius:12px;display:block}
   .acc-icon-item span{display:block;font-size:12px;font-weight:700;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .acc-icon-item.on{border-color:#fff;box-shadow:0 0 0 1px #fff}
-  .acc-icon-item .acc-icon-check{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:#fff;color:#000;display:none;align-items:center;justify-content:center}
+  .acc-icon-item.on{border-color:#17171a;box-shadow:0 0 0 1px #17171a}
+  .acc-icon-item .acc-icon-check{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:#17171a;color:#ffffff;display:none;align-items:center;justify-content:center}
   .acc-icon-item.on .acc-icon-check{display:flex}
   .acc-icon-item .acc-icon-check svg{width:13px;height:13px}
 
@@ -1212,10 +1224,10 @@ try {
      atas. Kamera adalah lubang fisik di layar, tidak ada web yang bisa
      menggambar di atasnya; island hanya meniru TAMPILAN pill hitamnya
      di dalam halaman. V23: pill + kartu jadi kaca (blur 18px). */
-  #di{position:fixed;top:calc(10px + env(safe-area-inset-top, 0px));left:50%;transform:translateX(-50%);width:150px;height:37px;background:rgba(10,10,12,.52);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border:1px solid rgba(255,255,255,.16);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12);z-index:55;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:width .55s var(--ease),height .55s var(--ease),border-radius .55s var(--ease),opacity .3s ease,visibility 0s linear .3s}
+  #di{position:fixed;top:calc(10px + env(safe-area-inset-top, 0px));left:50%;transform:translateX(-50%);width:150px;height:37px;background:rgba(255,255,255,.52);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border:1px solid rgba(23,23,26,.16);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,0.1925), inset 0 1px 0 rgba(255,255,255,.12);z-index:55;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:width .55s var(--ease),height .55s var(--ease),border-radius .55s var(--ease),opacity .3s ease,visibility 0s linear .3s}
   #di.hide{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s linear .3s}
   #di.expanded{width:min(340px,calc(100vw - 24px));height:224px;border-radius:38px;cursor:default}
-  #di.playing{box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 18px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.12)}
+  #di.playing{box-shadow:0 10px 30px rgba(0,0,0,0.1925),0 0 18px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.12)}
   .di-mini{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:0 12px 0 7px;opacity:1;visibility:visible;transition:opacity .28s ease,visibility 0s}
   #di.expanded .di-mini{opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s linear .2s}
   .di-full{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;padding:14px 18px 12px;display:flex;flex-direction:column;transition:opacity .25s ease,visibility 0s linear .3s}
@@ -1229,14 +1241,14 @@ try {
   .di-cover .ph svg,.di-cover-full .ph svg{display:none}
   .di-title{flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent 0,#000 8px,#000 calc(100% - 10px),transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8px,#000 calc(100% - 10px),transparent 100%)}
   .di-marquee-inner{display:inline-flex;white-space:nowrap;will-change:transform}
-  .di-marquee-inner span{font-size:12.5px;font-weight:600;color:#fff}
+  .di-marquee-inner span{font-size:12.5px;font-weight:600;color:#17171a}
   .di-marquee-inner span.dup{display:none}
   .di-marquee-inner.scroll span{padding-right:28px}
   .di-marquee-inner.scroll span.dup{display:inline}
   .di-marquee-inner.scroll{animation:diMarquee 7s linear infinite}
   @keyframes diMarquee{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(-50%)}}
   .di-eq{display:flex;align-items:flex-end;gap:2.5px;height:14px;flex:none}
-  .di-eq i{display:block;width:3px;border-radius:2px;background:#fff;height:4px}
+  .di-eq i{display:block;width:3px;border-radius:2px;background:#17171a;height:4px}
   .di-eq.playing i{animation:diEq .9s ease-in-out infinite}
   .di-eq.playing i:nth-child(1){animation-duration:.82s}
   .di-eq.playing i:nth-child(2){animation-duration:.64s;animation-delay:.12s}
@@ -1249,33 +1261,33 @@ try {
   .di-meta{flex:1;min-width:0}
   .di-ftitle{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .di-fartist{font-size:13px;color:#a7a7ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-  .di-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center}
-  .di-x:active{background:rgba(255,255,255,.2)}
+  .di-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:rgba(23,23,26,.1);color:#17171a;display:flex;align-items:center;justify-content:center}
+  .di-x:active{background:rgba(23,23,26,.2)}
   .di-x svg{width:13px;height:13px}
   .di-seek-wrap{margin-top:10px}
-  .di-seek{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:99px;background:linear-gradient(90deg,#fff var(--fill,0%),rgba(255,255,255,.22) var(--fill,0%));outline:none;margin:0;display:block;cursor:pointer}
-  .di-seek::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}
-  .di-seek::-moz-range-thumb{width:13px;height:13px;border:none;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+  .di-seek{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:99px;background:linear-gradient(90deg,#17171a var(--fill,0%),rgba(23,23,26,.22) var(--fill,0%));outline:none;margin:0;display:block;cursor:pointer}
+  .di-seek::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#17171a;box-shadow:0 1px 5px rgba(0,0,0,0.175)}
+  .di-seek::-moz-range-thumb{width:13px;height:13px;border:none;border-radius:50%;background:#17171a;box-shadow:0 1px 5px rgba(0,0,0,0.175)}
   .di-times{display:flex;justify-content:space-between;font-size:11.5px;color:#a7a7ae;font-variant-numeric:tabular-nums;margin-top:5px}
   .di-controls{display:flex;align-items:center;justify-content:center;gap:30px;margin-top:4px}
-  .di-ctl{background:none;border:none;color:#fff;display:flex;align-items:center;justify-content:center;border-radius:50%;min-width:44px;min-height:44px}
+  .di-ctl{background:none;border:none;color:#17171a;display:flex;align-items:center;justify-content:center;border-radius:50%;min-width:44px;min-height:44px}
   .di-ctl:active{opacity:.6}
   .di-ctl svg{width:26px;height:26px}
-  .di-ctl.main{width:52px;height:52px;background:#fff;color:#000}
+  .di-ctl.main{width:52px;height:52px;background:#17171a;color:#ffffff}
   .di-ctl.main svg{width:24px;height:24px}
   .di-ctl.main:active{opacity:.85}
-  .di-open-np{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.75);padding:6px 0 0}
-  .di-open-np:active{color:#fff}
+  .di-open-np{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:700;color:rgba(23,23,26,.75);padding:6px 0 0}
+  .di-open-np:active{color:#17171a}
   .di-open-np .di-chev svg{width:14px;height:14px;transform:rotate(180deg)}
   html.di-on .wrap{padding-top:calc(46px + env(safe-area-inset-top, 0px))}
   @media (prefers-reduced-motion:reduce){#di{transition-duration:.15s}.di-marquee-inner.scroll{animation:none}.di-eq.playing i{animation-duration:1.8s}}
   /* V21: hapus riwayat pemutaran — tombol × per baris + "Hapus Riwayat" di header seksi */
   .row-x{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--dimmer);margin-left:2px}
   .row-x svg{width:13px;height:13px}
-  .row-x:active{background:rgba(255,255,255,.12);color:#fff}
+  .row-x:active{background:rgba(23,23,26,.12);color:#17171a}
   .jh-clear{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--dim);white-space:nowrap;padding:6px 2px}
   .jh-clear svg{width:14px;height:14px}
-  .jh-clear:active{color:#fff}
+  .jh-clear:active{color:#17171a}
   .confirm-note{font-size:13.5px;color:var(--dim);line-height:1.55;padding:2px 4px 12px;text-align:center}
   #confirm-yes{color:#ff6961;justify-content:center;font-weight:700}
   .bg-clear{font-size:12.5px;font-weight:700;color:var(--dim);padding:4px 2px}
@@ -1286,10 +1298,10 @@ try {
      tetap terlihat di atasnya saat ada lagu aktif. Latar gelap tembus
      pandang (V26: blur 24px saat terbuka, seperti kaca utama).
      Bagian bawah tampilan KOSONG — hanya daftar lagu rak itu. */
-  #browseview,#chanview{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:rgba(8,8,10,.80);transform:translateY(4%);opacity:0;visibility:hidden;transition:transform .35s var(--ease),opacity .35s var(--ease),visibility 0s linear .35s;overflow-y:auto;-webkit-overflow-scrolling:touch}
-  #browseview.open,#chanview.open{transform:none;opacity:1;visibility:visible;transition:transform .35s var(--ease),opacity .35s var(--ease),visibility 0s}
+  #browseview,#chanview,#kamuacc{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:rgba(255,255,255,.80);transform:translateY(4%);opacity:0;visibility:hidden;transition:transform .35s var(--ease),opacity .35s var(--ease),visibility 0s linear .35s;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #browseview.open,#chanview.open,#kamuacc.open{transform:none;opacity:1;visibility:visible;transition:transform .35s var(--ease),opacity .35s var(--ease),visibility 0s}
   /* V26: browseview/chanview ikut jadi kaca (blur 24px saat terbuka) */
-  #browseview.open,#chanview.open{backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4)}
+  #browseview.open,#chanview.open,#kamuacc.open{backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4)}
   .browse-inner{padding:calc(14px + env(safe-area-inset-top, 0px)) 16px calc(190px + env(safe-area-inset-bottom, 0px));max-width:760px;width:100%;margin:0 auto}
   .browse-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
   .browse-head .iconbtn{flex:0 0 auto}
@@ -1300,15 +1312,15 @@ try {
   /* tombol nama artis (baris cari + kartu rak + NP) — hanya untuk lagu
      YouTube yang punya channelId; kalau tidak ada, tampil teks biasa. */
   .row-artist{border:0;background:none;padding:0;margin:0;color:var(--muted);font-size:13px;font-family:inherit;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-  .row-artist:active{color:#fff}
+  .row-artist:active{color:#17171a}
   .card-artist{border:0;background:none;padding:0;margin:0 2px;color:var(--muted);font-size:12.5px;font-family:inherit;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;display:block}
-  .card-artist:active{color:#fff}
-  #np-artist.has-ch{cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.5);text-underline-offset:3px}
+  .card-artist:active{color:#17171a}
+  #np-artist.has-ch{cursor:pointer;text-decoration:underline dotted rgba(23,23,26,.5);text-underline-offset:3px}
   /* profil kreator */
-  .chan-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 12px 20px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);margin-bottom:18px}
-  .chan-ava{width:84px;height:84px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#3a3a40,#161618);border:2px solid rgba(255,255,255,.2);margin-bottom:12px}
+  .chan-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 12px 20px;border-radius:22px;background:rgba(23,23,26,.06);border:1px solid rgba(23,23,26,.12);margin-bottom:18px}
+  .chan-ava{width:84px;height:84px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#dddde1,#f2f2f4);border:2px solid rgba(23,23,26,.2);margin-bottom:12px}
   .chan-ava img{width:100%;height:100%;object-fit:cover;display:block}
-  .chan-ava .ini{font-size:34px;font-weight:800;color:#fff}
+  .chan-ava .ini{font-size:34px;font-weight:800;color:#17171a}
   .chan-card h2{font-size:20px;font-weight:800;margin:0 0 4px}
   .chan-card #chan-subs{font-size:13.5px;color:var(--muted);margin:0 0 8px}
   .chan-card #chan-desc{font-size:13.5px;line-height:1.5;color:#d8d8dc;margin:0 0 14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -1316,36 +1328,68 @@ try {
   .chan-note{font-size:12px;color:var(--muted);margin:10px 0 0}
   /* seksi Dynamic Island di Pengaturan Sistem (demo contoh + animasi) */
   .di-demo-label{font-size:13px;font-weight:700;color:var(--muted);margin:14px 0 8px}
-  .di-demo-static{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 12px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+  .di-demo-static{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 12px;border-radius:18px;background:rgba(23,23,26,.05);border:1px solid rgba(23,23,26,.1)}
   .di-demo-static p{margin:0;font-size:12.5px;color:var(--muted)}
-  .di-demo-pill{display:flex;align-items:center;gap:7px;width:150px;height:37px;background:#000;border:1px solid rgba(255,255,255,.2);border-radius:22px;padding:0 10px 0 5px;overflow:hidden}
-  .di-demo-cover{flex:0 0 auto;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,#6b5cff,#b04df0)}
+  .di-demo-pill{display:flex;align-items:center;gap:7px;width:150px;height:37px;background:#ffffff;border:1px solid rgba(23,23,26,.2);border-radius:22px;padding:0 10px 0 5px;overflow:hidden}
+  .di-demo-cover{flex:0 0 auto;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:14px;font-weight:800;color:#17171a;background:linear-gradient(135deg,#6b5cff,#b04df0)}
   .di-demo-cover.big{width:44px;height:44px;border-radius:12px;font-size:18px}
-  .di-demo-title{flex:1;min-width:0;font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .di-demo-title{flex:1;min-width:0;font-size:12.5px;font-weight:600;color:#17171a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .di-demo-eq{display:flex;align-items:flex-end;gap:2px;height:14px;flex:0 0 auto}
-  .di-demo-eq i{width:3px;border-radius:2px;background:#fff;animation:diEq 1s ease-in-out infinite}
+  .di-demo-eq i{width:3px;border-radius:2px;background:#17171a;animation:diEq 1s ease-in-out infinite}
   .di-demo-eq i:nth-child(1){height:7px;animation-delay:0s}
   .di-demo-eq i:nth-child(2){height:13px;animation-delay:.25s}
   .di-demo-eq i:nth-child(3){height:9px;animation-delay:.5s}
   .di-demo-eq i:nth-child(4){height:12px;animation-delay:.75s}
   @keyframes diEq{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
-  .di-demo{position:relative;height:236px;padding:14px 12px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);overflow:hidden}
+  .di-demo{position:relative;height:236px;padding:14px 12px;border-radius:18px;background:rgba(23,23,26,.05);border:1px solid rgba(23,23,26,.1);overflow:hidden}
   .di-demo .di-demo-pill{position:absolute;top:16px;left:50%;margin-left:-75px;animation:diPill 3.6s ease-in-out infinite}
-  .di-demo-card{position:absolute;top:16px;left:50%;width:220px;margin-left:-110px;background:rgba(16,16,18,.92);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:12px;opacity:0;transform:scale(.7) translateY(-8px);animation:diCard 3.6s ease-in-out infinite}
+  .di-demo-card{position:absolute;top:16px;left:50%;width:220px;margin-left:-110px;background:rgba(16,16,18,.92);border:1px solid rgba(23,23,26,.18);border-radius:22px;padding:12px;opacity:0;transform:scale(.7) translateY(-8px);animation:diCard 3.6s ease-in-out infinite}
   .di-demo-card-top{display:flex;align-items:center;gap:10px}
   .di-demo-card-meta{min-width:0}
-  .di-demo-card-meta b{display:block;font-size:13.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .di-demo-card-meta b{display:block;font-size:13.5px;color:#17171a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .di-demo-card-meta span{font-size:12px;color:var(--muted)}
-  .di-demo-seek{height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin:12px 0 10px;overflow:hidden}
-  .di-demo-seek i{display:block;width:45%;height:100%;border-radius:2px;background:#fff}
+  .di-demo-seek{height:4px;border-radius:2px;background:rgba(23,23,26,.2);margin:12px 0 10px;overflow:hidden}
+  .di-demo-seek i{display:block;width:45%;height:100%;border-radius:2px;background:#17171a}
   .di-demo-ctl{display:flex;align-items:center;justify-content:center;gap:18px}
-  .di-demo-btn{color:#fff;font-size:18px;line-height:1}
-  .di-demo-btn.main{width:34px;height:34px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center}
+  .di-demo-btn{color:#17171a;font-size:18px;line-height:1}
+  .di-demo-btn.main{width:34px;height:34px;border-radius:50%;background:#17171a;color:#ffffff;display:grid;place-items:center}
   .di-demo-btn.main svg{width:15px;height:15px}
   @keyframes diPill{0%,28%{opacity:1;transform:scale(1)}42%,72%{opacity:0;transform:scale(.6)}86%,100%{opacity:1;transform:scale(1)}}
   @keyframes diCard{0%,28%{opacity:0;transform:scale(.7) translateY(-8px)}42%,72%{opacity:1;transform:scale(1) translateY(0)}86%,100%{opacity:0;transform:scale(.7) translateY(-8px)}}
   .di-demo-note{font-size:12.5px;line-height:1.5;color:var(--muted);margin:10px 0 0}
-  .bg-clear:active{color:#fff}
+  .bg-clear:active{color:#17171a}
+
+/* V34 (B): Beranda baru — chip suasana, grid andalan, daftar mix & trending */
+.home-moods{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:10px;padding-bottom:2px}
+.home-moods::-webkit-scrollbar{display:none}
+.home-moods .fchip{flex:0 0 auto}
+.home-sec{margin-top:22px}
+.favgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.favgrid-card{background:var(--glass);border:1px solid var(--stroke-soft);border-radius:18px;padding:10px;text-align:left;min-width:0;font-family:inherit;cursor:pointer}
+.favgrid-card .art{width:100%;height:auto;aspect-ratio:1/1;border-radius:12px}
+.favgrid-card h3{font-size:13px;font-weight:700;line-height:1.3;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.favgrid-card p{font-size:11.5px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* V34 (C): Now Playing baru — judul di atas sampul, toggle Audio/Video,
+   baris lirik, badge sumber, kontrol 5 tombol */
+.np-hero-top{position:absolute;top:10px;left:10px;right:10px;z-index:5;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.np-hero-top>*{pointer-events:auto}
+.np-av{display:flex;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px}
+.np-av button{border:0;background:transparent;color:rgba(255,255,255,.8);font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;font-family:inherit;cursor:pointer}
+.np-av button.on{background:#fff;color:#17171a}
+.np-av button:disabled{opacity:.45;cursor:default}
+.np-hero-fav{color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);width:38px;height:38px}
+.np-hero-meta{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:flex-end;gap:10px;padding:36px 14px 12px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.75));border-radius:0 0 14px 14px}
+.np-hero-meta .npc2-t h2{color:#fff}
+.np-hero-meta .npc2-t p{color:rgba(255,255,255,.78)}
+.np-hero-meta #np-artist.has-ch{text-decoration-color:rgba(255,255,255,.6)}
+.np-lyrline{display:block;width:100%;text-align:center;font-size:13px;font-weight:600;color:var(--dim);background:transparent;border:0;padding:9px 4px 0;font-family:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-lyrline.empty{color:var(--dimmer);font-weight:500}
+.np-src{font-size:11px;font-weight:700;color:var(--dim);background:var(--glass);border:1px solid var(--stroke-soft);border-radius:999px;padding:2px 9px}
+.npc2-ctl{grid-template-columns:repeat(5,1fr)}
+.npc2-ctl .iconbtn.on{background:rgba(23,23,26,.12);color:#17171a}
+.npc2-ctl .iconbtn.rep1{position:relative}
+.npc2-ctl .iconbtn.rep1::after{content:"1";position:absolute;top:2px;right:4px;font-size:10px;font-weight:800;color:#17171a}
 </style>
 </head>
 <body>
@@ -1384,11 +1428,11 @@ try {
   <section class="view active" id="view-home">
     <header>
       <div class="brandrow">
-        <button class="pf-ava-mini" id="home-ava" aria-label="Buka akun">N</button>
+        <button class="pf-ava-mini" id="home-ava" aria-label="Buka Kamu">N</button>
         <img class="brandlogo" src="assets/logo.png" alt="Logo Noctonyx" width="47" height="47">
         <div>
           <p class="greeting" id="greeting">Selamat malam</p>
-          <p class="brandname">Noctonyx</p>
+          <p class="brandname" id="home-name">Noctonyx</p>
         </div>
       </div>
       <h1>Dengarkan Sekarang</h1>
@@ -1403,6 +1447,17 @@ try {
       <button class="fchip" data-cat="video" type="button">Video</button>
       <button class="fchip" data-cat="viral" type="button">Viral</button>
     </div>
+    <div class="home-moods" id="home-moods">
+      <button class="fchip" data-mood="senang" type="button">Senang</button>
+      <button class="fchip" data-mood="santai" type="button">Santai</button>
+      <button class="fchip" data-mood="perjalanan" type="button">Perjalanan</button>
+      <button class="fchip" data-mood="fokus" type="button">Fokus</button>
+      <button class="fchip" data-mood="galau" type="button">Galau</button>
+      <button class="fchip" data-mood="semangat" type="button">Semangat</button>
+    </div>
+    <div id="home-favgrid"></div>
+    <div id="home-mix"></div>
+    <div id="home-trend"></div>
     <div class="tools-sec" id="home-tools">
       <div class="shelf-head"><h2>Tools</h2></div>
       <button class="tool-card glass" id="tool-canvas" type="button">
@@ -1447,49 +1502,42 @@ try {
     <div id="video-state"></div>
   </section>
 
-  <!-- ================= UNDUHAN ================= -->
+  <!-- ================= PUSTAKA ================= -->
   <section class="view" id="view-downloads">
     <header class="viewhead">
-      <h1>Unduhan</h1>
+      <h1>Pustaka</h1>
+      <p class="lib-counts" id="lib-counts"></p>
     </header>
+    <div class="opt-seg lib-tabs" id="lib-tabs">
+      <button type="button" data-lib="fav" class="on">Favorit</button>
+      <button type="button" data-lib="artist">Artis</button>
+      <button type="button" data-lib="dl">Unduhan</button>
+      <button type="button" data-lib="fol">Diikuti</button>
+    </div>
     <div id="downloads-body"></div>
   </section>
 
-  <!-- ================= AKUN ================= -->
+  <!-- ================= KAMU ================= -->
   <section class="view" id="view-account">
-    <header class="viewhead acc-head">
-      <h1>Akun</h1>
-      <button class="iconbtn" id="acc-set-btn" aria-label="Pengaturan"></button>
+    <header class="viewhead">
+      <h1>Kamu</h1>
     </header>
-    <div class="pcard glass">
-      <div class="pcard-banner" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="avatar" id="pf-ava">N</div>
-      <h2 id="pf-name">Pengguna Noctonyx</h2>
-      <p class="pmeta" id="pf-email" style="display:none"></p>
-      <p class="pmeta" id="pf-meta" style="display:none"></p>
-      <p class="pbio" id="pf-bio" style="display:none"></p>
-      <div class="pf-stats">
-        <div class="pf-stat"><b id="pf-stat-fav">0</b><span>Favorit</span></div>
-        <div class="pf-stat"><b id="pf-stat-dl">0</b><span>Unduhan</span></div>
-        <div class="pf-stat"><b id="pf-stat-fol">0</b><span>Diikuti</span></div>
-      </div>
-      <div class="pf-actions">
-        <button class="editbtn" id="pf-edit"></button>
-        <button class="btn ghost" id="pf-logout">Keluar</button>
-      </div>
-      <p class="pnote">Profil, favorit, dan daftar unduhan tersimpan di akun kamu — tetap sama di perangkat mana pun kamu masuk.</p>
+    <div class="kamu-rows">
+      <button class="kamu-row" id="kamu-acc-row" type="button">
+        <span class="kamu-ava" id="kamu-ava">N</span>
+        <span class="acc-nav-meta"><b id="kamu-name">Pengguna Noctonyx</b><span id="kamu-email"></span></span>
+        <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
+      </button>
+      <button class="kamu-row" id="kamu-umum-row" type="button">
+        <span class="acc-nav-meta"><b>Umum</b><span>Performa HP, pemutaran latar, Dynamic Island, dan ikon aplikasi.</span></span>
+        <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
+      </button>
     </div>
-    <div class="sech-row"><h3 class="sech">Favorit</h3><span class="count" id="fav-count">0 lagu</span></div>
-    <div id="fav-body"></div>
-    <div class="sech-row"><h3 class="sech">Unduhan Saya</h3><span class="count" id="acc-dl-count">0 lagu</span></div>
-    <div id="acc-dl-body"></div>
-
     <div class="sech-row"><h3 class="sech">Wrapped</h3><span class="count" id="wrap-count"></span></div>
     <div class="opt-seg wrap-period" id="wrap-period">
-      <button data-per="1m" class="on">1 Bulan</button>
-      <button data-per="3m">3 Bulan</button>
-      <button data-per="6m">6 Bulan</button>
-      <button data-per="y">Tahun Ini</button>
+      <button type="button" data-p="week">7 hari</button>
+      <button type="button" data-p="month">30 hari</button>
+      <button type="button" data-p="all" class="on">Semua</button>
     </div>
     <div id="wrapped-body"></div>
     <div class="sech-row"><h3 class="sech">Background</h3><button class="bg-clear" id="bg-diag-clear" type="button">Hapus data</button></div>
@@ -1532,6 +1580,24 @@ try {
     <div class="browse-empty"></div>
   </div>
 </div>
+  <!-- V35: dashboard Akun (dari halaman Kamu) — avatar, nama, email + Keluar -->
+  <div id="kamuacc" aria-hidden="true">
+    <div class="browse-inner">
+      <div class="browse-head">
+        <button class="iconbtn" id="kamuacc-back" aria-label="Kembali"></button>
+        <div class="browse-title"><h2>Akun</h2></div>
+      </div>
+      <div class="kamuacc-card">
+        <div class="kamuacc-ava" id="kamuacc-ava">N</div>
+        <h2 id="kamuacc-name">Pengguna Noctonyx</h2>
+        <p id="kamuacc-email" style="display:none"></p>
+        <p id="kamuacc-meta" style="display:none"></p>
+        <button class="btn ghost" id="pf-logout">Keluar</button>
+        <p class="chan-note">Profil, favorit, dan daftar unduhan tersimpan di akun kamu — tetap sama di perangkat mana pun kamu masuk.</p>
+      </div>
+    </div>
+  </div>
+
 <div id="mini" class="bar-solid" role="button" aria-label="Buka pemutar" aria-hidden="true" aria-disabled="true">
   <div class="art" id="mini-art"></div>
   <div class="meta"><h4 id="mini-title">—</h4><p id="mini-artist">—</p></div>
@@ -1546,8 +1612,8 @@ try {
   <button data-view="home" class="on" aria-label="Beranda"></button>
   <button data-view="search" aria-label="Cari"></button>
     <button data-view="video" aria-label="Video"></button>
-  <button data-view="downloads" aria-label="Unduhan"></button>
-  <button data-view="account" aria-label="Akun"></button>
+  <button data-view="downloads" aria-label="Pustaka"></button>
+  <button data-view="account" aria-label="Kamu"></button>
 </nav>
 
 <!-- now playing -->
@@ -1570,18 +1636,27 @@ try {
             <span class="bar shimmer"></span>
             <p>Memuat lagu…</p>
           </div>
+          <div class="np-hero-top">
+            <div class="np-av" id="np-av" role="group" aria-label="Mode audio atau video">
+              <button type="button" id="np-av-audio" class="on">Audio</button>
+              <button type="button" id="np-av-video">Video</button>
+            </div>
+            <button class="iconbtn npc2-fav np-hero-fav" id="np2-fav" aria-label="Favorit"></button>
+          </div>
+          <div class="np-hero-meta">
+            <div class="npc2-t"><h2 id="np-title">—</h2><p id="np-artist">—</p></div>
+            <div class="cvp-eq" id="np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          </div>
         </div>
-        <div class="npc2-meta">
-          <div class="npc2-t"><h2 id="np-title">—</h2><p id="np-artist">—</p></div>
-          <div class="cvp-eq" id="np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        </div>
+        <button class="np-lyrline" id="np-lyrline" type="button">Lirik belum tersedia</button>
         <div class="npc2-prog" id="np2-prog" role="slider" aria-label="Posisi lagu" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0" tabindex="0"><i id="np2-prog-fill"></i></div>
-        <div class="npc2-times"><span id="np-cur">0:00</span><span id="np-rem">-0:00</span></div>
+        <div class="npc2-times"><span id="np-cur">0:00</span><span class="np-src" id="np-src">Audius</span><span id="np-rem">-0:00</span></div>
         <div class="npc2-ctl">
-          <button class="iconbtn npc2-fav" id="np2-fav" aria-label="Favorit"></button>
+          <button class="iconbtn" id="np-shuffle" aria-label="Acak"></button>
           <button class="iconbtn" id="np-prev" aria-label="Sebelumnya"></button>
           <button class="iconbtn play" id="np-play" aria-label="Putar atau jeda"></button>
           <button class="iconbtn" id="np-next" aria-label="Berikutnya"></button>
+          <button class="iconbtn" id="np-repeat" aria-label="Ulang"></button>
         </div>
         <div class="cvp-vol npc2-vol">
           <span class="v-ic1" id="np2-vol-ic1"></span>
@@ -1685,45 +1760,6 @@ try {
 
 
 <!-- edit profile -->
-<div id="pedit" aria-hidden="true">
-  <div class="inner">
-    <div class="grab" style="width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.28);margin:2px auto 10px"></div>
-    <h2>Edit Profil</h2>
-    <p class="sub">Isi profil kamu, lalu pencet Simpan. Perubahan langsung tersimpan di akun kamu.</p>
-    <form id="pf-form" autocomplete="off">
-      <div class="field">
-        <label for="f-name">Nama</label>
-        <input id="f-name" type="text" maxlength="40" placeholder="Nama kamu">
-      </div>
-      <div class="field">
-        <label for="f-age">Umur</label>
-        <input id="f-age" type="number" inputmode="numeric" min="1" max="120" placeholder="Mis. 17">
-      </div>
-      <div class="daterow">
-        <div class="field">
-          <label for="f-day">Tanggal</label>
-          <select id="f-day"></select>
-        </div>
-        <div class="field">
-          <label for="f-month">Bulan</label>
-          <select id="f-month"></select>
-        </div>
-        <div class="field">
-          <label for="f-year">Tahun</label>
-          <input id="f-year" type="number" inputmode="numeric" min="1950" max="2100" placeholder="2008">
-        </div>
-      </div>
-      <div class="field">
-        <label for="f-bio">Bio</label>
-        <textarea id="f-bio" maxlength="160" placeholder="Ceritakan sedikit tentang kamu…"></textarea>
-      </div>
-      <div class="formrow">
-        <button type="button" class="btn ghost" id="pf-cancel">Batal</button>
-        <button type="submit" class="btn" id="pf-save">Simpan</button>
-      </div>
-    </form>
-  </div>
-</div>
 
 
   <!-- V10: waktu tidur -->
@@ -1823,7 +1859,7 @@ try {
   </div>
 </div>
 
-<!-- gerbang login (Firebase Auth) -->
+<!-- gerbang login -->
 <div id="auth">
   <div class="inner">
     <img class="auth-logo" src="assets/logo.png" alt="Logo Noctonyx" width="74" height="74">
@@ -1857,37 +1893,11 @@ try {
       </form>
       <div id="auth-fail" style="display:none">
         <h2>Layanan login gagal dimuat</h2>
-        <p class="asub">File login dari Firebase tidak terjangkau dari jaringan ini. Cek koneksi internet kamu, lalu coba lagi.</p>
+        <p class="asub">Layanan login tidak terjangkau dari jaringan ini. Cek koneksi internet kamu, lalu coba lagi.</p>
         <button type="button" class="btn auth-submit" id="auth-retry">Coba Lagi</button>
       </div>
     </div>
-    <div class="auth-card glass" id="onboard-box" style="display:none">
-      <form id="onboard-form" autocomplete="off" novalidate>
-        <h2>Kenalan dulu</h2>
-        <p class="asub">Isi nama dan tanggal lahir kamu — langsung tersimpan di profil akun kamu.</p>
-        <div class="field">
-          <label for="ob-name">Nama</label>
-          <input id="ob-name" type="text" maxlength="40" placeholder="Nama kamu">
-        </div>
-        <div class="daterow">
-          <div class="field">
-            <label for="ob-day">Tanggal</label>
-            <select id="ob-day"></select>
-          </div>
-          <div class="field">
-            <label for="ob-month">Bulan</label>
-            <select id="ob-month"></select>
-          </div>
-          <div class="field">
-            <label for="ob-year">Tahun</label>
-            <input id="ob-year" type="number" inputmode="numeric" min="1950" max="2100" placeholder="2008">
-          </div>
-        </div>
-        <p class="auth-err" id="ob-err" role="alert"></p>
-        <button type="submit" class="btn auth-submit" id="ob-submit">Simpan &amp; Mulai</button>
-      </form>
-    </div>
-    <p class="auth-foot">Akun dan data kamu tersimpan aman di Firebase. Lagu tetap diputar gratis dari Audius &amp; YouTube.</p>
+    <p class="auth-foot">Akun dan data kamu tersimpan aman. Lagu tetap diputar gratis dari Audius &amp; YouTube.</p>
   </div>
 </div>
 
@@ -2055,10 +2065,10 @@ try {
     </div>
   </div>
 
-  <!-- Pengaturan Akun (V17) -->
+  <!-- Umum (V17) -->
   <div id="accsettings" class="sheet glass" aria-hidden="true">
     <button class="iconbtn cs-x" id="acc-set-close" aria-label="Tutup pengaturan"></button>
-    <div class="stitle">Pengaturan</div>
+    <div class="stitle">Umum</div>
     <div id="acc-main">
     <div class="acc-sec">Pengaturan Sistem</div>
     <div class="acc-set-row">
@@ -2069,7 +2079,7 @@ try {
       <div class="acc-set-meta"><b>Pemutaran Latar</b><p>Lagu tetap jalan saat kamu keluar dari web atau mengunci layar. Matikan kalau kamu mau musik berhenti begitu keluar.</p></div>
       <button class="nx-switch" id="acc-bg-sw" type="button" role="switch" aria-checked="true" aria-label="Pemutaran Latar"></button>
     </div>
-    <p class="acc-set-note">Lagu Audius selalu jalan di luar web karena memakai audio asli. Lagu YouTube bisa berhenti karena Chrome membekukan tab yang disembunyikan — kalau berhenti, tekan Play di kontrol layar kunci. Diagnosis pemutaran latar ada di halaman Akun. Solusi pastinya ada di aplikasi (APK) nanti.</p>
+    <p class="acc-set-note">Lagu Audius selalu jalan di luar web karena memakai audio asli. Lagu YouTube bisa berhenti karena Chrome membekukan tab yang disembunyikan — kalau berhenti, tekan Play di kontrol layar kunci. Diagnosis pemutaran latar ada di halaman Kamu. Solusi pastinya ada di aplikasi (APK) nanti.</p>
     <button class="acc-nav-row" id="acc-island-row" type="button">
       <span class="acc-nav-meta"><b>Dynamic Island</b><span>Pill pemutar kecil di atas layar saat lagu diputar, seperti di iPhone. Ketuk untuk membesar jadi kartu.</span></span>
       <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
@@ -2080,7 +2090,7 @@ try {
     </button>
     </div>
     <div id="acc-island-page" hidden>
-    <button class="acc-back" id="acc-island-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg><span>Pengaturan</span></button>
+    <button class="acc-back" id="acc-island-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg><span>Umum</span></button>
     <div class="acc-sec">Dynamic Island</div>
     <div class="acc-set-row">
       <div class="acc-set-meta"><b>Dynamic Island</b><p>Pill pemutar kecil di atas layar saat ada lagu yang diputar. Ketuk untuk membesar jadi kartu pemutar. Mati secara default — nyalakan kalau kamu mau pakai.</p></div>
@@ -2103,7 +2113,7 @@ try {
     <p class="di-demo-note">Pill kecil di atas berubah jadi kartu pemutar saat diketuk, lalu mengecil lagi saat ditutup. Animasi di atas berulang otomatis.</p>
     </div>
     <div id="acc-icon-page" hidden>
-    <button class="acc-back" id="acc-icon-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg><span>Pengaturan</span></button>
+    <button class="acc-back" id="acc-icon-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg><span>Umum</span></button>
     <div class="acc-sec">Ikon Aplikasi</div>
     <p class="acc-set-note">Pilih tampilan ikon Noctonyx. Semua ikon di web langsung berubah — logo di Beranda, logo halaman masuk, dan favicon tab. Ikon aplikasi di layar utama HP baru berubah setelah APK dipasang dengan ikon yang kamu pilih.</p>
     <div class="acc-icon-grid" id="acc-icon-grid"></div>
@@ -2125,9 +2135,9 @@ try {
    - Putar: host API dipilih otomatis dari beberapa discovery
      provider; stream error -> coba ulang lewat host lain.
    - Lirik: LRCLIB (gratis) — lirik tersinkron yang mengikuti lagu.
-   - Profil, favorit, unduhan, riwayat: tersimpan di akun Firebase
+   - Profil, favorit, unduhan, riwayat: tersimpan di akun
      (Realtime Database /noctonyx/users/<uid>), dicerminkan ke
-     localStorage perangkat ini. Login diurus script Firebase di bawah.
+     localStorage perangkat ini. Login diurus script di bawah.
    ============================================================ */
 
 var APP = "Noctonyx";
@@ -2298,6 +2308,8 @@ function toggleFav(track) {
   }
   store.set("favorites", favorites);
   refreshFavUI();
+  try { renderHomeFavGrid(); } catch (e) {}
+  if ($("view-downloads").classList.contains("active")) renderDownloads();
   if ($("view-account").classList.contains("active")) renderAccount();
 }
 function pushRecent(track) {
@@ -2306,6 +2318,7 @@ function pushRecent(track) {
     store.set("recent", recent);
   } catch (e) {}
   try { renderJustHeard(); } catch (e) {} /* V24: render riwayat tidak boleh menggagalkan putar */
+  try { renderHomeFavGrid(); } catch (e) {}
 }
 function pushSearch(q) {
   q = (q || "").trim();
@@ -2463,12 +2476,33 @@ if ("IntersectionObserver" in window) {
     });
   }, { rootMargin: "700px 0px", threshold: 0 });
 }
+/* V34 (B): chip suasana — memfilter rak Beranda berdasarkan suasana.
+   Pemetaan kata kunci judul rak -> suasana; rak yang tidak cocok kata
+   kunci apa pun masuk "senang" (suasana paling umum). */
+var MOOD_KEYS = {
+  senang: ["pop", "trending", "pilihan", "naik daun", "viral", "dangdut", "dj", "breakbeat", "funkot", "kpop", "k-pop", "tiktok", "hits", "lagu populer", "top", "indonesia", "latin", "global"],
+  santai: ["lo-fi", "lofi", "santai", "ambient", "tenang", "akustik", "folk", "jazz", "slow rock", "slow", "malam", "hujan", "sepanjang masa", "kenangan", "rindu"],
+  perjalanan: ["rock", "metal", "hip-hop", "hip hop", "elektronik", "house", "techno", "reggae", "jalanan", "road", "90an", "90"],
+  fokus: ["ambient", "lo-fi", "lofi", "jazz", "klasik", "instrumental", "folk", "piano", "belajar", "kerja"],
+  galau: ["slow rock", "slow", "pop", "r&b", "soul", "dangdut", "malaysia", "lagu indonesia", "patah", "galau", "sedih", "kenangan", "rindu", "90an", "90"],
+  semangat: ["rock", "metal", "dj", "breakbeat", "hip-hop", "hip hop", "elektronik", "dangdut", "semangat", "olahraga", "pagi", "tiktok", "viral"]
+};
+function shelfMoods(title) {
+  var t = (title || "").toLowerCase();
+  var out = [];
+  Object.keys(MOOD_KEYS).forEach(function (k) {
+    var keys = MOOD_KEYS[k];
+    for (var i = 0; i < keys.length; i++) { if (t.indexOf(keys[i]) !== -1) { out.push(k); break; } }
+  });
+  return out.length ? out : ["senang"];
+}
 function lazyShelf(order, title, loadFn, group, cat) {
   var ph = document.createElement("div");
   ph.className = "shelf lazy-ph";
   ph.setAttribute("data-order", order);
   if (group) ph.setAttribute("data-src", group);
   if (cat) ph.setAttribute("data-cat", cat);
+  ph.setAttribute("data-mood", shelfMoods(title).join(" "));
   var cards = "";
   for (var i = 0; i < 4; i++) cards += '<div class="skl"><div class="a"></div><div class="l"></div><div class="l s"></div></div>';
   ph.innerHTML = '<div class="shelf-head"><h2>' + esc(title) + '</h2></div><div class="rail">' + cards + "</div>";
@@ -2518,12 +2552,30 @@ function ytCurPos() {
    kebenaran): lagu YouTube = hanya pemutar video, lagu Audius = hanya sampul.
    Dipanggil di setiap transisi + tiap tick supaya keduanya tidak pernah
    tampil bersamaan. */
+/* V34 (C): toggle Audio/Video. "auto" = video untuk YouTube, sampul
+   untuk Audius. "audio" untuk YouTube menampilkan sampul (pemutar
+   YouTube tetap hidup di DOM — audionya lanjut jalan). */
+var avMode = "auto";
 function syncVisualMode(t) {
   var tr = t || current;
   var y = !!(tr && isYT(tr));
-  var np = $("np"); if (np) np.classList.toggle("yt", y);
-  var yw = $("yt-wrap"); if (yw) yw.classList.toggle("show", y);
-  var art = $("np-art"); if (art) art.style.display = y ? "none" : "";
+  var showVideo = y && avMode !== "audio";
+  var np = $("np"); if (np) np.classList.toggle("yt", showVideo);
+  var yw = $("yt-wrap"); if (yw) yw.classList.toggle("show", showVideo);
+  var art = $("np-art"); if (art) art.style.display = showVideo ? "none" : "";
+  var av = $("np-av");
+  if (av) {
+    av.style.display = y ? "" : "none";
+    var ab = $("np-av-audio"), vb = $("np-av-video");
+    if (ab) { ab.classList.toggle("on", !showVideo); ab.disabled = !y; }
+    if (vb) { vb.classList.toggle("on", showVideo); vb.disabled = !y; }
+  }
+}
+function setAvMode(m) {
+  if (!current) return;
+  if (!isYT(current) && m === "video") { toast("Lagu ini hanya tersedia sebagai audio"); return; }
+  avMode = m;
+  syncVisualMode(current);
 }
 /* V22: pemuat API YouTube dinamis (ensureYTApi) — menggantikan SATU tag
    <script> statis iframe_api yang gagalnya diam-diam. Dulu: kalau script
@@ -2531,7 +2583,7 @@ function syncVisualMode(t) {
    player tidak pernah dibuat, watchdog tidak pernah jalan, dan lagu mentok
    0:00 tanpa pesan apa pun (video HP Zxleu 2026-12-05). Sekarang: loader
    mencoba ulang (maks 3x, jeda 2 dtk), memberi toast jujur kalau gagal,
-   dan mencatat hasilnya ke diagnostik background (halaman Akun). */
+   dan mencatat hasilnya ke diagnostik background (halaman Kamu). */
 var ytApiState = "idle"; /* idle | loading | ready | failed */
 var ytApiQueue = []; /* callback yang menunggu API siap */
 var ytApiTries = 0, ytApiPollTimer = null;
@@ -2718,7 +2770,7 @@ function guardAuResume() {
 /* V21: diagnosis background — catat pause tak diminta + upaya putar ulang
    ke nx_bgdiag (maks 20 kejadian terakhir) supaya bisa dilihat apa yang
    sebenarnya terjadi di HP Zxleu, bukan menebak. Ringkasan tampil di
-   halaman Akun. Yang dicatat HANYA kejadian pause/putar-ulang (waktu,
+   halaman Kamu. Yang dicatat HANYA kejadian pause/putar-ulang (waktu,
    sumber, hasil) — bukan isi lagu atau data pribadi. */
 var bgDiag = store.get("bgdiag", []);
 var bgGuardPending = false, bgGuardSrc = "";
@@ -2998,6 +3050,7 @@ function startYTTimer() {
       var ld = $("lyr-dur"); if (ld) ld.textContent = fmt(d);
     }
     syncLyrics(c);
+    try { updateNpLyrLine(); } catch (e) {}
     if (ytPlaying) listenAccum += 0.3;
     updateCardProg(c, d);
     if (csSource !== "upload") syncCanvas(c, d);
@@ -3023,8 +3076,8 @@ var TABDEF = [
   { icon: I.home, label: "Beranda" },
   { icon: I.search, label: "Cari" },
   { icon: I.video, label: "Video" },
-  { icon: I.dl, label: "Unduhan" },
-  { icon: I.person, label: "Akun" }
+  { icon: I.dl, label: "Pustaka" },
+  { icon: I.person, label: "Kamu" }
 ];
 tabBtns.forEach(function (b, i) {
   b.innerHTML = TABDEF[i].icon + "<span>" + TABDEF[i].label + "</span>";
@@ -3124,6 +3177,7 @@ function renderShelf(def, tracks, opts) {
   var sec = document.createElement("div");
   sec.className = "shelf";
   if (def.cat) sec.setAttribute("data-cat", def.cat);
+  sec.setAttribute("data-mood", shelfMoods(def.title).join(" "));
   if (def.featured) sec.classList.add("featured");
   var head = document.createElement("div");
   head.className = "shelf-head";
@@ -3498,16 +3552,38 @@ function loadYTV23Shelves() {
 /* V11: filter rak Beranda (Semua / Musik / Video / Viral). Helper murni
    shelfVisible dipakai mock test. */
 function shelfVisible(cat, filter) { return filter === "all" || cat === filter; }
+/* V34 (B): filter gabungan — rak tampil kalau kategori cocok DAN suasana
+   cocok (atau tidak ada suasana dipilih). Helper murni shelfMoodVisible
+   dipakai mock test. */
+var homeCat = "all";
+var homeMood = null; /* suasana terpilih, null = semua */
+function shelfMoodVisible(moods, mood) { return !mood || (moods || []).indexOf(mood) !== -1; }
+function updateShelfVisibility() {
+  Array.prototype.forEach.call(document.querySelectorAll("#shelves [data-cat]"), function (el) {
+    var okCat = shelfVisible(el.getAttribute("data-cat"), homeCat);
+    var okMood = shelfMoodVisible((el.getAttribute("data-mood") || "").split(" ").filter(Boolean), homeMood);
+    el.style.display = (okCat && okMood) ? "" : "none";
+  });
+}
 function applyHomeFilter(cat) {
+  homeCat = cat;
   Array.prototype.forEach.call(document.querySelectorAll("#home-chips .fchip"), function (b) {
     b.classList.toggle("on", b.getAttribute("data-cat") === cat);
   });
-  Array.prototype.forEach.call(document.querySelectorAll("#shelves [data-cat]"), function (el) {
-    el.style.display = shelfVisible(el.getAttribute("data-cat"), cat) ? "" : "none";
+  updateShelfVisibility();
+}
+function applyHomeMood(mood) {
+  homeMood = (homeMood === mood) ? null : mood; /* ketuk lagi = lepas */
+  Array.prototype.forEach.call(document.querySelectorAll("#home-moods .fchip"), function (b) {
+    b.classList.toggle("on", b.getAttribute("data-mood") === homeMood);
   });
+  updateShelfVisibility();
 }
 Array.prototype.forEach.call(document.querySelectorAll("#home-chips .fchip"), function (b) {
   b.addEventListener("click", function () { applyHomeFilter(b.getAttribute("data-cat")); });
+});
+Array.prototype.forEach.call(document.querySelectorAll("#home-moods .fchip"), function (b) {
+  b.addEventListener("click", function () { applyHomeMood(b.getAttribute("data-mood")); });
 });
 
 /* V14: SATU seksi riwayat di Beranda — "Musik yang Baru Kamu Dengar"
@@ -3558,6 +3634,114 @@ function renderJustHeard() {
    unduhan, riwayat kata kunci pencarian, dan statistik Wrapped TIDAK
    disentuh. Hapus satu item langsung (tanpa konfirmasi); hapus semua
    pakai konfirmasi supaya tidak kepencet tidak sengaja. */
+/* V34 (B): seksi Beranda baru.
+   "Sering Kamu Putar" — grid 3 kolom dari riwayat + favorit (maks 6).
+   "Campuran Buat Kamu" — daftar dari riwayat, dilengkapi lagu populer
+   katalog kalau riwayat masih sedikit (maks 8).
+   "Lagi Populer Buat Kamu" — daftar dari katalog (artis populer
+   terverifikasi, dihitung sekali lalu di-cache). */
+var homeTrendCache = null;
+function homeFavGridTracks() {
+  /* V35: urutkan berdasarkan frekuensi putar (stats.events), lalu
+     favorit, lalu riwayat terbaru. Hanya lagu yang objeknya masih ada
+     (di recent/favorit) yang bisa ditampilkan dengan sampul. */
+  var counts = {};
+  (stats.events || []).forEach(function (e) { if (e && e.id) counts[e.id] = (counts[e.id] || 0) + 1; });
+  var byId = {};
+  recent.forEach(function (t) { if (t && t.id && !byId[t.id]) byId[t.id] = t; });
+  favorites.forEach(function (t) { if (t && t.id && !byId[t.id]) byId[t.id] = t; });
+  var ids = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+  var out = [], seen = {};
+  ids.forEach(function (id) { if (byId[id] && out.length < 6) { out.push(byId[id]); seen[id] = 1; } });
+  favorites.forEach(function (t) { if (out.length < 6 && t && t.id && !seen[t.id]) { out.push(t); seen[t.id] = 1; } });
+  recent.forEach(function (t) { if (out.length < 6 && t && t.id && !seen[t.id]) { out.push(t); seen[t.id] = 1; } });
+  return out.slice(0, 6);
+}
+function renderHomeFavGrid() {
+  var box = $("home-favgrid");
+  if (!box) return;
+  box.innerHTML = "";
+  var tracks = homeFavGridTracks();
+  if (!tracks.length) return;
+  var sec = document.createElement("div");
+  sec.className = "home-sec";
+  var head = document.createElement("div");
+  head.className = "shelf-head";
+  head.innerHTML = "<h2>Sering Kamu Putar</h2><span class=\"count\">" + tracks.length + " lagu</span>";
+  sec.appendChild(head);
+  var grid = document.createElement("div");
+  grid.className = "favgrid";
+  tracks.forEach(function (t, idx) {
+    var card = document.createElement("button");
+    card.type = "button"; card.className = "favgrid-card";
+    card.setAttribute("data-tid", t.id);
+    var art = document.createElement("div");
+    art.className = "art";
+    fillArt(art, t, "480x480");
+    var h = document.createElement("h3"); h.textContent = t.title;
+    var p = document.createElement("p"); p.textContent = (t.user && t.user.name) || "";
+    card.appendChild(art); card.appendChild(h); card.appendChild(p);
+    card.addEventListener("click", function () { playFromList(tracks, idx, true); });
+    card.addEventListener("contextmenu", function (e) { e.preventDefault(); openSheet(t, tracks); });
+    grid.appendChild(card);
+  });
+  sec.appendChild(grid);
+  box.appendChild(sec);
+}
+function homeTrendTracks() {
+  if (homeTrendCache) return homeTrendCache;
+  if (!CATALOG_LOADED || !CATALOG.length) return [];
+  var artists = ["peterpan", "noah", "mahalini", "ed sheeran", "taylor swift", "dewa 19", "sheila on 7", "coldplay", "bruno mars", "nadin amizah", "hindia", "tulus"];
+  var seen = {}, out = [];
+  artists.forEach(function (a) {
+    var hits = catalogSearch(a, 2);
+    hits.forEach(function (t) { if (t && t.id && !seen[t.id]) { seen[t.id] = 1; out.push(t); } });
+  });
+  homeTrendCache = out.slice(0, 8);
+  return homeTrendCache;
+}
+function homeMixTracks() {
+  var seen = {}, out = [];
+  recent.forEach(function (t) { if (t && t.id && !seen[t.id]) { seen[t.id] = 1; out.push(t); } });
+  if (out.length < 6) {
+    homeTrendTracks().forEach(function (t) { if (out.length < 8 && t && t.id && !seen[t.id]) { seen[t.id] = 1; out.push(t); } });
+  }
+  return out.slice(0, 8);
+}
+function renderHomeMix() {
+  var box = $("home-mix");
+  if (!box) return;
+  box.innerHTML = "";
+  var tracks = homeMixTracks();
+  if (!tracks.length) return;
+  var sec = document.createElement("div");
+  sec.className = "home-sec";
+  var head = document.createElement("div");
+  head.className = "shelf-head";
+  head.innerHTML = "<h2>Campuran Buat Kamu</h2><span class=\"count\">" + tracks.length + " lagu</span>";
+  sec.appendChild(head);
+  sec.appendChild(renderRows(tracks, false, {}));
+  box.appendChild(sec);
+}
+function renderHomeTrend() {
+  var box = $("home-trend");
+  if (!box) return;
+  box.innerHTML = "";
+  var tracks = homeTrendTracks();
+  if (!tracks.length) return;
+  var sec = document.createElement("div");
+  sec.className = "home-sec";
+  var head = document.createElement("div");
+  head.className = "shelf-head";
+  head.innerHTML = "<h2>Lagi Populer Buat Kamu</h2><span class=\"count\">" + tracks.length + " lagu</span>";
+  sec.appendChild(head);
+  sec.appendChild(renderRows(tracks, false, {}));
+  box.appendChild(sec);
+}
+function refreshHomeName() {
+  var el = $("home-name");
+  if (el) el.textContent = (profile.name || "").trim() || "Noctonyx";
+}
 function removeRecent(id) {
   recent = recent.filter(function (r) { return r && r.id !== id; });
   store.set("recent", recent);
@@ -3660,6 +3844,8 @@ function catalogFromData(data) {
     return ytTrack(it.v, it.t, it.a || "YouTube", it.d, it.c || null);
   });
   CATALOG_LOADED = true;
+  /* V34 (B): katalog baru dimuat -> seksi Beranda yang pakai katalog di-render ulang */
+  try { renderHomeTrend(); renderHomeMix(); } catch (e) {}
   return CATALOG.length;
 }
 function loadCatalog() {
@@ -4752,84 +4938,133 @@ function renderDownloads() {
 
 /* ---------------- account ---------------- */
 var MONTHS = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-$("pf-edit").innerHTML = I.pencil + "<span>Edit Profil</span>";
+
+/* V35: email akun Google yang sedang login (dari Firebase user, bukan profil).
+   setEmailUI (di script auth) mengisinya; renderAccount membacanya. */
+var authEmail = "";
+
+/* ---------------- V35: halaman "Kamu" ----------------
+   BUKAN lagi kartu profil besar (desain V32 dihapus dari halaman ini):
+   dua baris persegi panjang kecil — Akun Google -> dashboard akun,
+   Umum -> dashboard pengaturan. Pengeditan profil + daftar Favorit DIHAPUS
+   dari halaman ini (favorit pindah ke Pustaka). Wrapped + diagnosis
+   Background tetap di halaman ini. */
 function renderAccount() {
-  var name = (profile.name || "").trim();
-  $("pf-name").textContent = name || "Pengguna Noctonyx";
-  $("pf-ava").textContent = initials(name || "Noctonyx");
+  var name = (profile.name || "").trim() || "Pengguna Noctonyx";
+  var kn = $("kamu-name"); if (kn) kn.textContent = name;
+  var ka = $("kamu-ava"); if (ka) ka.textContent = initials(name);
+  var ke = $("kamu-email"); if (ke) { ke.textContent = authEmail; ke.style.display = authEmail ? "block" : "none"; }
   updateHomeAva();
-  var meta = [];
-  if (profile.age) meta.push("Umur " + profile.age + " tahun");
-  if (profile.day && profile.month && profile.year) {
-    meta.push("Lahir " + profile.day + " " + MONTHS[Number(profile.month) - 1] + " " + profile.year);
-  } else if (profile.year) {
-    meta.push("Lahir tahun " + profile.year);
+  /* dashboard akun (diisi juga di sini supaya selalu segar saat dibuka) */
+  var an = $("kamuacc-name"); if (an) an.textContent = name;
+  var aa = $("kamuacc-ava"); if (aa) aa.textContent = initials(name);
+  var ae = $("kamuacc-email"); if (ae) { ae.textContent = authEmail; ae.style.display = authEmail ? "block" : "none"; }
+  var am = $("kamuacc-meta");
+  if (am) {
+    var meta = [];
+    if (profile.age) meta.push("Umur " + profile.age + " tahun");
+    if (profile.day && profile.month && profile.year) meta.push("Lahir " + profile.day + " " + MONTHS[Number(profile.month) - 1] + " " + profile.year);
+    else if (profile.year) meta.push("Lahir tahun " + profile.year);
+    am.textContent = meta.join("  •  ");
+    am.style.display = meta.length ? "block" : "none";
   }
-  var pm = $("pf-meta");
-  pm.textContent = meta.join("  •  ");
-  pm.style.display = meta.length ? "block" : "none";
-  var pb = $("pf-bio");
-  pb.textContent = profile.bio || "";
-  pb.style.display = profile.bio ? "block" : "none";
-
-  var pfF = $("pf-stat-fav"); if (pfF) pfF.textContent = favorites.length;
-  var pfD = $("pf-stat-dl"); if (pfD) pfD.textContent = downloads.length;
-  var pfO = $("pf-stat-fol"); if (pfO) pfO.textContent = (typeof followed !== "undefined" && followed ? followed.length : 0);
-  $("fav-count").textContent = favorites.length + " lagu";
-  var fb = $("fav-body");
-  fb.innerHTML = "";
-  if (favorites.length) fb.appendChild(renderRows(favorites, false));
-  else fb.innerHTML = '<p class="libempty">Belum ada lagu favorit. Putar lagu, lalu pencet tombol hati di layar Sedang Diputar — lagu itu tersimpan di sini.</p>';
-
-  $("acc-dl-count").textContent = downloads.length + " lagu";
-  var db = $("acc-dl-body");
-  db.innerHTML = "";
-  if (downloads.length) db.appendChild(renderRows(downloads, true));
-  else db.innerHTML = '<p class="libempty">Belum ada unduhan. Unduh lagu dari layar Sedang Diputar atau menu titik tiga.</p>';
   renderWrapped();
-  renderBgDiag(); /* V21: ringkasan diagnosis background */
+  renderBgDiag();
 }
 
-/* edit profile form */
-(function buildProfileForm() {
-  var day = $("f-day"), mon = $("f-month");
-  var dhtml = '<option value="">Tanggal</option>';
-  for (var d = 1; d <= 31; d++) dhtml += '<option value="' + d + '">' + d + "</option>";
-  day.innerHTML = dhtml;
-  var mhtml = '<option value="">Bulan</option>';
-  MONTHS.forEach(function (m, i) { mhtml += '<option value="' + (i + 1) + '">' + m + "</option>"; });
-  mon.innerHTML = mhtml;
-})();
-function openEditProfile() {
-  $("f-name").value = profile.name || "";
-  $("f-age").value = profile.age || "";
-  $("f-day").value = profile.day || "";
-  $("f-month").value = profile.month || "";
-  $("f-year").value = profile.year || "";
-  $("f-bio").value = profile.bio || "";
-  $("pedit").classList.add("open");
-  $("pedit").setAttribute("aria-hidden", "false");
-}
-function closeEditProfile() {
-  $("pedit").classList.remove("open");
-  $("pedit").setAttribute("aria-hidden", "true");
-}
-$("pf-edit").addEventListener("click", openEditProfile);
-$("pf-cancel").addEventListener("click", closeEditProfile);
-$("pf-form").addEventListener("submit", function (e) {
-  e.preventDefault();
-  profile = {
-    name: $("f-name").value.trim(),
-    age: $("f-age").value.trim(),
-    day: $("f-day").value,
-    month: $("f-month").value,
-    year: $("f-year").value.trim(),
-    bio: $("f-bio").value.trim()
-  };
-  store.set("profile", profile);
-  closeEditProfile();
+/* ---------------- V35: dashboard Akun (Kamu -> Akun) ----------------
+   Overlay seperti chanview/browseview: tombol kembali + history.
+   Isi: avatar besar, nama, email, info umur/lahir (kalau ada), dan
+   tombol Keluar (id pf-logout — wiring logout yang sudah ada dipakai). */
+var kamuAccPushed = false, kamuAccClosing = false;
+function kamuAccOpen() { var el = $("kamuacc"); return !!(el && el.classList.contains("open")); }
+function openKamuAcc() {
+  var el = $("kamuacc"); if (!el) return;
   renderAccount();
-  toast("Profil disimpan");
+  el.classList.add("open"); el.setAttribute("aria-hidden", "false");
+  el.scrollTop = 0;
+  try { if (!kamuAccPushed) { history.pushState({ nxPane: "kamuacc" }, ""); kamuAccPushed = true; } } catch (e) {}
+}
+function closeKamuAcc(fromPop) {
+  var el = $("kamuacc"); if (!el) return;
+  el.classList.remove("open"); el.setAttribute("aria-hidden", "true");
+  if (kamuAccPushed && !fromPop) { kamuAccPushed = false; kamuAccClosing = true; try { history.back(); } catch (e) { kamuAccClosing = false; } setTimeout(function () { kamuAccClosing = false; }, 1000); } else kamuAccPushed = false;
+}
+$("kamuacc-back").innerHTML = I.chevL;
+$("kamuacc-back").addEventListener("click", function () { closeKamuAcc(); });
+var _kamuAccRow = $("kamu-acc-row"); if (_kamuAccRow) _kamuAccRow.addEventListener("click", openKamuAcc);
+
+/* ---------------- V35: Pustaka (dulu "Unduhan") ----------------
+   Favorit + Artis + Unduhan + Diikuti DIPISAH lewat pemilih di atas.
+   Jumlah di header dihitung otomatis dari data (lagu favorit, artis
+   favorit, unduhan, diikuti) dan berubah saat tambah/hapus. */
+var libTab = "fav";
+function favArtists() {
+  var map = {}, out = [];
+  favorites.forEach(function (t) {
+    var name = (t && t.user && t.user.name) || "";
+    if (!name) return;
+    var key = name.toLowerCase();
+    if (!map[key]) { map[key] = { name: name, tracks: [], channelId: (t && t.channelId) || "" }; out.push(map[key]); }
+    map[key].tracks.push(t);
+    if (!map[key].channelId && t.channelId) map[key].channelId = t.channelId;
+  });
+  return out;
+}
+function libCountsText() {
+  return favorites.length + " lagu favorit · " + favArtists().length + " artis favorit · " +
+    downloads.length + " unduhan · " + followed.length + " diikuti";
+}
+function buildFollowedRow() {
+  var row = document.createElement("div"); row.className = "artistrow";
+  followed.forEach(function (f) {
+    var c = document.createElement("button"); c.className = "artistchip";
+    var av = document.createElement("span"); av.className = "av"; av.textContent = initials(f.title || "?");
+    if (f.avatar) { var im = document.createElement("img"); im.src = f.avatar; im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer"; im.addEventListener("error", function () { im.remove(); }); av.appendChild(im); }
+    c.appendChild(av);
+    var lbl = document.createElement("span"); lbl.textContent = f.title || "Kreator"; c.appendChild(lbl);
+    c.addEventListener("click", function () { openChannel(f.id, f.title); });
+    row.appendChild(c);
+  });
+  return row;
+}
+function renderDownloads() {
+  var box = $("downloads-body"); if (!box) return;
+  var counts = $("lib-counts"); if (counts) counts.textContent = libCountsText();
+  var tabs = document.querySelectorAll("#lib-tabs button");
+  Array.prototype.forEach.call(tabs, function (b) { b.classList.toggle("on", b.getAttribute("data-lib") === libTab); });
+  box.innerHTML = "";
+  if (libTab === "fav") {
+    if (favorites.length) box.appendChild(renderRows(favorites, false));
+    else box.innerHTML = '<p class="libempty">Belum ada lagu favorit. Putar lagu, lalu pencet tombol hati di layar Sedang Diputar — lagu itu tersimpan di Pustaka.</p>';
+  } else if (libTab === "artist") {
+    var artists = favArtists();
+    if (!artists.length) { box.innerHTML = '<p class="libempty">Belum ada artis favorit. Favoritkan lagu, artisnya otomatis masuk ke sini.</p>'; return; }
+    var row = document.createElement("div"); row.className = "artistrow";
+    artists.forEach(function (a) {
+      var c = document.createElement("button"); c.className = "artistchip";
+      var av = document.createElement("span"); av.className = "av"; av.textContent = initials(a.name || "?");
+      c.appendChild(av);
+      var lbl = document.createElement("span"); lbl.textContent = a.name; c.appendChild(lbl);
+      var cnt = document.createElement("span"); cnt.className = "cnt"; cnt.textContent = a.tracks.length + " lagu"; c.appendChild(cnt);
+      c.addEventListener("click", function () {
+        if (a.channelId) openChannel(a.channelId, a.name);
+        else playFromList(a.tracks, 0, true);
+      });
+      row.appendChild(c);
+    });
+    box.appendChild(row);
+  } else if (libTab === "dl") {
+    if (!downloads.length) { box.innerHTML = '<div class="state-box glass-soft"><h3>Belum ada unduhan</h3><p>Lagu yang kamu unduh dari menu titik tiga atau dari layar Sedang Diputar akan tersimpan sebagai file musik di perangkat ini dan muncul di sini.</p></div>'; return; }
+    box.appendChild(renderRows(downloads, true));
+  } else { /* Diikuti */
+    if (!followed.length) { box.innerHTML = '<p class="libempty">Belum ada kreator yang diikuti. Ketuk nama artis di lagu, lalu pencet Ikuti — kreatornya tersimpan di sini.</p>'; return; }
+    box.appendChild(buildFollowedRow());
+  }
+}
+/* V35: pemilih tab Pustaka (tombol statik di HTML) */
+document.querySelectorAll("#lib-tabs button").forEach(function (b) {
+  b.addEventListener("click", function () { libTab = b.getAttribute("data-lib") || "fav"; renderDownloads(); });
 });
 
 /* ---------------- player ---------------- */
@@ -4843,6 +5078,8 @@ $("np-menu").innerHTML = I.dots;
 $("np-play").innerHTML = I.play;
 $("np-next").innerHTML = I.next;
 $("np-prev").innerHTML = I.prev;
+$("np-shuffle").innerHTML = I.shuffle;
+$("np-repeat").innerHTML = I.repeat;
 $("np2-fav").innerHTML = I.star;
 /* V19: ikon + wiring baris aksi bawah kartu NP */
 (function () {
@@ -4877,7 +5114,7 @@ function refreshSpeedUI() {
   Array.prototype.forEach.call($("speed-list").children, function (row) {
     var on = parseFloat(row.getAttribute("data-rate")) === curRate;
     row.querySelector(".tick").innerHTML = on ? I.check : "";
-    row.style.color = on ? "#fff" : "";
+    row.style.color = on ? "#17171a" : "";
   });
 }
 (function buildSpeedSheet() {
@@ -4962,6 +5199,8 @@ function refreshMoreUI() {
   if (sh) { sh.classList.toggle("on", !!shuffle); var s1 = $("more-shuffle-sub"); if (s1) s1.textContent = shuffle ? "Nyala" : "Mati"; }
   var rp = $("more-repeat");
   if (rp) { rp.classList.toggle("on", repeat > 0); var s2 = $("more-repeat-sub"); if (s2) s2.textContent = repeat === 0 ? "Mati" : repeat === 1 ? "Ulangi semua" : "Ulangi lagu ini"; }
+  var nsh = $("np-shuffle"); if (nsh) nsh.classList.toggle("on", !!shuffle);
+  var nrp = $("np-repeat"); if (nrp) { nrp.classList.toggle("on", repeat > 0); nrp.classList.toggle("rep1", repeat === 2); nrp.setAttribute("aria-label", repeat === 0 ? "Ulang" : repeat === 1 ? "Ulangi semua" : "Ulangi lagu ini"); }
   refreshChordBtn(current);
   refreshDlBtn();
 }
@@ -5029,6 +5268,7 @@ function setTrackUI(t) {
   try {
     var nt = $("np-title"); if (nt) nt.textContent = title;
     var na = $("np-artist"); if (na) { na.textContent = artist; na.classList.toggle("has-ch", !!isYT(t)); }
+    var ns = $("np-src"); if (ns) ns.textContent = isYT(t) ? "YouTube" : "Audius";
   } catch (e) {}
   try { fillArt($("np-art"), t, "1000x1000"); } catch (e) {}
   try { addArtFill($("np-art"), t, "1000x1000"); } catch (e) {} /* V19: blurred-fill di belakang sampul */
@@ -5049,6 +5289,7 @@ function setTrackUI(t) {
     }
   } catch (e) {}
   try { syncNpProg(0, t.duration || 0); } catch (e) {}
+  try { avMode = "auto"; } catch (e) {}
   try { syncVisualMode(t); } catch (e) {} /* V24: SATU visual harus jalan walau langkah lain gagal */
   /* V23 (I): update island TIDAK BOLEH melempar — kalau gagal, lagu
      tetap harus jalan (lihat juga playFromList). */
@@ -5185,6 +5426,7 @@ function toggleFollow(ch) {
   store.set("followed", followed);
   renderFollowed();
   renderChanFollowBtn();
+  if ($("view-downloads").classList.contains("active")) renderDownloads();
 }
 function renderFollowed() {
   var box = $("home-followed"); if (!box) return;
@@ -5194,21 +5436,7 @@ function renderFollowed() {
   var head = document.createElement("div"); head.className = "shelf-head";
   head.innerHTML = "<h2>Diikuti</h2><span class=\"count\">" + followed.length + " kreator</span>";
   sec.appendChild(head);
-  var row = document.createElement("div"); row.className = "artistrow";
-  followed.forEach(function (f) {
-    var c = document.createElement("button"); c.className = "artistchip";
-    var av = document.createElement("span"); av.className = "av"; av.textContent = initials(f.title || "?");
-    if (f.avatar) {
-      var im = document.createElement("img"); im.src = f.avatar; im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer";
-      im.addEventListener("error", function () { im.remove(); });
-      av.appendChild(im);
-    }
-    c.appendChild(av);
-    var lbl = document.createElement("span"); lbl.textContent = f.title || "Kreator"; c.appendChild(lbl);
-    c.addEventListener("click", function () { openChannel(f.id, f.title); });
-    row.appendChild(c);
-  });
-  sec.appendChild(row);
+  sec.appendChild(buildFollowedRow());
   box.appendChild(sec);
 }
 function fmtSubs(n) {
@@ -5496,7 +5724,7 @@ function playFromList(list, idx, openPlayer) {
 /* ---------------- deep link: ?t=yt:<videoId> atau ?t=audius:<trackId> --------
    Dibaca sekali saat halaman dimuat; lagunya baru dibuka setelah login gate
    beres — enterApp() memanggil consumeDeepLink(). Kalau belum login, tautan
-   disimpan dulu dan otomatis diputar setelah login + onboarding selesai.
+   disimpan dulu dan otomatis diputar setelah login selesai.
    Parameter dibersihkan dari address bar setelah lagu dibuka, supaya refresh
    tidak memutar ulang. ------------------------------------------------------ */
 var pendingDeepLink = null, deepLinkConsumed = false;
@@ -5638,6 +5866,7 @@ audio.addEventListener("error", function () {
   syncPlayIcons();
 });
 audio.addEventListener("timeupdate", function () {
+  try { updateNpLyrLine(); } catch (e) {}
   var d = audio.duration || (current ? current.duration : 0) || 0;
   var c = audio.currentTime || 0;
   if (!audio.paused && current && !isYT(current)) {
@@ -5716,6 +5945,11 @@ $("np-close").addEventListener("click", function () {
 });
 /* V17: kontrol kartu Now Playing (FOTO 2) — bintang, volume, pill output */
 $("np2-fav").addEventListener("click", function () { if (current) toggleFav(current); });
+$("np-shuffle").addEventListener("click", toggleNpShuffle);
+$("np-repeat").addEventListener("click", cycleNpRepeat);
+$("np-av-audio").addEventListener("click", function () { setAvMode("audio"); });
+$("np-av-video").addEventListener("click", function () { setAvMode("video"); });
+$("np-lyrline").addEventListener("click", function () { openLyrics(); });
 $("np2-vol").addEventListener("input", function () {
   var v = Math.max(0, Math.min(100, parseInt(this.value, 10) || 0)) / 100;
   setCanvasVol(v);
@@ -5873,6 +6107,40 @@ function fetchLyricsRemote(track) {
    Tombol kembali HP/browser menutup mode Lirik dulu sebelum keluar. */
 var lyrPushed = false, lyrTimer = null;
 function lyricsModeOn() { var np = $("np"); return !!(np && np.classList.contains("lyr-mode")); }
+/* V34 (C): satu baris lirik di Now Playing — mengikuti lagu.
+   Lirik tersinkron (LRCLIB/bank) tampil baris yang sedang dinyanyikan;
+   lirik teks biasa diperkirakan dari progres; kalau belum ada lirik,
+   tampil pesan jujur. Dibaca dari lyrCache (sudah dihangatkan saat
+   ganti lagu oleh refreshLyricsBtn). */
+function npLyrLineText() {
+  if (!current) return "";
+  var c = (typeof lyrCache !== "undefined" && lyrCache) ? lyrCache[current.id] : null;
+  if (!c) return "";
+  if (c.instrumental) return "Lagu instrumental";
+  if (c.lines && c.lines.length) {
+    var pos = curPos();
+    var idx = -1;
+    for (var i = 0; i < c.lines.length; i++) { if (c.lines[i].t <= pos) idx = i; else break; }
+    if (idx >= 0 && c.lines[idx].text) return c.lines[idx].text;
+    return "";
+  }
+  if (c.plain) {
+    var ls = c.plain.split("\n").filter(function (x) { return x.trim(); });
+    if (!ls.length) return "";
+    var d = current.duration || 0;
+    var p = d > 0 ? Math.min(1, Math.max(0, curPos() / d)) : 0;
+    return ls[Math.min(ls.length - 1, Math.floor(p * ls.length))].trim();
+  }
+  return "";
+}
+function updateNpLyrLine() {
+  var el = $("np-lyrline");
+  if (!el) return;
+  var txt = npLyrLineText();
+  var shown = txt || "Lirik belum tersedia";
+  if (el.textContent !== shown) el.textContent = shown;
+  el.classList.toggle("empty", !txt);
+}
 function startLyrTimer() {
   stopLyrTimer();
   lyrTimer = setInterval(function () { try { syncMini(); } catch (e) {} if (lyricsModeOn()) { syncLyrics(curPos()); lyrEnsureRaf(); } }, 300);
@@ -5899,15 +6167,17 @@ function closeLyrics(fromPop) {
   else lyrPushed = false;
 }
 window.addEventListener("popstate", function () {
-  if (accIslandClosing) { accIslandClosing = false; return; } /* V28 (D): back dari tombol "< Pengaturan" — sudah ditutup */
+  if (accIslandClosing) { accIslandClosing = false; return; } /* V28 (D): back dari tombol "< Umum" — sudah ditutup */
   if (accIslandPageOpen()) { closeIslandPage(true); return; } /* V28 (D): back HP dari sub-page island */
-  if (accIconClosing) { accIconClosing = false; return; } /* V32: back dari tombol "< Pengaturan" sub-page ikon — sudah ditutup */
+  if (accIconClosing) { accIconClosing = false; return; } /* V32: back dari tombol "< Umum" sub-page ikon — sudah ditutup */
   if (accIconPageOpen()) { closeIconPage(true); return; } /* V32: back HP dari sub-page ikon */
   if (moreOpen()) { closeMore(true); return; }
   if (chordOpen()) { closeChord(true); return; }
   if (lyricsModeOn()) { closeLyrics(true); return; }
   if (csReviewOpen()) { closeCsReview(true); return; }
   if (csSettingsOpen()) { closeCsSettings(true); return; }
+  if (kamuAccClosing) { kamuAccClosing = false; return; } /* V35: back dari tombol kembali dashboard Akun — sudah ditutup */
+  if (kamuAccOpen()) { closeKamuAcc(true); return; } /* V35: back HP dari dashboard Akun */
   if (accSettingsOpen()) { closeAccSettings(true); return; }
   if (csStudioOpen()) { closeCsStudio(true); return; }
   if (browseOpen()) { closeBrowse(true); return; }
@@ -5980,6 +6250,7 @@ $("lyr-prog").addEventListener("click", function (e) {
 function onTrackChangeLyrics(t) {
   lyrActive = -2;
   lyrLines = null;
+  try { updateNpLyrLine(); } catch (e) {}
   refreshLyricsBtn(t);
   if (lyricsModeOn()) loadLyricsView(t);
 }
@@ -6450,8 +6721,7 @@ document.addEventListener("keydown", function (e) {
   }
   if (e.key === "Escape") {
     hideSheets();
-    if ($("pedit").classList.contains("open")) closeEditProfile();
-    else if (chordOpen()) closeChord();
+    if (chordOpen()) closeChord();
     else if (lyricsModeOn()) closeLyrics();
     else if (diExpanded) diSetExpanded(false);
     else if ($("np").classList.contains("open")) closeNP();
@@ -7552,35 +7822,35 @@ function chordDiagramSVG(frets) {
   var s = "";
   s += '<svg viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">';
   if (start > 1) {
-    s += '<text x="2" y="' + (top + fs / 2 + 4) + '" fill="rgba(255,255,255,.6)" font-size="11" font-weight="700">' + start + "f</text>";
+    s += '<text x="2" y="' + (top + fs / 2 + 4) + '" fill="rgba(23,23,26,.6)" font-size="11" font-weight="700">' + start + "f</text>";
   }
   var j, i, x, y;
   for (j = 0; j <= rows; j++) {
     y = top + j * fs;
-    s += '<line x1="' + (sx - 2) + '" y1="' + y + '" x2="' + (sx + 5 * sw + 2) + '" y2="' + y + '" stroke="rgba(255,255,255,' + (j === 0 && start === 1 ? "0.9" : "0.35") + ')" stroke-width="' + (j === 0 && start === 1 ? 4 : 1) + '"/>';
+    s += '<line x1="' + (sx - 2) + '" y1="' + y + '" x2="' + (sx + 5 * sw + 2) + '" y2="' + y + '" stroke="rgba(23,23,26,' + (j === 0 && start === 1 ? "0.9" : "0.35") + ')" stroke-width="' + (j === 0 && start === 1 ? 4 : 1) + '"/>';
   }
   for (i = 0; i < 6; i++) {
     x = sx + i * sw;
-    s += '<line x1="' + x + '" y1="' + top + '" x2="' + x + '" y2="' + (top + rows * fs) + '" stroke="rgba(255,255,255,.55)" stroke-width="1"/>';
+    s += '<line x1="' + x + '" y1="' + top + '" x2="' + x + '" y2="' + (top + rows * fs) + '" stroke="rgba(23,23,26,.55)" stroke-width="1"/>';
   }
   frets.forEach(function (f, i) {
     x = sx + i * sw;
     if (f === 0) {
-      s += '<circle cx="' + x + '" cy="' + (top - 12) + '" r="4" fill="none" stroke="#fff" stroke-width="1.5"/>';
+      s += '<circle cx="' + x + '" cy="' + (top - 12) + '" r="4" fill="none" stroke="#17171a" stroke-width="1.5"/>';
     } else if (f === -1) {
-      s += '<path d="M' + (x - 4) + " " + (top - 16) + " l8 8 M" + (x + 4) + " " + (top - 16) + ' l-8 8" stroke="#fff" stroke-width="1.5"/>';
+      s += '<path d="M' + (x - 4) + " " + (top - 16) + " l8 8 M" + (x + 4) + " " + (top - 16) + ' l-8 8" stroke="#17171a" stroke-width="1.5"/>';
     }
   });
   if (barreF > 0) {
     var by = top + (barreF - start) * fs + fs / 2;
-    s += '<rect x="' + (sx + barreStart * sw - 9) + '" y="' + (by - 9) + '" width="' + ((barreEnd - barreStart) * sw + 18) + '" height="18" rx="9" fill="#fff"/>';
+    s += '<rect x="' + (sx + barreStart * sw - 9) + '" y="' + (by - 9) + '" width="' + ((barreEnd - barreStart) * sw + 18) + '" height="18" rx="9" fill="#17171a"/>';
   }
   frets.forEach(function (f, i) {
     if (f <= 0) return;
     if (f === barreF && i >= barreStart && i <= barreEnd) return;
     x = sx + i * sw;
     y = top + (f - start) * fs + fs / 2;
-    s += '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#fff"/>';
+    s += '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#17171a"/>';
   });
   s += "</svg>";
   return s;
@@ -7818,6 +8088,7 @@ loadYTV17Shelves(); /* V17: 5 rak baru (Akustik, Pop Ballad Barat, R&B, Hip Hop 
 loadYTV23Shelves(); /* V23: 8 rak baru (DJ Party Karnaval, DJ Slow TikTok, Top Hits Barat 2026, Viral Barat 2026, Pop Barat Terbaru, Lagu Indo Viral 2026, DJ Remix Viral, Funkot & Breakbeat) */
 function safeBoot(fn) { try { fn(); } catch (e) {} } /* V24: satu init data gagal tidak boleh membunuh script */
 safeBoot(renderJustHeard);
+safeBoot(renderHomeFavGrid);
 safeBoot(renderFollowed); /* V23 (G): seksi "Diikuti" (tersembunyi kalau kosong) */
 safeBoot(updateHomeAva);
 $("home-ava").addEventListener("click", function () { showView("account"); });
@@ -8902,7 +9173,7 @@ function csUploadFile(file) {
   if (nv) { nv.value = Math.round(getCanvasVol() * 100); nv.style.setProperty("--fill", Math.round(getCanvasVol() * 100) + "%"); }
 })();
 
-/* ---------------- V17: Pengaturan Akun — Mode Lancar (default ON) ----------------
+/* ---------------- V17: Umum — Mode Lancar (default ON) ----------------
    Simpanan: localStorage kunci nx_settings, field smooth (default true).
    Class nx-smooth di <html>: content-visibility di baris/kartu rak,
    lazy-load gambar, animasi dekoratif dijeda saat tab disembunyikan,
@@ -8960,7 +9231,7 @@ function nxSetBg(on) {
 }
 function accSettingsOpen() { var el = $("accsettings"); return !!(el && el.classList.contains("open")); }
 function openAccSettings() {
-  showAccMain(); /* V28 (D): buka Pengaturan selalu dari halaman utama, bukan sub-page */
+  showAccMain(); /* V28 (D): buka Umum selalu dari halaman utama, bukan sub-page */
   nxApplySettings(); /* samakan posisi toggle dengan simpanan */
   showSheetEl($("accsettings"));
   try { if (!accSetPushed) { history.pushState({ nxPane: "accset" }, ""); accSetPushed = true; } } catch (e) {}
@@ -8978,18 +9249,18 @@ function closeAccSettings(fromPop) {
     try { history.go(-2); } catch (e) {}
   } else if (accSetPushed) { accSetPushed = false; try { history.back(); } catch (e) {} } else { accSetPushed = false; }
 }
-/* ---------------- V28 (D): Pengaturan Dynamic Island = sub-page (2 tingkat) ----------------
-   Pengaturan utama hanya menampilkan BARIS "Dynamic Island" (harus
+/* ---------------- V28 (D): Umum: Dynamic Island = sub-page (2 tingkat) ----------------
+   Umum hanya menampilkan BARIS "Dynamic Island" (harus
    dipencet); sub-page berisi switch + diagram + demo animasi + tombol
-   kembali "< Pengaturan". Tombol back HP menutup sub-page dulu (bukan
-   seluruh Pengaturan) lewat popstate. Membuka ulang Pengaturan selalu
+   kembali "< Umum". Tombol back HP menutup sub-page dulu (bukan
+   seluruh Umum) lewat popstate. Membuka ulang Umum selalu
    tampil halaman utama (bukan sub-page). Switch tetap tersimpan di
    nx_settings.island, default OFF, berlaku langsung tanpa reload. */
 var accIslandPushed = false, accIslandClosing = false;
 /* ---------------- V32 (D): Pengubah Ikon Aplikasi ----------------
    12 gaya ikon (assets/icons/icon-01..12.png, 512x512, variasi logo 3C:
    5 bar equalizer kaca + cincin sabit). Pilih di sub-page (2 tingkat,
-   pola sama seperti Dynamic Island): Pengaturan -> baris "Ikon Aplikasi"
+   pola sama seperti Dynamic Island): Umum -> baris "Ikon Aplikasi"
    -> halaman pilih ikon -> tombol kembali. Pilihan tersimpan di
    localStorage kunci nx_icon ("icon-01" dst) dan diterapkan ke SEMUA
    ikon di web (logo Beranda, logo halaman masuk, favicon tab). Ikon
@@ -9091,7 +9362,7 @@ function closeIslandPage(fromPop) {
 (function initAccountSettings() {
   /* V24: gear SELALU terlihat — kalau I.gear kosong, tampilkan teks
      "Pengaturan" supaya tombol tidak pernah jadi kotak kosong tak terlihat. */
-  var b = $("acc-set-btn"); if (b) { if (I.gear) b.innerHTML = I.gear; else b.textContent = "Pengaturan"; b.addEventListener("click", openAccSettings); }
+  var urow = $("kamu-umum-row"); if (urow) urow.addEventListener("click", openAccSettings);
   var x = $("acc-set-close"); if (x) x.addEventListener("click", function () { closeAccSettings(); });
   var sw = $("acc-smooth-sw"); if (sw) sw.addEventListener("click", function () { nxSetSmooth(!nxSettings.smooth); });
   var isw = $("acc-island-sw"); if (isw) isw.addEventListener("click", function () { nxSetIsland(!nxSettings.island); });
@@ -9109,7 +9380,7 @@ function closeIslandPage(fromPop) {
 
 <script>
 /* ============================================================
-   Noctonyx — login Firebase (Google + email/password).
+   Noctonyx — login (Google + email/password).
    Data akun disimpan di Realtime Database path
    /noctonyx/users/<uid>/ (profil, favorit, unduhan, riwayat).
    Path data game (/rooms) tidak disentuh sama sekali.
@@ -9133,7 +9404,7 @@ function closeIslandPage(fromPop) {
 
   /* V11: jalur cepat login — kalau flag nx_authed ada (login sebelumnya
      belum log out), UI utama langsung tampil tanpa layar pengecekan sesi.
-     Flag hanya jalan pintas tampilan: Firebase onAuthStateChanged tetap
+     Flag hanya jalan pintas tampilan: onAuthStateChanged tetap
      berjalan di latar; kalau sesi ternyata tidak ada / kedaluwarsa / dicabut,
      gerbang login muncul dan flag dihapus. */
   var fastAuthed = false;
@@ -9145,8 +9416,7 @@ function closeIslandPage(fromPop) {
   }
 
   function showState(name) {
-    $a("onboard-box").style.display = name === "onboard" ? "block" : "none";
-    $a("auth-box").style.display = name === "onboard" ? "none" : "block";
+    $a("auth-box").style.display = "block";
     $a("auth-loading").style.display = name === "loading" ? "block" : "none";
     $a("auth-form").style.display = name === "login" ? "block" : "none";
     $a("auth-fail").style.display = name === "fail" ? "block" : "none";
@@ -9171,7 +9441,7 @@ function closeIslandPage(fromPop) {
     db = firebase.database();
   } catch (e) { showState("fail"); return; }
 
-  var uid = null, cloudReady = false, cloudLists = null, resolved = false, wasSignedIn = false;
+  var uid = null, cloudReady = false, resolved = false, wasSignedIn = false;
   var syncTimers = {};
 
   function asArray(v) {
@@ -9207,6 +9477,7 @@ function closeIslandPage(fromPop) {
   function rerenderData() {
     renderDownloads(); renderSearchHome(); refreshFavUI(); refreshDlBtn();
     renderJustHeard();
+    renderHomeFavGrid(); renderHomeMix(); renderHomeTrend(); refreshHomeName();
     if ($("view-account").classList.contains("active")) renderAccount();
   }
 
@@ -9223,9 +9494,11 @@ function closeIslandPage(fromPop) {
       case "auth/email-already-in-use": return "Email ini sudah terdaftar. Coba masuk saja.";
       case "auth/weak-password": return "Password terlalu pendek — minimal 6 karakter.";
       case "auth/popup-closed-by-user": return "Jendela Google ditutup sebelum selesai. Coba lagi.";
+      case "auth/popup-blocked": return "Jendela popup Google diblokir. Izinkan popup untuk situs ini, lalu coba lagi.";
+      case "auth/operation-not-supported-in-this-environment": return "Browser ini tidak mendukung login popup Google. Coba pakai Chrome, atau masuk dengan email.";
       case "auth/cancelled-popup-request": return "";
-      case "auth/unauthorized-domain": return "Domain web ini belum diizinkan di Firebase. Tambahkan domain ini di Firebase Console → Authentication → Settings → Authorized domains.";
-      case "auth/operation-not-allowed": return "Metode masuk ini belum dinyalakan di Firebase Console → Authentication → Sign-in method.";
+      case "auth/unauthorized-domain": return "Domain web ini belum diizinkan untuk login. Coba lagi nanti.";
+      case "auth/operation-not-allowed": return "Metode masuk ini belum dinyalakan. Coba cara masuk lain.";
       case "auth/network-request-failed": return "Koneksi internet bermasalah. Cek jaringan kamu, lalu coba lagi.";
       case "auth/too-many-requests": return "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.";
       default: return "Gagal masuk" + (c ? " (" + c + ")" : "") + ". Coba lagi.";
@@ -9256,12 +9529,12 @@ function closeIslandPage(fromPop) {
   $a("auth-google").addEventListener("click", function () {
     showErr(""); setBusy(true);
     var provider = new firebase.auth.GoogleAuthProvider();
+    /* V34 (D): login Google HANYA lewat popup — jendela utama TIDAK
+       PERNAH pindah halaman (dulu fallback redirect membuang pengguna
+       ke halaman "Site Not Found"). Kalau popup diblokir, beri tahu
+       pengguna supaya mengizinkan popup, jangan pindah halaman. */
     auth.signInWithPopup(provider).then(function () { setBusy(false); }).catch(function (err) {
       setBusy(false);
-      if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
-        auth.signInWithRedirect(provider).catch(function (e2) { showErr(errMsg(e2)); });
-        return;
-      }
       var m = errMsg(err); if (m) showErr(m);
     });
   });
@@ -9287,73 +9560,6 @@ function closeIslandPage(fromPop) {
     }).catch(function (err) { showErr(errMsg(err)); });
   });
 
-  auth.getRedirectResult().catch(function (err) { var m = errMsg(err); if (m) showErr(m); });
-
-  /* ---------- onboarding: nama + tanggal lahir ---------- */
-  (function buildOnboard() {
-    var d = '<option value="">Tanggal</option>';
-    for (var i = 1; i <= 31; i++) d += '<option value="' + i + '">' + i + "</option>";
-    $a("ob-day").innerHTML = d;
-    var m = '<option value="">Bulan</option>';
-    MONTHS.forEach(function (name, i) { m += '<option value="' + (i + 1) + '">' + name + "</option>"; });
-    $a("ob-month").innerHTML = m;
-  })();
-  function obErr(msg) { var b = $a("ob-err"); b.textContent = msg || ""; b.classList.toggle("show", !!msg); }
-  function prefillOnboarding(user, remoteProfile) {
-    var lp = store.get("profile", { name: "", day: "", month: "", year: "", bio: "" });
-    var src = (remoteProfile && remoteProfile.name) ? remoteProfile : lp;
-    $a("ob-name").value = src.name || (user.displayName || "");
-    $a("ob-day").value = src.day || "";
-    $a("ob-month").value = src.month || "";
-    $a("ob-year").value = src.year || "";
-  }
-  function ageFrom(day, month, year) {
-    var now = new Date(), age = now.getFullYear() - year;
-    if (now.getMonth() + 1 < month || (now.getMonth() + 1 === month && now.getDate() < day)) age--;
-    return age > 0 && age < 130 ? String(age) : "";
-  }
-  $a("onboard-form").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var name = $a("ob-name").value.trim();
-    var day = $a("ob-day").value, month = $a("ob-month").value;
-    var year = parseInt($a("ob-year").value, 10);
-    if (!name) { obErr("Nama belum diisi."); return; }
-    if (!day || !month || !year) { obErr("Tanggal, bulan, dan tahun lahir harus diisi semua."); return; }
-    if (year < 1950 || year > new Date().getFullYear()) { obErr("Tahun lahir tidak valid."); return; }
-    obErr("");
-    var btn = $a("ob-submit"); btn.disabled = true; btn.textContent = "Menyimpan…";
-    var lp = store.get("profile", { bio: "" });
-    profile = {
-      name: name,
-      age: ageFrom(parseInt(day, 10), parseInt(month, 10), year),
-      day: day, month: month, year: String(year),
-      bio: lp.bio || ""
-    };
-    /* daftar dari cloud (kalau sudah ada) menang; kalau kosong, migrasi data lokal perangkat ini */
-    if (cloudLists) {
-      if (asArray(cloudLists.favorites).length) { try { favorites = normList(asArray(cloudLists.favorites)); } catch (e) { favorites = asArray(cloudLists.favorites); } }
-      if (asArray(cloudLists.downloads).length) { try { downloads = normList(asArray(cloudLists.downloads)); } catch (e) { downloads = asArray(cloudLists.downloads); } }
-      if (asArray(cloudLists.recent).length) { try { recent = normList(asArray(cloudLists.recent)); } catch (e) { recent = asArray(cloudLists.recent); } }
-      if (asArray(cloudLists.searches).length) searches = asArray(cloudLists.searches);
-      if (cloudLists.stats) stats = { events: mergeStatsEvents(normStats(cloudLists.stats).events, (stats && stats.events) || []) };
-    }
-    var payload = {
-      profile: profile, favorites: favorites, downloads: downloads,
-      recent: recent, searches: searches, stats: stats,
-      email: (auth.currentUser && auth.currentUser.email) || ""
-    };
-    userRef().set(payload).then(function () {
-      cloudReady = true;
-      mirrorLocal(); rerenderData();
-      btn.disabled = false; btn.textContent = "Simpan & Mulai";
-      enterApp();
-      toast("Profil tersimpan. Selamat datang, " + name + "!");
-    }).catch(function () {
-      btn.disabled = false; btn.textContent = "Simpan & Mulai";
-      obErr("Gagal menyimpan ke server. Cek koneksi internet kamu, lalu coba lagi.");
-    });
-  });
-
   /* ---------- sesi ---------- */
   function applyCloud(data) {
     profile = data.profile;
@@ -9365,9 +9571,9 @@ function closeIslandPage(fromPop) {
     mirrorLocal(); rerenderData();
   }
   function setEmailUI(user) {
-    var el = $("pf-email");
-    if (user && user.email) { el.textContent = user.email; el.style.display = "block"; }
-    else { el.textContent = ""; el.style.display = "none"; }
+    authEmail = (user && user.email) || "";
+    var em = $("kamu-email"); if (em) { em.textContent = authEmail; em.style.display = authEmail ? "block" : "none"; }
+    var em2 = $("kamuacc-email"); if (em2) { em2.textContent = authEmail; em2.style.display = authEmail ? "block" : "none"; }
   }
   function clearLocalData() {
     try {
@@ -9383,7 +9589,7 @@ function closeIslandPage(fromPop) {
   auth.onAuthStateChanged(function (user) {
     resolved = true;
     if (!user) {
-      uid = null; cloudReady = false; cloudLists = null;
+      uid = null; cloudReady = false;
       if (wasSignedIn || fastAuthed) { clearLocalData(); wasSignedIn = false; fastAuthed = false; }
       setEmailUI(null);
       enterGate("login");
@@ -9397,14 +9603,37 @@ function closeIslandPage(fromPop) {
     userRef().once("value").then(function (snap) {
       var data = snap.val() || {};
       var rp = data.profile || null;
-      if (rp && rp.name && rp.year) {
+      if (rp && rp.name) {
         applyCloud(data);
         cloudReady = true;
         enterApp();
       } else {
-        cloudLists = data;
-        prefillOnboarding(user, rp);
-        enterGate("onboard");
+        /* V34 (D): TANPA formulir nama — profil dibuat otomatis dari
+           akun (nama Google / awalan email); tanggal lahir BOLEH KOSONG
+           (tanggal lahir boleh kosong). Data cloud yang sudah
+           ada dipakai; kalau kosong, data lokal perangkat ini yang dipakai. */
+        var nm = (rp && rp.name) || user.displayName || (user.email ? user.email.split("@")[0] : "") || "Pengguna Noctonyx";
+        var lp = store.get("profile", { bio: "" });
+        profile = {
+          name: nm,
+          age: (rp && rp.age) || "", day: (rp && rp.day) || "",
+          month: (rp && rp.month) || "", year: (rp && rp.year) || "",
+          bio: (rp && rp.bio) || lp.bio || ""
+        };
+        if (data.favorites || data.downloads || data.recent || data.searches || data.stats) {
+          try { favorites = normList(asArray(data.favorites)); downloads = normList(asArray(data.downloads)); recent = normList(asArray(data.recent)); }
+          catch (e) { favorites = asArray(data.favorites); downloads = asArray(data.downloads); recent = asArray(data.recent); }
+          searches = asArray(data.searches);
+          if (data.stats) stats = { events: mergeStatsEvents(normStats(data.stats).events, (stats && stats.events) || []) };
+        }
+        var payload = {
+          profile: profile, favorites: favorites, downloads: downloads,
+          recent: recent, searches: searches, stats: stats,
+          email: user.email || ""
+        };
+        userRef().set(payload).then(function () { cloudReady = true; }).catch(function () {});
+        mirrorLocal(); rerenderData();
+        enterApp();
       }
     }).catch(function () {
       /* database belum terjangkau: pakai profil lokal perangkat ini dulu */
@@ -9420,9 +9649,13 @@ function closeIslandPage(fromPop) {
           try { window.sessionStorage.setItem("nx_toast_db", "1"); } catch (e) {}
         }
       } else {
-        cloudLists = null;
-        prefillOnboarding(user, null);
-        enterGate("onboard");
+        /* V34 (D): database belum terjangkau + belum ada profil lokal —
+           buat profil dari akun, langsung masuk (disimpan ke server
+           nanti saat koneksi pulih, lewat mirrorLocal). */
+        var nm2 = user.displayName || (user.email ? user.email.split("@")[0] : "") || "Pengguna Noctonyx";
+        profile = { name: nm2, age: "", day: "", month: "", year: "", bio: "" };
+        mirrorLocal(); rerenderData();
+        enterApp();
       }
     });
   });
