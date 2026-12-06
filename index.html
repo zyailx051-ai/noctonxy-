@@ -341,7 +341,7 @@ try {
      (bukan hilang mendadak) — Beranda terlihat menembus kaca selama
      animasi keluar; visibility baru disembunyikan setelah .55s. */
   #np:not(.open){transition:transform .55s var(--ease),visibility 0s linear .55s}
-  #np .inner{flex:1;display:flex;flex-direction:column;max-width:560px;width:100%;margin:0 auto;padding:12px 26px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+  #np .inner{flex:1;display:flex;flex-direction:column;max-width:560px;width:100%;margin:0 auto;padding:12px 20px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
   #np .inner::-webkit-scrollbar{display:none}
   #np .grab{width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.28);margin:2px auto 10px}
   #np .top{display:flex;align-items:center;justify-content:space-between}
@@ -361,44 +361,43 @@ try {
   .np-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(130% 110% at 50% 25%,#26262c,#0a0a0c 75%)}
   .np-bg img{width:100%;height:100%;object-fit:cover;filter:blur(28px) brightness(.5) saturate(1.3);transform:scale(1.6)}
   .np-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 45%,rgba(0,0,0,.18),rgba(0,0,0,.55))}
-  .nx-smooth .np-bg img{filter:blur(16px) brightness(.5) saturate(1.3)}
-  /* V23: Mode Lancar — kaca tetap ada tapi blur dikurangi (18px -> 10px)
-     supaya HP kentang tetap lancar. */
-  /* V26 (H): Mode Lancar ON — kaca tebal V26 (24-28px) DIMATIKAN
-     sepenuhnya di SEMUA permukaan kaca (backdrop-filter: none),
-     bukan cuma diturunkan ke 10px seperti dulu. Latar permukaan
-     dibuat pekat (.94) supaya teks tetap terbaca tanpa blur; latar
-     NP tetap memakai gambar sampul (blur-nya dimatikan) supaya warna
-     NP tidak hilang. Berlaku langsung tanpa reload. */
+  .nx-smooth .np-bg img{filter:blur(8px) brightness(.5) saturate(1.3)}
+  /* V28 (B): Mode Lancar ON — EFEK RINGAN, bukan efek mati.
+     Kaca tebal V26 (24-28px) diturunkan ke blur KECIL 8px (murah di
+     GPU) di semua permukaan; latar agak transparan (.88, bukan .94
+     pekat); latar NP tetap memakai gambar sampul (blur 8px). Animasi
+     berat tetap mati (lihat blok V17 di bawah); spinner loading dan
+     transisi pendek (.18s) tetap jalan supaya tidak kaku. Berlaku
+     langsung tanpa reload. */
   .nx-smooth .glass,.nx-smooth .glass-soft,.nx-smooth .bar-solid,.nx-smooth #np,.nx-smooth #di,
   .nx-smooth #browseview.open,.nx-smooth #chanview.open,.nx-smooth .npc2-card,.nx-smooth .pcard,.nx-smooth .cs-editor,.nx-smooth .lyr-opts,
   .nx-smooth #moresheet,.nx-smooth .tool-card,.nx-smooth .state-box,.nx-smooth .sugg,.nx-smooth .auth-card,.nx-smooth .searchbar,
-  .nx-smooth .np-bg img{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+  .nx-smooth .np-bg img{backdrop-filter:blur(8px) saturate(1.3) !important;-webkit-backdrop-filter:blur(8px) saturate(1.3) !important}
   .nx-smooth .glass,.nx-smooth .glass-soft,.nx-smooth .bar-solid,.nx-smooth #di,
   .nx-smooth #browseview.open,.nx-smooth #chanview.open,.nx-smooth .npc2-card,.nx-smooth .pcard,.nx-smooth .cs-editor,.nx-smooth .lyr-opts,
-  .nx-smooth #moresheet,.nx-smooth .tool-card,.nx-smooth .state-box,.nx-smooth .sugg,.nx-smooth .auth-card,.nx-smooth .searchbar{background:rgba(16,16,19,.94)}
-  .nx-smooth .np-bg img{filter:blur(0) brightness(.5) saturate(1.3)}
+  .nx-smooth #moresheet,.nx-smooth .tool-card,.nx-smooth .state-box,.nx-smooth .sugg,.nx-smooth .auth-card,.nx-smooth .searchbar{background:rgba(16,16,19,.88)}
+  .nx-smooth .np-bg img{filter:blur(8px) brightness(.5) saturate(1.3)}
   #np .inner{position:relative;z-index:1}
-  .np-cardwrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:8px 0 4px}
-  .npc2-card{width:100%;max-width:300px;margin:0 auto;padding:14px;border-radius:28px;
+  .np-cardwrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px 0 2px}
+  .npc2-card{width:100%;max-width:330px;margin:0 auto;padding:14px;border-radius:28px;
     background-color:rgba(22,22,24,.55);
     background-image:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.03) 45%,rgba(255,255,255,.08)),rgba(22,22,24,.55);
     border:1px solid rgba(255,255,255,.22);
     box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.28)}
   .npc2-visual{position:relative;width:100%}
-  #np .npc2-visual .bigart{width:100%;height:190px;aspect-ratio:auto;border-radius:14px;box-shadow:none}
+  #np .npc2-visual .bigart{width:100%;height:208px;aspect-ratio:auto;border-radius:14px;box-shadow:none}
   #np .npc2-visual .bigart img{top:0;left:0;width:100%;height:100%;object-fit:cover;transform:rotate(-7deg)}
   .npc2-meta{display:flex;align-items:flex-start;gap:10px;margin-top:12px}
   .npc2-t{flex:1;min-width:0;text-align:left}
-  .npc2-t h2{font-size:20px;font-weight:800;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;word-break:break-word}
+  .npc2-t h2{font-size:21px;font-weight:800;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;word-break:break-word}
   .npc2-t p{font-size:13.5px;color:rgba(255,255,255,.6);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .npc2-prog{height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:12px;overflow:hidden;cursor:pointer;touch-action:none}
   .npc2-prog i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
   .npc2-times{display:flex;justify-content:space-between;font-size:12px;color:var(--dimmer);margin-top:5px;font-variant-numeric:tabular-nums}
   .npc2-ctl{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;justify-items:center;gap:16px;margin-top:12px;padding:0 2px}
   .npc2-ctl .npc2-fav{justify-self:start}
-  .npc2-ctl .iconbtn{width:42px;height:42px}
-  .npc2-ctl .play{width:56px;height:56px;background:#fff;color:#000}
+  .npc2-ctl .iconbtn{width:44px;height:44px}
+  .npc2-ctl .play{width:62px;height:62px;background:#fff;color:#000}
   .npc2-ctl .play svg{width:26px;height:26px}
   .npc2-fav.on{color:#ffd60a}
   .npc2-fav.on svg{fill:currentColor}
@@ -788,18 +787,21 @@ try {
   /* V17: layar pendek — kartu Now Playing mengecil supaya tetap muat
      satu layar: sampul mengecil, jarak dikencangkan, tombol lebih kecil.
      Pemutar YouTube tetap 200px (batas minimal aturan YouTube). */
+  /* V28 (A): NP dibesarin dikit — sampul + tombol play lebih besar; jarak
+     dikencangkan supaya tetap muat 100dvh (lihat mock_v28.js). */
   @media (max-height:680px){
     #np .inner{padding-top:8px}
-    #np .npc2-visual .bigart{height:170px}
-    .npc2-card{padding:12px}
-    .npc2-meta{margin-top:8px}
+    #np .npc2-visual .bigart{height:182px}
+    .npc2-card{padding:10px}
+    .npc2-meta{margin-top:6px}
     .npc2-prog{margin-top:10px}
     .npc2-ctl{margin-top:8px}
-    .npc2-ctl .play{width:52px;height:52px}
-    .npc2-ctl .iconbtn{width:40px;height:40px}
+    .npc2-ctl .play{width:56px;height:56px}
+    .npc2-ctl .iconbtn{width:42px;height:42px}
     .npc2-card .npc2-vol{margin-top:8px}
     .npc2-card .npc2-out{margin-top:8px}
     .np-cardwrap{padding:4px 0 2px}
+    .np-actions{margin-top:8px}
   }
   /* V17: layar sangat pendek (mis. 320x568) — ketatkan jarak + tombol
      supaya Now Playing tetap muat satu layar tanpa scroll vertikal.
@@ -808,14 +810,14 @@ try {
     #np .inner{padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
     #np .grab{margin:0 auto 4px}
     #np .top .iconbtn{width:30px;height:30px}
-    #np .npc2-visual .bigart{height:150px}
+    #np .npc2-visual .bigart{height:158px}
     .npc2-card{padding:10px}
     .npc2-meta{margin-top:8px}
     .npc2-t h2{font-size:17px}
     .npc2-prog{margin-top:8px}
     .npc2-ctl{margin-top:6px}
-    .npc2-ctl .play{width:44px;height:44px}
-    .npc2-ctl .iconbtn{width:38px;height:38px}
+    .npc2-ctl .play{width:48px;height:48px}
+    .npc2-ctl .iconbtn{width:40px;height:40px}
     .npc2-card .npc2-vol{margin-top:6px}
     .npc2-card .npc2-out{margin-top:8px;padding:7px 20px;font-size:13px}
     .np-cardwrap{padding:2px 0}
@@ -959,7 +961,7 @@ try {
   .cvp-ctl .play svg{width:28px;height:28px}
   .cvp-ctl .fav.on{color:#ffd60a}
   .cvp-ctl .fav.on svg{fill:currentColor}
-  .cvp-vol{display:flex;align-items:center;gap:10px;margin-top:12px;color:#fff}
+  .cvp-vol{display:flex;align-items:center;gap:10px;margin-top:10px;color:#fff}
   .cvp-vol svg{flex:0 0 auto}
   .cvp-vol .v-ic1 svg{width:18px;height:18px}
   .cvp-vol .v-ic2 svg{width:22px;height:22px}
@@ -969,7 +971,7 @@ try {
   .cvp-vol input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.25)}
   .cvp-vol input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:#fff}
   .cvp-vol input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:#fff}
-  .cvp-out{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 0;padding:10px 28px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:15px;font-weight:700;color:#fff}
+  .cvp-out{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px auto 0;padding:10px 28px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:15px;font-weight:700;color:#fff}
   .cvp-out:active{transform:scale(.96)}
   .cvp-out svg{width:18px;height:18px}
 
@@ -1089,20 +1091,22 @@ try {
   .nx-smooth.nx-bg-paused .cvp-eq i,
   .nx-smooth.nx-bg-paused #mini-eq i,
   .nx-smooth.nx-bg-paused .eq i{animation-play-state:paused !important}
-  /* V26 (H): Mode Lancar ON — matikan SEMUA animasi non-esensial
-     (equalizer, marquee judul, shimmer, pulsa/breathe, putaran
-     loading, animasi demo island, animasi masuk view) + reveal-on-
-     scroll (elemen langsung tampil, tanpa transisi .55s/.6s) +
-     transisi panjang (NP/island/view/mini/browseview) + ringankan
-     box-shadow berat. Kaca tebal V26 HANYA aktif saat Mode Lancar
-     OFF; saat ON, semua yang di atas dinetralkan. */
+  /* V28 (B): Mode Lancar ON — matikan animasi BERAT saja (equalizer,
+     marquee judul, shimmer, pulsa/breathe, animasi masuk view) +
+     reveal-on-scroll (elemen langsung tampil, tanpa transisi .55s/.6s)
+     + pendekkan transisi panjang (NP/island/view/mini/browseview)
+     jadi .18s + ringankan box-shadow berat. Yang TETAP JALAN:
+     spinner loading (.spinbig/.ring/.spin2 — fungsional, putaran
+     murah), demo animasi island (.di-demo-* — contoh tampilan), dan
+     transisi pendek .18s. Kaca tebal V26 HANYA aktif saat Mode Lancar
+     OFF; saat ON, blur kecil 8px (lihat atas). */
   .nx-smooth .eq i,.nx-smooth .cvp-eq i,.nx-smooth #mini-eq i,.nx-smooth .di-eq.playing i,.nx-smooth .di-demo-eq i,
-  .nx-smooth .vinyl,.nx-smooth .spinbig,.nx-smooth .np-load .ring,.nx-smooth .yt-load .ring,.nx-smooth .spin2,
-  .nx-smooth .shimmer,.nx-smooth .di-marquee-inner.scroll,.nx-smooth .di-demo-pill,.nx-smooth .di-demo-card,
+  .nx-smooth .vinyl,
+  .nx-smooth .shimmer,.nx-smooth .di-marquee-inner.scroll,
   .nx-smooth #np .bigart.playing,.nx-smooth .view.active,.nx-smooth #di.swap .di-mini{animation:none !important}
   .nx-smooth .rv{opacity:1 !important;transform:none !important;transition:none !important}
   .nx-smooth #np,.nx-smooth #np.open,.nx-smooth #np:not(.open),.nx-smooth #di,.nx-smooth .view,.nx-smooth .view.active,
-  .nx-smooth #browseview,.nx-smooth #chanview,.nx-smooth #mini,.nx-smooth #mini.show{transition-duration:.01ms !important}
+  .nx-smooth #browseview,.nx-smooth #chanview,.nx-smooth #mini,.nx-smooth #mini.show{transition-duration:.18s !important}
   .nx-smooth .bar-solid,.nx-smooth #di,.nx-smooth .npc2-card,.nx-smooth .pcard,.nx-smooth .glass,.nx-smooth .glass-soft,
   .nx-smooth .tool-card,.nx-smooth .sugg,.nx-smooth .auth-card,.nx-smooth #moresheet{box-shadow:0 2px 8px rgba(0,0,0,.35) !important}
   .acc-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -1118,6 +1122,19 @@ try {
   .nx-switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .25s var(--ease)}
   .nx-switch[aria-checked="true"]{background:#fff}
   .nx-switch[aria-checked="true"]::after{transform:translateX(20px);background:#000}
+  /* V28 (D): baris navigasi "Dynamic Island" (ala baris pengaturan iPhone)
+     + tombol kembali sub-page + catatan penjelasan. */
+  .acc-nav-row{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:12px 2px;background:none;border:0;color:#fff;text-align:left;cursor:pointer}
+  .acc-nav-row:active{opacity:.7}
+  .acc-nav-meta{flex:1;min-width:0}
+  .acc-nav-meta b{display:block;font-size:15px;font-weight:800}
+  .acc-nav-meta span{display:block;font-size:13px;color:var(--dim);line-height:1.45;margin-top:3px}
+  .acc-nav-chev{flex:0 0 auto;color:var(--dim);display:flex}
+  .acc-back{display:inline-flex;align-items:center;gap:0;padding:6px 0;background:none;border:0;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+  .acc-back svg{width:20px;height:20px}
+  .acc-back:active{opacity:.7}
+  .acc-set-note{font-size:13px;color:var(--dim);line-height:1.55;margin:2px 0 4px}
+  #acc-island-page[hidden]{display:none}
 
 
 
@@ -1935,11 +1952,25 @@ try {
   <div id="accsettings" class="sheet glass" aria-hidden="true">
     <button class="iconbtn cs-x" id="acc-set-close" aria-label="Tutup pengaturan"></button>
     <div class="stitle">Pengaturan</div>
+    <div id="acc-main">
     <div class="acc-sec">Pengaturan Sistem</div>
     <div class="acc-set-row">
-      <div class="acc-set-meta"><b>Mode Lancar</b><p>Membuat web berjalan lancar tanpa lag di HP kamu. Animasi dan efek kaca tetap aktif, yang diatur hanya cara web merender supaya lebih ringan.</p></div>
+      <div class="acc-set-meta"><b>Mode Lancar</b><p>Membuat web berjalan lancar tanpa lag di HP kamu. Efek kaca, blur, dan animasi simpel tetap aktif — hanya versi ringannya yang dipakai (blur kecil, transisi pendek).</p></div>
       <button class="nx-switch" id="acc-smooth-sw" type="button" role="switch" aria-checked="true" aria-label="Mode Lancar"></button>
     </div>
+    <div class="acc-sec">Pemutaran Latar</div>
+    <div class="acc-set-row">
+      <div class="acc-set-meta"><b>Pemutaran Latar</b><p>Putar ulang otomatis kalau browser menghentikan lagu saat kamu keluar dari web. Matikan kalau kamu mau musik berhenti saat keluar.</p></div>
+      <button class="nx-switch" id="acc-bg-sw" type="button" role="switch" aria-checked="true" aria-label="Pemutaran Latar"></button>
+    </div>
+    <p class="acc-set-note">Lagu Audius tetap jalan di luar web karena memakai audio asli. Lagu YouTube bisa berhenti saat kamu keluar dari web atau mengunci layar — Chrome membekukan tab yang disembunyikan dan bisa menghentikan video. Kalau musik berhenti, tekan Play di kontrol layar kunci, atau kembali ke web dan tekan Play. Diagnosis pemutaran latar ada di halaman Akun. Solusi pastinya ada di aplikasi (APK) nanti.</p>
+    <button class="acc-nav-row" id="acc-island-row" type="button">
+      <span class="acc-nav-meta"><b>Dynamic Island</b><span>Pill pemutar di atas layar, seperti di iPhone.</span></span>
+      <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
+    </button>
+    </div>
+    <div id="acc-island-page" hidden>
+    <button class="acc-back" id="acc-island-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg><span>Pengaturan</span></button>
     <div class="acc-sec">Dynamic Island</div>
     <div class="acc-set-row">
       <div class="acc-set-meta"><b>Dynamic Island</b><p>Pill pemutar di atas layar, seperti di iPhone. Ketuk untuk membesar jadi kartu pemutar. Mati secara default — nyalakan kalau kamu mau pakai.</p></div>
@@ -1960,6 +1991,7 @@ try {
       </div>
     </div>
     <p class="di-demo-note">Pill kecil di atas berubah jadi kartu pemutar saat diketuk, lalu mengecil lagi saat ditutup. Animasi di atas berulang otomatis.</p>
+    </div>
   </div>
 
 <!-- V22: iframe_api dimuat dinamis oleh ensureYTApi (retry 3x + toast kalau gagal) -->
@@ -2542,6 +2574,7 @@ function ytResume() {
 function guardYTResume() {
   /* dipanggil saat pemutar YouTube berpindah ke PAUSED */
   if (!current || !isYT(current)) return;
+  if (nxSettings.bg === false) return; /* V28: pemutaran latar dimatikan user */
   if (!wantPlaying || pauseByUser) return;
   if (ytLoadFailed) return; /* video error = jangan diputar ulang */
   var now = Date.now();
@@ -2554,6 +2587,7 @@ function guardYTResume() {
 function guardAuResume() {
   /* dipanggil saat <audio> Audius menerima event 'pause' */
   if (!current || isYT(current)) return;
+  if (nxSettings.bg === false) return; /* V28: pemutaran latar dimatikan user */
   if (!wantPlaying || pauseByUser) return;
   if (auFailed) return; /* audio error = jangan diputar ulang */
   var now = Date.now();
@@ -2615,6 +2649,7 @@ function bgStartInterval() {
   if (bgInterval) return;
   bgInterval = setInterval(function () {
     if (!document.hidden) return;
+    if (nxSettings.bg === false) return; /* V28: pemutaran latar dimatikan user */
     if (!current || !wantPlaying || pauseByUser) return;
     var playing = isYT(current) ? ytIsPlaying() : !audio.paused;
     if (!playing) {
@@ -2625,6 +2660,32 @@ function bgStartInterval() {
   }, 10000);
 }
 function bgStopInterval() { if (bgInterval) { clearInterval(bgInterval); bgInterval = null; } }
+var bgHideTimers = [];
+function bgHideReassert() {
+  /* V28: Chrome sering mem-pause video YouTube SEBENTAR SETELAH tab
+     disembunyikan (bukan di dalam handler hide) — penjaga event PAUSED
+     menangkapnya, tapi playVideo() dari sana bisa ditolak karena bukan
+     gesture. Tegaskan ulang putar 600 mdtk + 2,5 dtk setelah hide,
+     sebelum interval 10 dtk yang di-throttle browser sempat jalan.
+     Timer dipasang saat hide (masih dalam masa tenggang) jadi masih
+     bisa jalan. Tidak mencatat ke bgdiag (penjaga PAUSED sudah
+     mencatatnya) — hanya putar ulang + bgRetry. */
+  if (nxSettings.bg === false) return;
+  bgHideTimers.forEach(function (t) { clearTimeout(t); });
+  bgHideTimers = [];
+  [600, 2500].forEach(function (ms) {
+    bgHideTimers.push(setTimeout(function () {
+      if (!document.hidden) return;
+      if (!current || !wantPlaying || pauseByUser) return;
+      if (nxSettings.bg === false) return;
+      var playing = isYT(current) ? ytIsPlaying() : !audio.paused;
+      if (playing) return;
+      if (isYT(current)) ytResume();
+      else { var p = audio.play(); if (p && p.catch) p.catch(function () {}); }
+      bgRetry(isYT(current) ? "YouTube" : "Audius");
+    }, ms));
+  });
+}
 function reassertPlayback(why) {
   /* tegaskan ulang putar saat tab kembali / pageshow / focus: kalau lagu
      SEHARUSNYA jalan tapi pemutar diam, putar ulang dari posisi terakhir.
@@ -5571,6 +5632,55 @@ var lyrCache = {};       /* trackId -> {lines:[{t,text}]|null, plain:string|null
 var lyrLines = null;     /* synced lines of the open lyrics view */
 var lyrTrackId = null;
 var lyrActive = -2;
+/* ---------------- V30: bank lirik lokal (lyrics.json) ----------------
+   Lirik manual untuk lagu paling populer, ditulis dan diverifikasi
+   (bukan dari situs lain). Format: {videoId11:[baris,baris,...]} — lirik
+   polos TANPA timestamp, jadi hanya bisa digulir manual (bukan sinkron).
+   Dimuat ASYNC setelah boot seperti catalog.json; kalau gagal (file
+   hilang / offline / JSON rusak), bank kosong dan web tetap jalan seperti
+   V28 (fallback LRCLIB saja). Cache localStorage nx_lyrics_bank 24 jam. */
+var LYR_BANK = null, LYR_BANK_PROMISE = null;
+var LYR_BANK_CACHE_KEY = "nx_lyrics_bank";
+var LYR_BANK_CACHE_TTL = 24 * 60 * 60 * 1000;
+var lyrBankMode = false; /* true saat panel menampilkan lirik bank lokal */
+function loadLyricsBank() {
+  if (LYR_BANK_PROMISE) return LYR_BANK_PROMISE;
+  LYR_BANK_PROMISE = new Promise(function (resolve) {
+    try {
+      var e = JSON.parse(window.localStorage.getItem(LYR_BANK_CACHE_KEY) || "null");
+      if (e && e.t && (Date.now() - e.t) < LYR_BANK_CACHE_TTL && e.v) {
+        LYR_BANK = e.v; resolve(LYR_BANK); return;
+      }
+    } catch (err) {}
+    fetch("lyrics.json", { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error("lyrics HTTP " + r.status);
+      return r.json();
+    }).then(function (data) {
+      LYR_BANK = (data && typeof data === "object") ? data : {};
+      try { window.localStorage.setItem(LYR_BANK_CACHE_KEY, JSON.stringify({ t: Date.now(), v: LYR_BANK })); } catch (err) {}
+      resolve(LYR_BANK);
+    }).catch(function () { LYR_BANK = {}; resolve(LYR_BANK); });
+  });
+  return LYR_BANK_PROMISE;
+}
+try { loadLyricsBank(); } catch (e) {}
+function lyrBankLines(track) {
+  if (!LYR_BANK || !track) return null;
+  var vid = track.videoId || String(track.id || "").replace(/^(yt|au):/, "");
+  var arr = LYR_BANK[vid];
+  if (!arr || !arr.length || typeof arr.join !== "function") return null;
+  return arr;
+}
+/* V30: penanda jujur + matikan kontrol sinkron saat lirik bank tampil.
+   "Baris saat ini" sudah otomatis hilang (lyrLines null); yang dimatikan
+   di sini: catatan kaki diganti label bank, dan segmen Auto-scroll
+   (Nyala/Mati) dibuat tidak bisa dipencet. */
+function setLyrBankUI(on) {
+  var note = document.querySelector("#lyrics .lyr-note");
+  if (note) note.textContent = on ? "Lirik dari bank Noctonyx — gulir manual." : "Lirik dari LRCLIB (komunitas). Kalau versi video berbeda dengan liriknya, sinkron bisa meleset beberapa detik.";
+  var seg = document.querySelector('#lyr-opts-panel .opt-seg[data-opt="scroll"]');
+  if (seg) { seg.style.opacity = on ? ".4" : ""; seg.style.pointerEvents = on ? "none" : ""; }
+}
 
 function parseLRC(text) {
   var out = [];
@@ -5588,6 +5698,20 @@ function parseLRC(text) {
 }
 function fetchLyrics(track) {
   if (lyrCache[track.id]) return Promise.resolve(lyrCache[track.id]);
+  /* V30: cek bank lirik lokal DULU (pakai videoId). Bank dimuat async;
+     kalau belum selesai, tunggu sebentar — kalau file gagal dimuat,
+     bank kosong dan alur lanjut ke LRCLIB seperti V28. */
+  return loadLyricsBank().then(function () {
+    var bank = lyrBankLines(track);
+    if (bank) {
+      var res = { lines: null, plain: bank.join("\n"), instrumental: false, bank: true };
+      lyrCache[track.id] = res;
+      return res;
+    }
+    return fetchLyricsRemote(track);
+  });
+}
+function fetchLyricsRemote(track) {
   var base = "https://lrclib.net/api";
   var an = (track.user && track.user.name) || ""; /* V25 (B): user bisa kosong */
   var q = "?track_name=" + encodeURIComponent(track.title) +
@@ -5655,6 +5779,8 @@ function closeLyrics(fromPop) {
   else lyrPushed = false;
 }
 window.addEventListener("popstate", function () {
+  if (accIslandClosing) { accIslandClosing = false; return; } /* V28 (D): back dari tombol "< Pengaturan" — sudah ditutup */
+  if (accIslandPageOpen()) { closeIslandPage(true); return; } /* V28 (D): back HP dari sub-page island */
   if (moreOpen()) { closeMore(true); return; }
   if (chordOpen()) { closeChord(true); return; }
   if (lyricsModeOn()) { closeLyrics(true); return; }
@@ -5749,6 +5875,7 @@ function loadLyricsView(track) {
   lyrLines = null;
   lyrScrollCache = null;
   lyrActive = -2;
+  lyrBankMode = false; /* V30: reset — dibuktikan bank hanya saat res.bank */
   lyrPauseUntil = 0; /* V13: buka panel = mulai mengikuti lagu lagi */
   $("lyr-title").textContent = track.title;
   $("lyr-artist").textContent = (track.user && track.user.name) || "YouTube"; /* V25 (B) */
@@ -5762,8 +5889,9 @@ function loadLyricsView(track) {
     if (lyrTrackId !== track.id) return;
     /* V19: instrumental = panel TETAP terbuka dengan pesan jujur (dulu
        panel ditutup diam-diam sehingga Lirik terasa "tidak bisa dibuka"). */
-    if (res.instrumental) { body.innerHTML = '<p class="lyr-msg">Lagu ini instrumental — tidak ada lirik.</p>'; return; }
+    if (res.instrumental) { lyrBankMode = false; setLyrBankUI(false); body.innerHTML = '<p class="lyr-msg">Lagu ini instrumental — tidak ada lirik.</p>'; return; }
     if (res.lines) {
+      lyrBankMode = false; setLyrBankUI(false);
       lyrLines = res.lines;
       body.innerHTML = "";
       res.lines.forEach(function (ln, i) {
@@ -5784,6 +5912,9 @@ function loadLyricsView(track) {
       return;
     }
     if (res.plain) {
+      /* V30: lirik bank = gulir manual (tanpa sinkron, tanpa creep rAF);
+         lirik polos LRCLIB tetap merayap seperti V14. */
+      lyrBankMode = !!res.bank; setLyrBankUI(lyrBankMode);
       var div = document.createElement("div");
       div.className = "lyr-plain";
       div.textContent = res.plain;
@@ -5792,6 +5923,7 @@ function loadLyricsView(track) {
       return;
     }
     /* V19: tidak ada lirik = panel TETAP terbuka dengan pesan jujur. */
+    lyrBankMode = false; setLyrBankUI(false);
     body.innerHTML = '<p class="lyr-msg">Lirik tidak ditemukan untuk lagu ini</p>';
   });
 }
@@ -5904,6 +6036,7 @@ function lyrBuildCache() {
 }
 function lyrEnsureRaf() {
   if (lyrRafId) return;
+  if (lyrBankMode) return; /* V30: lirik bank = gulir manual, tanpa creep */
   if (!lyricsModeOn() || !lyrAutoScrollOn() || !lyrIsPlaying()) return;
   lyrRafLast = 0;
   lyrAutoScrolling = true; /* V20: flag dipegang selama loop hidup */
@@ -5916,8 +6049,8 @@ function lyrStopRaf() {
 function lyrRafTick(ts) {
   lyrRafId = null;
   var body = $("lyr-body");
-  if (!body || !lyricsModeOn() || !lyrAutoScrollOn() || !lyrIsPlaying()) {
-    /* loop berhenti (mode ditutup / dijeda manual / lagu dijeda):
+  if (!body || !lyricsModeOn() || !lyrAutoScrollOn() || !lyrIsPlaying() || lyrBankMode) {
+    /* loop berhenti (mode ditutup / dijeda manual / lagu dijeda / lirik bank):
        flag dilepas supaya geser manual berikutnya dibaca dengan benar. */
     lyrAutoScrolling = false;
     return;
@@ -6269,6 +6402,7 @@ document.addEventListener("visibilitychange", function () {
       msSetState();
     }
     bgStartInterval(); /* V21: re-assert berkala selama di luar web */
+    bgHideReassert(); /* V28: tegaskan ulang 600 mdtk + 2,5 dtk setelah hide */
     return;
   }
   sleepTick(); /* waktu tidur berbasis timestamp: cek langsung saat kembali */
@@ -8445,13 +8579,14 @@ function csUploadFile(file) {
    Class nx-smooth di <html>: content-visibility di baris/kartu rak,
    lazy-load gambar, animasi dekoratif dijeda saat tab disembunyikan,
    smooth-scroll dimatikan. Tampilan visual TETAP SAMA. */
-var nxSettings = { smooth: true, island: false }; /* V23 (E): island default OFF */
+var nxSettings = { smooth: true, island: false, bg: true }; /* V23 (E): island default OFF; V28: pemutaran latar default ON */
 var accSetPushed = false;
 function nxSmoothOn() { return document.documentElement.classList.contains("nx-smooth"); }
 function nxLoadSettings() {
   var s = store.get("settings", null);
   nxSettings.smooth = !(s && s.smooth === false);
   nxSettings.island = !!(s && s.island === true); /* V23 (E): default OFF */
+  nxSettings.bg = !(s && s.bg === false); /* V28: pemutaran latar default ON */
 }
 function nxApplySettings() {
   document.documentElement.classList.toggle("nx-smooth", !!nxSettings.smooth);
@@ -8460,6 +8595,9 @@ function nxApplySettings() {
   /* V23 (E): samakan posisi toggle island + terapkan gerbangnya. */
   var isw = $("acc-island-sw");
   if (isw) isw.setAttribute("aria-checked", nxSettings.island ? "true" : "false");
+  /* V28: samakan posisi toggle pemutaran latar. */
+  var bgsw = $("acc-bg-sw");
+  if (bgsw) bgsw.setAttribute("aria-checked", nxSettings.bg !== false ? "true" : "false");
   syncIsland();
   /* lazy-load gambar yang belum punya atributnya (sebagian besar sudah
      lazy dari fillArt; ini menutup sisanya) */
@@ -8482,17 +8620,62 @@ function nxSetIsland(on) {
   store.set("settings", nxSettings);
   nxApplySettings();
 }
+/* V28: nyalakan/matikan Pemutaran Latar (penjaga putar ulang saat tab
+   disembunyikan: guardYTResume/guardAuResume, interval re-assert, dan
+   hide re-assert). Berlaku langsung; disimpan di nx_settings. Kalau
+   dimatikan, musik berhenti saat keluar dari web (sesuai maunya user). */
+function nxSetBg(on) {
+  nxSettings.bg = !!on;
+  store.set("settings", nxSettings);
+  nxApplySettings();
+  if (!on) bgStopInterval(); /* V28: matikan interval re-assert */
+}
 function accSettingsOpen() { var el = $("accsettings"); return !!(el && el.classList.contains("open")); }
 function openAccSettings() {
+  showAccMain(); /* V28 (D): buka Pengaturan selalu dari halaman utama, bukan sub-page */
   nxApplySettings(); /* samakan posisi toggle dengan simpanan */
   showSheetEl($("accsettings"));
   try { if (!accSetPushed) { history.pushState({ nxPane: "accset" }, ""); accSetPushed = true; } } catch (e) {}
 }
 function closeAccSettings(fromPop) {
-  var el = $("accsettings");
-  if (el) { el.classList.remove("open"); el.setAttribute("aria-hidden", "true"); }
+  var el = $("accsettings"); if (!el) return;
+  var islandWasOpen = accIslandPageOpen();
+  if (islandWasOpen) showAccMain(); /* V28 (D): tutup dari sub-page = kembali ke halaman utama dulu */
+  el.classList.remove("open"); el.setAttribute("aria-hidden", "true");
   if ($("scrim") && !document.querySelector(".sheet.open")) $("scrim").classList.remove("show");
-  if (accSetPushed && !fromPop) { accSetPushed = false; try { history.back(); } catch (e) {} } else accSetPushed = false;
+  if (fromPop) { accSetPushed = false; accIslandPushed = false; return; }
+  if (accSetPushed && accIslandPushed) { /* V28 (D): dua entri riwayat (accset + accset-island) */
+    accSetPushed = false; accIslandPushed = false;
+    try { history.go(-2); } catch (e) {}
+  } else if (accSetPushed) { accSetPushed = false; try { history.back(); } catch (e) {} } else { accSetPushed = false; }
+}
+/* ---------------- V28 (D): Pengaturan Dynamic Island = sub-page (2 tingkat) ----------------
+   Pengaturan utama hanya menampilkan BARIS "Dynamic Island" (harus
+   dipencet); sub-page berisi switch + diagram + demo animasi + tombol
+   kembali "< Pengaturan". Tombol back HP menutup sub-page dulu (bukan
+   seluruh Pengaturan) lewat popstate. Membuka ulang Pengaturan selalu
+   tampil halaman utama (bukan sub-page). Switch tetap tersimpan di
+   nx_settings.island, default OFF, berlaku langsung tanpa reload. */
+var accIslandPushed = false, accIslandClosing = false;
+function accIslandPageOpen() { var el = $("acc-island-page"); return !!(el && !el.hidden); }
+function showAccMain() {
+  var m = $("acc-main"); if (m) m.hidden = false;
+  var p = $("acc-island-page"); if (p) p.hidden = true;
+}
+function openIslandPage() {
+  var m = $("acc-main"); if (m) m.hidden = true;
+  var p = $("acc-island-page"); if (p) p.hidden = false;
+  nxApplySettings(); /* samakan posisi switch island */
+  try { if (!accIslandPushed) { history.pushState({ nxPane: "accset-island" }, ""); accIslandPushed = true; } } catch (e) {}
+}
+function closeIslandPage(fromPop) {
+  showAccMain();
+  if (accIslandPushed && !fromPop) {
+    accIslandPushed = false;
+    accIslandClosing = true; /* V28: popstate berikut adalah untuk entri island — jangan tutup Pengaturan */
+    try { history.back(); } catch (e) { accIslandClosing = false; }
+    setTimeout(function () { accIslandClosing = false; }, 1000); /* pengaman kalau popstate tidak datang */
+  } else { accIslandPushed = false; }
 }
 (function initAccountSettings() {
   /* V24: gear SELALU terlihat — kalau I.gear kosong, tampilkan teks
@@ -8501,6 +8684,9 @@ function closeAccSettings(fromPop) {
   var x = $("acc-set-close"); if (x) x.addEventListener("click", function () { closeAccSettings(); });
   var sw = $("acc-smooth-sw"); if (sw) sw.addEventListener("click", function () { nxSetSmooth(!nxSettings.smooth); });
   var isw = $("acc-island-sw"); if (isw) isw.addEventListener("click", function () { nxSetIsland(!nxSettings.island); });
+  var bgsw = $("acc-bg-sw"); if (bgsw) bgsw.addEventListener("click", function () { nxSetBg(nxSettings.bg === false); });
+  var irow = $("acc-island-row"); if (irow) irow.addEventListener("click", function () { openIslandPage(); });
+  var iback = $("acc-island-back"); if (iback) iback.addEventListener("click", function () { closeIslandPage(false); });
   nxLoadSettings();
   nxApplySettings();
 })();
