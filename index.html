@@ -688,27 +688,32 @@ try {
   #mini.slim .meta p,#mini.slim .eq,#mini.slim #mini-next{display:none}
 
   /* mode kartu ala iPhone (tampilan ringkas Sedang Diputar) */
-  #npc-view{display:none;flex:1;align-items:center;justify-content:center;padding:20px 22px calc(26px + env(safe-area-inset-bottom))}
+  /* V27 (C): #npc-view WAJIB di atas .np-bg (z-index:0) — dulu tanpa
+     position/z-index sehingga latar blur bisa menutupi kartu; kartu kini
+     berlatar GELAP PEKAT (bukan kaca) supaya judul/artis selalu terbaca
+     di semua HP; sampul BESAR di atas, judul+artis di bawah (bukan
+     sampul kecil di pojok + teks terjepit). */
+  #npc-view{display:none;flex:1;align-items:center;justify-content:center;padding:20px 22px calc(26px + env(safe-area-inset-bottom));position:relative;z-index:2}
   #np.cardmode .inner{display:none}
   #np.cardmode #npc-view{display:flex}
-  .npc-card{width:100%;max-width:420px;border-radius:28px;padding:20px}
-  .npc-top{display:flex;gap:14px;align-items:center}
-  .npc-top .art{width:84px;height:84px;border-radius:16px;flex:0 0 auto}
-  .npc-top .art .ph .ini{font-size:26px}
+  .npc-card{width:100%;max-width:380px;border-radius:28px;padding:18px;background:#161618;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 44px rgba(0,0,0,.6)}
+  .npc-top{display:flex;flex-direction:column;gap:0;align-items:stretch}
+  .npc-top .art{width:100%;aspect-ratio:1/1;height:auto;border-radius:20px;flex:none}
+  .npc-top .art .ph .ini{font-size:64px}
   .npc-top .art .ph svg{display:none}
-  .npc-meta{flex:1;min-width:0}
-  .npc-meta h3{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .npc-meta p{font-size:13.5px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .npc-prog{height:4px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:12px;overflow:hidden}
+  .npc-meta{flex:1;min-width:0;margin-top:14px}
+  .npc-meta h3{font-size:19px;font-weight:800;color:#fff;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .npc-meta p{font-size:14px;color:rgba(255,255,255,.6);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .npc-prog{height:4px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:14px;overflow:hidden}
   .npc-prog i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
-  .npc-times{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dimmer);margin-top:5px;font-variant-numeric:tabular-nums}
-  .npc-ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:18px}
+  .npc-times{display:flex;justify-content:space-between;font-size:11.5px;color:rgba(255,255,255,.45);margin-top:5px;font-variant-numeric:tabular-nums}
+  .npc-ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px}
   .npc-ctl .iconbtn{width:50px;height:50px}
   .npc-ctl .play{width:66px;height:66px;background:#fff;color:#000}
   .npc-ctl .play svg{width:28px;height:28px}
-  .npc-foot{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
-  .npc-foot .logo{font-size:12.5px;font-weight:800;letter-spacing:.06em}
-  .npc-foot .fbtns button{font-size:13px;font-weight:700;color:var(--dim);padding:6px 0 6px 14px}
+  .npc-foot{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+  .npc-foot .logo{font-size:12.5px;font-weight:800;letter-spacing:.06em;color:#fff}
+  .npc-foot .fbtns button{font-size:13px;font-weight:700;color:rgba(255,255,255,.6);padding:6px 0 6px 14px}
   .npc-foot .fbtns button:active{color:#fff}
 
   /* sheet bisa digulir kalau isinya panjang (antrean) */
@@ -1565,7 +1570,7 @@ try {
 
   <!-- kartu ringkas ala iPhone (V10): sampul + judul + kontrol kecil -->
   <div id="npc-view" aria-hidden="true">
-    <div class="npc-card glass">
+    <div class="npc-card">
       <div class="npc-top">
         <div class="art" id="npc-art"></div>
         <div class="npc-meta">
@@ -3511,13 +3516,25 @@ function catalogSearch(q, limit) {
   var words = normRankText(q).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   var hits = [];
-  var i, t, hay;
+  var i, t, hay, hayPad;
   for (i = 0; i < CATALOG.length; i++) {
     t = CATALOG[i];
     hay = normRankText(t.title + " " + ((t.user && t.user.name) || ""));
+    hayPad = " " + hay + " ";
     var ok = true;
     for (var w = 0; w < words.length; w++) {
-      if (hay.indexOf(words[w]) === -1) { ok = false; break; }
+      var wd = words[w];
+      /* V27 (A): kata pendek (<=3 huruf) HARUS cocok sebagai kata utuh,
+         bukan substring di dalam kata lain — "was" tidak boleh cocok
+         "wasit", "as"/"it" tidak boleh cocok di mana-mana (akar masalah
+         lagu aneh di hasil cari Barat). Kata >=4 huruf boleh substring,
+         supaya "Sial" tetap ketemu "Sialan" dan "Gandeng" ketemu
+         "Gandeng Dua". */
+      if (wd.length <= 3) {
+        if (hayPad.indexOf(" " + wd + " ") === -1) { ok = false; break; }
+      } else {
+        if (hay.indexOf(wd) === -1) { ok = false; break; }
+      }
     }
     if (ok) hits.push(t);
     if (hits.length >= 1000) break; /* cukup untuk di-ranking */
@@ -3792,12 +3809,15 @@ function runSearch(q) {
   });
   listSec.appendChild(chipWrap);
   var moreWrap = document.createElement("div"); listSec.appendChild(moreWrap);
-  var st = { audius: [], yt: [], local: [], audiusDone: false, ytDone: false, localDone: false, audiusMore: false, audiusOffset: 0, ytFailed: false, ytNote: "" };
+  var st = { audius: [], yt: [], local: [], audiusDone: false, ytDone: false, localDone: false, audiusMore: false, audiusOffset: 0, ytFailed: false, ytNote: "", localShown: 50 };
 
   function render() {
     if (seq !== searchSeq) return;
     var seen = {}, list = [];
-    st.local.concat(st.audius, st.yt).forEach(function (t) {
+    /* V27 (A): tampilkan hasil lokal bertahap (50 pertama, sisanya lewat
+       "Muat Lebih Banyak") supaya hasil cari terasa banyak tapi halaman
+       tidak langsung memuat ratusan baris sekaligus. */
+    st.local.slice(0, st.localShown).concat(st.audius, st.yt).forEach(function (t) {
       if (!seen[t.id]) { seen[t.id] = 1; list.push(t); }
     });
     rowsBox.innerHTML = "";
@@ -3812,6 +3832,15 @@ function runSearch(q) {
       else status.style.display = "none";
       rowsBox.appendChild(renderRows(list, false));
       markPlayingCards();
+      if (st.local.length > st.localShown) {
+        var lwrap = document.createElement("div");
+        lwrap.className = "loadmore";
+        var lb = document.createElement("button");
+        lb.className = "btn ghost"; lb.textContent = "Muat Lebih Banyak";
+        lb.addEventListener("click", function () { st.localShown += 50; render(); });
+        lwrap.appendChild(lb);
+        moreWrap.appendChild(lwrap);
+      }
       if (st.audiusMore) {
         var wrap = document.createElement("div");
         wrap.className = "loadmore";
@@ -3854,8 +3883,10 @@ function runSearch(q) {
   /* V26 (B): katalog lokal dulu (tanpa API, tanpa kuota). Kalau hasil
      lokal sudah cukup (>= 10), JANGAN panggil API YouTube sama sekali
      untuk query ini; kalau kurang, gabungkan lokal + API + Audius di
-     render() (dedupe per id, lokal diutamakan). */
-  try { st.local = catalogSearch(q, 50); } catch (e) { st.local = []; }
+     render() (dedupe per id, lokal diutamakan). V27 (A): ambil sampai
+     200 kandidat lokal supaya hasil cari terasa banyak; yang
+     ditampilkan bertahap 50 per klik "Muat Lebih Banyak". */
+  try { st.local = catalogSearch(q, 200); } catch (e) { st.local = []; }
   st.localDone = true;
   if (st.local.length < 10) {
     ytSearch(q).then(function (tracks) {
@@ -4016,6 +4047,22 @@ function rankTie(t, qNorm, tp) {
   if (/vevo|official/.test(ch)) s += 2;
   var len = (tp.song || tp.full).length;
   s += Math.max(0, 8 - Math.floor(Math.abs(len - qNorm.length) / 4));
+  /* V27 (B): versi ASLI di atas remix/cover — turunkan skor judul yang
+     mengandung penanda remake, KECUALI query-nya sendiri meminta itu
+     (mis. cari "shape of you remix" tetap boleh dapat remix). */
+  var ti = String(t.title || "").toLowerCase();
+  var ql = String(qNorm || "").toLowerCase();
+  var rw = ["remix", "cover", "slowed", "reverb", "sped up", "nightcore", "lirik", "lyrics", "karaoke", "instrumental", "8d", "bass boosted"];
+  for (var k = 0; k < rw.length; k++) {
+    if (ti.indexOf(rw[k]) > -1 && ql.indexOf(rw[k]) === -1) s -= 6;
+  }
+  /* V27 (B): promo/Shorts/kompilasi/mixtape turun — durasi sangat pendek
+     (<60 dtk, teaser/Shorts) atau sangat panjang (>10 mnt, kompilasi /
+     mixtape / video panjang) bukan lagu utuh. */
+  var d = t.duration || 0;
+  if (d > 0 && d < 60) s -= 8;
+  if (d > 600) s -= 8;
+  if (/\b(presave|pre-save|out now|coming soon|teaser|trailer|shorts|compilation|full album|mixtape|behind the scen)\b/.test(ti)) s -= 8;
   return s;
 }
 function rankScore(t, qNorm, qWords) {
@@ -5140,7 +5187,7 @@ function syncIsland() {
     $("di-title").textContent = current.title;
     $("di-title-dup").textContent = current.title;
     $("di-ftitle").textContent = current.title;
-    $("di-fartist").textContent = current.user.name;
+    $("di-fartist").textContent = (current.user && current.user.name) || "YouTube"; /* V27 (D): guard — track tanpa user tidak boleh melempar */
     fillArt($("di-cover"), current, "150x150");
     fillArt($("di-cover-full"), current, "480x480");
     /* marquee hanya kalau judul benar-benar melebihi pill */
@@ -6443,17 +6490,19 @@ function curDur() {
 }
 function updateCardUI() {
   if (!current) return;
-  $("npc-title").textContent = current.title;
-  $("npc-artist").textContent = (current.user && current.user.name) || "YouTube"; /* V25 (B) */
-  fillArt($("npc-art"), current, "480x480");
-  $("npc-dur").textContent = fmtDur(current.duration);
+  /* V27 (C): null-guard tiap elemen — satu elemen hilang tidak boleh
+     melempar dan mematikan setTrackUI/pemutaran (pelajaran V24/V25). */
+  var t = $("npc-title"); if (t) t.textContent = current.title;
+  var a = $("npc-artist"); if (a) a.textContent = (current.user && current.user.name) || "YouTube"; /* V25 (B) */
+  var art = $("npc-art"); if (art) fillArt(art, current, "480x480");
+  var d = $("npc-dur"); if (d) d.textContent = fmtDur(current.duration);
   updateCardProg(curPos(), curDur());
 }
 function updateCardProg(c, d) {
   var pct = d > 0 ? (c / d) * 100 : 0;
-  $("npc-prog").style.width = pct + "%";
-  $("npc-cur").textContent = fmt(c);
-  if (d > 0) $("npc-dur").textContent = fmt(d);
+  var p = $("npc-prog"); if (p) p.style.width = pct + "%";
+  var cur = $("npc-cur"); if (cur) cur.textContent = fmt(c);
+  if (d > 0) { var dd = $("npc-dur"); if (dd) dd.textContent = fmt(d); }
 }
 
 /* ---------- FX (equalizer, hanya lagu Audius) ---------- */
