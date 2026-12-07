@@ -350,13 +350,15 @@ try {
     background:linear-gradient(180deg,rgba(255,255,255,.64) 0%,rgba(255,255,255,.58) 58%);
     backdrop-filter:blur(26px) saturate(1.4);
     -webkit-backdrop-filter:blur(26px) saturate(1.4);
-    transform:translateY(103%);transition:transform .55s var(--ease);visibility:hidden;
+    transform:translateY(103%);transition:transform .38s cubic-bezier(.22,.9,.3,1);visibility:hidden;
   }
-  #np.open{transform:none;visibility:visible;transition:transform .55s var(--ease),visibility 0s}
-  /* V23: saat NP ditutup (chevron), lapisan kaca meluncur ke bawah
-     (bukan hilang mendadak) — Beranda terlihat menembus kaca selama
-     animasi keluar; visibility baru disembunyikan setelah .55s. */
-  #np:not(.open){transition:transform .55s var(--ease),visibility 0s linear .55s}
+  #np.open{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.22,.9,.3,1),visibility 0s}
+  /* V41.1: animasi masuk/keluar NP — buka slide-up, tutup slide-down,
+     transform-only 0.38s easing lembut. Mode Lancar memendekkan jadi
+     .18s + blur ringan lewat aturan .nx-smooth yang sudah ada. Saat NP
+     ditutup (chevron), lapisan kaca meluncur ke bawah (bukan hilang
+     mendadak); visibility baru disembunyikan setelah .38s. */
+  #np:not(.open){transition:transform .38s cubic-bezier(.22,.9,.3,1),visibility 0s linear .38s}
   #np .inner{flex:1;display:flex;flex-direction:column;max-width:560px;width:100%;margin:0 auto;padding:12px 20px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
   #np .inner::-webkit-scrollbar{display:none}
   #np .grab{width:42px;height:5px;border-radius:3px;background:rgba(var(--ink-rgb),.28);margin:2px auto 10px}
@@ -385,11 +387,14 @@ try {
      berat tetap mati (lihat blok V17 di bawah); spinner loading dan
      transisi pendek (.18s) tetap jalan supaya tidak kaku. Berlaku
      langsung tanpa reload. */
-  .nx-smooth .glass,.nx-smooth .glass-soft,.nx-smooth .bar-solid,.nx-smooth #np,.nx-smooth #di,
+  .nx-smooth .glass,.nx-smooth .glass-soft,.nx-smooth .bar-solid,.nx-smooth #np,
   .nx-smooth #browseview.open,.nx-smooth #chanview.open,.nx-smooth #kamuacc.open,.nx-smooth .npc2-card,.nx-smooth .pcard,.nx-smooth .cs-editor,.nx-smooth .lyr-opts,
   .nx-smooth #moresheet,.nx-smooth .tool-card,.nx-smooth .state-box,.nx-smooth .sugg,.nx-smooth .auth-card,.nx-smooth .searchbar,
   .nx-smooth .np-bg img{backdrop-filter:blur(8px) saturate(1.3) !important;-webkit-backdrop-filter:blur(8px) saturate(1.3) !important}
-  .nx-smooth .glass,.nx-smooth .glass-soft,.nx-smooth .bar-solid,.nx-smooth #di,
+  /* V41.1: Mode Lancar membatasi blur island maks 8px (slider blur tetap berpengaruh sampai 8px);
+     latar island mengikuti slider kaca, bukan 0.88 paksa. */
+  .nx-smooth #di{backdrop-filter:blur(min(var(--di-blur,24px),8px)) saturate(1.3) !important;-webkit-backdrop-filter:blur(min(var(--di-blur,24px),8px)) saturate(1.3) !important}
+  .nx-smooth .glass,.nx-smooth .glass-soft,.nx-smooth .bar-solid,
   .nx-smooth #browseview.open,.nx-smooth #chanview.open,.nx-smooth #kamuacc.open,.nx-smooth .npc2-card,.nx-smooth .pcard,.nx-smooth .cs-editor,.nx-smooth .lyr-opts,
   .nx-smooth #moresheet,.nx-smooth .tool-card,.nx-smooth .state-box,.nx-smooth .sugg,.nx-smooth .auth-card,.nx-smooth .searchbar{background:rgba(255,255,255,.88)}
   .nx-smooth .np-bg img{filter:blur(8px) brightness(1.05) saturate(1.3)}
@@ -588,7 +593,7 @@ try {
   html.nx-dark .np-bg{background:radial-gradient(130% 110% at 50% 25%,#1c1c21,#101013 75%)}
   html.nx-dark .np-bg::after{background:radial-gradient(120% 100% at 50% 45%,rgba(0,0,0,.18),rgba(0,0,0,.45))}
   html.nx-dark #browseview,html.nx-dark #chanview,html.nx-dark #kamuacc{background:rgba(16,16,20,.82)}
-  html.nx-dark #di{background:rgba(22,22,26,.72)}
+  html.nx-dark #di{background:rgba(22,22,26,var(--di-bg-a-dark,.72))}
   html.nx-dark .more-art{background:linear-gradient(145deg,#232328,#1a1a1e)}
   html.nx-dark .spinbig{border-color:rgba(255,255,255,.22)}
   html.nx-dark .home-chips{background:#0d0d10}
@@ -652,6 +657,46 @@ try {
   .stat-row .cnt{font-size:12.5px;font-weight:800;color:var(--dim);white-space:nowrap}
   .app-ver{text-align:center;color:var(--dimmer);font-size:12px;font-weight:600;margin:28px 0 10px}
 
+  /* ================= V41.1: Dashboard Pembuat (tema Jepang, hitam) =================
+     Overlay penuh seperti #kamuacc, TAPI sengaja hitam di kedua tema (Siang
+     maupun Malam) — itu gaya dashboardnya, bukan bug. Semua warna di sini
+     hardcode terang-di-atas-hitam, tidak memakai var(--text) tema. */
+  #devdash{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:#050507;transform:translateY(4%);opacity:0;visibility:hidden;transition:transform .35s var(--ease),opacity .35s var(--ease),visibility 0s linear .35s;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #devdash.open{transform:none;opacity:1;visibility:visible;transition:transform .35s var(--ease),opacity .35s var(--ease),visibility 0s}
+  #devdash-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .devdash-inner{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top, 0px)) 16px calc(40px + env(safe-area-inset-bottom, 0px));max-width:760px;width:100%;margin:0 auto}
+  #devdash .browse-head .iconbtn{color:#f5f5f7;background:rgba(255,255,255,.10)}
+  #devdash .browse-title h2{color:#f5f5f7}
+  .devdash-kanji{position:absolute;top:64px;right:2px;font-size:210px;line-height:1;font-weight:700;color:rgba(255,255,255,.055);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;pointer-events:none;user-select:none}
+  .devdash-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 8px}
+  .devdash-moon-tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#ffb7c9;border:1px solid rgba(255,183,201,.45);border-radius:999px;padding:7px 14px;margin-bottom:22px}
+  .devdash-moon-tag i{width:8px;height:8px;border-radius:50%;background:#e5484d;display:inline-block}
+  .devdash-name{font-size:52px;line-height:1;font-weight:800;color:#f5f5f7;margin:0 0 10px;letter-spacing:-.01em;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+  .devdash-role{font-size:15px;font-weight:600;color:rgba(245,245,247,.78);margin:0 0 26px}
+  .devdash-stats{display:flex;gap:10px;width:100%;max-width:420px;margin:0 0 22px}
+  .devdash-stats>div{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 6px}
+  .devdash-stats b{display:block;font-size:17px;font-weight:800;color:#fff}
+  .devdash-stats span{display:block;font-size:11.5px;font-weight:600;color:rgba(245,245,247,.6);margin-top:3px}
+  .devdash-note{font-size:13.5px;line-height:1.65;color:rgba(245,245,247,.62);max-width:420px;margin:0}
+  .devdash-note b{color:rgba(245,245,247,.9)}
+  /* V41.1: NP dibuka dari tombol tes animasi harus tampil DI ATAS sheet
+     Pengaturan (z 71) — class sementara, dilepas 420 ms setelah NP ditutup. */
+  #np.test-anim{z-index:82}
+  /* V41.1: sheet bawaan NP (menu titik tiga, antrean, tidur, FX, studio
+     poster) harus tetap di atas NP saat NP dibuka dari tombol tes — kalau
+     tidak, menu titik tiga tampak mati. Sheet Pengaturan sendiri TIDAK
+     dinaikkan (tetap di belakang NP). */
+  body.np-test #moresheet,body.np-test #queuesheet,body.np-test #sleepsheet,body.np-test #fxsheet,body.np-test #posterstudio{z-index:90}
+  /* ================= V41.1: Pustaka baru (daftar tombol vertikal) ================= */
+  #lib-detail[hidden]{display:none}
+  #lib-menu[hidden]{display:none}
+  .lib-menu{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+  .lib-menu-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:var(--glass);border:1px solid var(--stroke-soft);border-radius:18px;color:var(--text);text-align:left;cursor:pointer;font-family:inherit}
+  .lib-menu-row:active{transform:scale(.98)}
+  .lib-menu-ic{width:44px;height:44px;flex:0 0 auto;border-radius:13px;display:grid;place-items:center;background:rgba(var(--ink-rgb),.07);color:var(--text)}
+  .lib-menu-ic svg{width:22px;height:22px}
+  .lib-menu-row .acc-nav-meta{flex:1;min-width:0}
+  .lib-menu-count{flex:0 0 auto;font-size:13px;font-weight:800;color:var(--solid-text);background:var(--solid);padding:6px 11px;border-radius:999px;white-space:nowrap}
   /* ---------- V40: Tentang Noctonyx ---------- */
   .about-card{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:var(--glass);border:1px solid var(--stroke-soft);margin-top:10px}
   .about-logo{width:52px;height:52px;border-radius:14px;flex:0 0 auto}
@@ -1334,7 +1379,7 @@ try {
      atas. Kamera adalah lubang fisik di layar, tidak ada web yang bisa
      menggambar di atasnya; island hanya meniru TAMPILAN pill hitamnya
      di dalam halaman. V23: pill + kartu jadi kaca (blur 18px). */
-  #di{position:fixed;top:calc(10px + env(safe-area-inset-top, 0px));left:50%;transform:translateX(-50%);width:150px;height:37px;background:rgba(255,255,255,.52);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border:1px solid rgba(var(--ink-rgb),.16);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,0.1925), inset 0 1px 0 rgba(255,255,255,.12);z-index:55;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:width .55s var(--ease),height .55s var(--ease),border-radius .55s var(--ease),opacity .3s ease,visibility 0s linear .3s}
+  #di{position:fixed;top:calc(var(--di-top,10px) + env(safe-area-inset-top, 0px));left:50%;transform:translateX(-50%);width:var(--di-w,150px);height:var(--di-h,37px);background:rgba(255,255,255,var(--di-bg-a,.52));backdrop-filter:blur(var(--di-blur,24px)) saturate(1.4);-webkit-backdrop-filter:blur(var(--di-blur,24px)) saturate(1.4);border:1px solid rgba(var(--ink-rgb),.16);border-radius:var(--di-radius,999px);box-shadow:0 10px 30px rgba(0,0,0,0.1925), inset 0 1px 0 rgba(255,255,255,.12);z-index:55;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:var(--di-op,1);transition:width .55s var(--ease),height .55s var(--ease),border-radius .55s var(--ease),opacity .3s ease,visibility 0s linear .3s}
   #di.hide{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s linear .3s}
   #di.expanded{width:min(340px,calc(100vw - 24px));height:224px;border-radius:38px;cursor:default}
   #di.playing{box-shadow:0 10px 30px rgba(0,0,0,0.1925),0 0 18px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.12)}
@@ -1437,6 +1482,11 @@ try {
   .chan-card .btn{min-width:140px}
   .chan-note{font-size:12px;color:var(--muted);margin:10px 0 0}
   /* seksi Dynamic Island di Pengaturan Sistem (demo contoh + animasi) */
+  .di-set-row{display:flex;align-items:center;gap:14px;padding:9px 0}
+  .di-set-meta{flex:0 0 128px;min-width:0}
+  .di-set-meta b{display:block;font-size:14px;font-weight:700}
+  .di-set-meta span{display:block;font-size:12px;color:var(--dim);margin-top:2px;font-variant-numeric:tabular-nums}
+  .di-set-row input[type=range]{flex:1;min-width:0;accent-color:var(--solid);height:28px}
   .di-demo-label{font-size:13px;font-weight:700;color:var(--muted);margin:14px 0 8px}
   .di-demo-static{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 12px;border-radius:18px;background:rgba(var(--ink-rgb),.05);border:1px solid rgba(var(--ink-rgb),.1)}
   .di-demo-static p{margin:0;font-size:12.5px;color:var(--muted)}
@@ -1500,6 +1550,93 @@ try {
 .npc2-ctl .iconbtn.on{background:rgba(var(--ink-rgb),.12);color:var(--text)}
 .npc2-ctl .iconbtn.rep1{position:relative}
 .npc2-ctl .iconbtn.rep1::after{content:"1";position:absolute;top:2px;right:4px;font-size:10px;font-weight:800;color:var(--text)}
+
+  /* ================= V41: Poster Lagu ================= */
+  #posterstudio{position:fixed;inset:0;z-index:65;background:#ffffff;display:none;overflow-y:auto;overscroll-behavior:contain}
+  #posterstudio.open{display:block}
+  .ps-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .ps-head h2{flex:1;font-size:18px;margin:0;color:var(--text)}
+  .ps-count{padding:10px 16px 0;color:var(--dim);font-size:13px;margin:0}
+  .ps-count b{color:var(--text)}
+  .ps-stage-wrap{padding:10px 16px 2px;display:flex;justify-content:center}
+  .ps-stage{position:relative;overflow:hidden;border-radius:18px;background:#111;touch-action:none;box-shadow:0 8px 30px rgba(0,0,0,.28)}
+  .ps-stage.r-916{width:min(300px,86vw);aspect-ratio:9/16}
+  .ps-stage.r-11{width:min(300px,86vw);aspect-ratio:1/1}
+  .ps-stage.r-45{width:min(300px,86vw);aspect-ratio:4/5}
+  .ps-stage.r-169{width:min(340px,92vw);aspect-ratio:16/9}
+  .ps-bg{position:absolute;inset:-2%;background-size:cover;background-position:center;will-change:transform;touch-action:none}
+  .ps-bg-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(160deg,#3b3b6d,#0f0f1a);text-align:center;padding:24px;font-size:14px;line-height:1.5;z-index:0}
+  #ps-cards{position:absolute;inset:0;z-index:1}
+  .ps-card{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;min-width:0;width:64%;padding:7px 10px;border-radius:12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+  .ps-card:active{cursor:grabbing}
+  .ps-card .art{width:38px;height:38px;border-radius:8px;flex:0 0 auto;background-size:cover;background-position:center;background-color:rgba(128,128,128,.4)}
+  .ps-card .pc-meta{flex:1;min-width:0}
+  .ps-card .pc-t{font-size:12px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ps-card .pc-a{font-size:10.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ps-card .pc-x{position:absolute;top:-8px;right:-8px;width:19px;height:19px;border-radius:50%;border:0;background:#111;color:#fff;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+  .ps-card.st-glass{background:rgba(255,255,255,.78);color:#17171a;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+  .ps-card.st-solid{background:#17171a;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+  .ps-card.st-min{background:transparent;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.75)}
+  .ps-card.st-min .art{box-shadow:0 2px 10px rgba(0,0,0,.45)}
+  .ps-sec{padding:14px 16px 0}
+  .ps-sec h3{font-size:14px;margin:0 0 8px;color:var(--text)}
+  .ps-chips{display:flex;gap:8px;flex-wrap:wrap}
+  .ps-chip{border:1px solid rgba(var(--ink-rgb),.16);background:var(--glass);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
+  .ps-chip.on{background:var(--solid);color:var(--solid-text);border-color:transparent}
+  .ps-pick{display:flex;gap:8px}
+  .ps-pick input{flex:1;min-width:0;border:1px solid rgba(var(--ink-rgb),.2);border-radius:12px;padding:10px 12px;font-size:14px;background:var(--glass);color:var(--text)}
+  .ps-results{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+  .ps-res{display:flex;align-items:center;gap:10px;padding:7px 8px;border:1px solid rgba(var(--ink-rgb),.12);border-radius:12px;background:var(--glass);text-align:left;width:100%;color:var(--text)}
+  .ps-res .art{width:40px;height:40px;border-radius:8px;background-size:cover;background-position:center;flex:0 0 auto;background-color:rgba(128,128,128,.3)}
+  .ps-res .rs-meta{flex:1;min-width:0;text-align:left}
+  .ps-res b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ps-res span{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .ps-res .add{margin-left:auto;font-weight:800;font-size:18px;color:var(--text)}
+  .ps-sel{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .ps-selrow{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid rgba(var(--ink-rgb),.12);border-radius:10px;background:var(--glass)}
+  .ps-selrow .art{width:32px;height:32px;border-radius:6px;background-size:cover;background-position:center;flex:0 0 auto;background-color:rgba(128,128,128,.3)}
+  .ps-selrow .ss-meta{flex:1;min-width:0}
+  .ps-selrow b{font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+  .ps-selrow span{font-size:11.5px;color:var(--dim)}
+  .ps-selrow .rm{margin-left:auto;border:0;background:none;color:var(--dim);font-size:16px;padding:4px 8px}
+  .ps-zoom{display:flex;align-items:center;gap:10px;color:var(--text);font-size:13px}
+  .ps-zoom input{flex:1}
+  .ps-export{display:flex;gap:8px;padding:16px;flex-wrap:wrap}
+  .ps-export .btn{flex:1;min-width:140px}
+  .ps-note{padding:0 16px 24px;color:var(--dim);font-size:12px;line-height:1.55;margin:0}
+  .ps-hint{padding:6px 16px 0;color:var(--dim);font-size:12px;line-height:1.5;margin:0}
+  html.nx-dark #posterstudio{background:#0d0d10}
+  html.nx-dark .ps-head{background:rgba(13,13,16,.92)}
+  /* ================= V41: Impor Playlist Spotify ================= */
+  .sp-note{color:var(--dim);font-size:13px;line-height:1.55;margin:0 0 12px}
+  .sp-note b{color:var(--text)}
+  .sp-form{display:flex;gap:8px;margin-bottom:10px}
+  .sp-form input{flex:1;min-width:0;border:1px solid rgba(var(--ink-rgb),.2);border-radius:12px;padding:11px 12px;font-size:14px;background:var(--glass);color:var(--text)}
+  .sp-err{color:#d92d20;font-size:13px;line-height:1.5;margin:0 0 10px}
+  .sp-sum{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid rgba(var(--ink-rgb),.12);border-radius:14px;background:var(--glass);margin-bottom:10px}
+  .sp-sum .art{width:56px;height:56px;border-radius:10px;background-size:cover;background-position:center;flex:0 0 auto;background-color:rgba(128,128,128,.3)}
+  .sp-sum b{font-size:14px;display:block;color:var(--text)}
+  .sp-sum span{font-size:12.5px;color:var(--dim);display:block}
+  .sp-row{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid rgba(var(--ink-rgb),.1);border-radius:12px;background:var(--glass);margin-bottom:6px;text-align:left;width:100%;color:var(--text)}
+  .sp-row .art{width:40px;height:40px;border-radius:8px;background-size:cover;background-position:center;flex:0 0 auto;background-color:rgba(128,128,128,.3)}
+  .sp-row .sr-meta{flex:1;min-width:0;text-align:left}
+  .sp-row b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sp-row span{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .sp-badge{font-size:11px;font-weight:700;border-radius:999px;padding:4px 8px;white-space:nowrap}
+  .sp-badge.ok{background:rgba(34,197,94,.16);color:#16a34a}
+  .sp-badge.miss{background:rgba(245,158,11,.18);color:#b45309}
+  .sp-badge.find{border:1px solid rgba(var(--ink-rgb),.2);background:none;color:var(--text);font-size:12px;padding:6px 10px}
+  .sp-plcard{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid rgba(var(--ink-rgb),.12);border-radius:14px;background:var(--glass);margin-bottom:10px;text-align:left;width:100%;color:var(--text)}
+  .sp-plcard .art{width:56px;height:56px;border-radius:10px;background-size:cover;background-position:center;flex:0 0 auto;background-color:rgba(128,128,128,.3)}
+  .sp-plcard b{font-size:14px;display:block}
+  .sp-plcard span{font-size:12.5px;color:var(--dim);display:block}
+  .sp-plcard .go{margin-left:auto;color:var(--dim);font-size:18px}
+  .sp-detail-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .sp-detail-head .art{width:64px;height:64px;border-radius:12px;background-size:cover;background-position:center;flex:0 0 auto;background-color:rgba(128,128,128,.3)}
+  .sp-detail-head b{font-size:15px;display:block;color:var(--text)}
+  .sp-detail-head span{font-size:12.5px;color:var(--dim);display:block;line-height:1.45}
+  .sp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .sp-actions .btn{flex:1;min-width:130px}
 </style>
 </head>
 <body>
@@ -1621,15 +1758,44 @@ try {
   <section class="view" id="view-downloads">
     <header class="viewhead">
       <h1>Pustaka</h1>
-      <p class="lib-counts" id="lib-counts"></p>
     </header>
-    <div class="opt-seg lib-tabs" id="lib-tabs">
-      <button type="button" data-lib="fav" class="on">Favorit</button>
-      <button type="button" data-lib="artist">Artis</button>
-      <button type="button" data-lib="dl">Unduhan</button>
-      <button type="button" data-lib="fol">Diikuti</button>
+    <div class="lib-menu" id="lib-menu">
+      <button class="lib-menu-row" type="button" data-lib="fav">
+        <span class="lib-menu-ic" data-ic="heart"></span>
+        <span class="acc-nav-meta"><b>Favorit</b><span>Lagu yang kamu sukai</span></span>
+        <span class="lib-menu-count" id="lib-cnt-fav">0 lagu</span>
+        <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
+      </button>
+      <button class="lib-menu-row" type="button" data-lib="dl">
+        <span class="lib-menu-ic" data-ic="dl"></span>
+        <span class="acc-nav-meta"><b>Unduhan</b><span>File musik di perangkat ini</span></span>
+        <span class="lib-menu-count" id="lib-cnt-dl">0 unduhan</span>
+        <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
+      </button>
+      <button class="lib-menu-row" type="button" data-lib="artist">
+        <span class="lib-menu-ic" data-ic="person"></span>
+        <span class="acc-nav-meta"><b>Artis</b><span>Artis dari lagu favoritmu</span></span>
+        <span class="lib-menu-count" id="lib-cnt-artist">0 artis</span>
+        <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
+      </button>
+      <button class="lib-menu-row" type="button" data-lib="fol">
+        <span class="lib-menu-ic" data-ic="person"></span>
+        <span class="acc-nav-meta"><b>Diikuti</b><span>Kreator yang kamu ikuti</span></span>
+        <span class="lib-menu-count" id="lib-cnt-fol">0 kreator</span>
+        <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
+      </button>
+      <button class="lib-menu-row" type="button" data-lib="sp">
+        <span class="lib-menu-ic" data-ic="note"></span>
+        <span class="acc-nav-meta"><b>Playlist</b><span>Playlist Spotify yang diimpor</span></span>
+        <span class="lib-menu-count" id="lib-cnt-sp">0 playlist</span>
+        <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
+      </button>
     </div>
-    <div id="downloads-body"></div>
+    <div id="lib-detail" hidden>
+      <button class="acc-back" id="lib-detail-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg><span>Pustaka</span></button>
+      <div class="sech-row"><h3 class="sech" id="lib-detail-title">Favorit</h3><span class="count" id="lib-detail-count"></span></div>
+      <div id="downloads-body"></div>
+    </div>
   </section>
 
   <!-- ================= KAMU ================= -->
@@ -1659,7 +1825,7 @@ try {
     <p class="libempty" id="bg-diag">Belum ada data.</p>
     <div class="sech-row"><h3 class="sech">Statistik</h3></div>
     <div id="kamu-stats"></div>
-    <p class="app-ver">Noctonyx · V40.2</p>
+    <p class="app-ver">Noctonyx · V41.1</p>
   </section>
 </div>
 
@@ -1712,6 +1878,30 @@ try {
         <p id="kamuacc-meta" style="display:none"></p>
         <button class="btn ghost" id="pf-logout">Keluar</button>
         <p class="chan-note">Profil kamu tersimpan di akun — tetap sama di perangkat mana pun kamu masuk.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- V41.1: Dashboard Pembuat — overlay penuh seperti Akun; latar canvas tema Jepang (hitam).
+       Dibuka dari Pengaturan > Tentang Noctonyx > baris "Pembuat". Kembali -> Pengaturan. -->
+  <div id="devdash" aria-hidden="true">
+    <canvas id="devdash-cv" aria-hidden="true"></canvas>
+    <div class="devdash-inner">
+      <div class="browse-head">
+        <button class="iconbtn" id="devdash-back" aria-label="Kembali"></button>
+        <div class="browse-title"><h2>Pembuat</h2></div>
+      </div>
+      <div class="devdash-kanji" aria-hidden="true">&#22812;</div>
+      <div class="devdash-body">
+        <span class="devdash-moon-tag"><i></i>&#38899;&#27005; &middot; Noctonyx</span>
+        <h1 class="devdash-name">Zxleu</h1>
+        <p class="devdash-role">Pembuat &amp; Pengembang Noctonyx</p>
+        <div class="devdash-stats">
+          <div><b id="devdash-ver">V41.1</b><span>Versi</span></div>
+          <div><b id="devdash-songs">&mdash;</b><span>Lagu</span></div>
+          <div><b id="devdash-pl">0</b><span>Playlist</span></div>
+        </div>
+        <p class="devdash-note"><b>&#22812;</b> (malam) &mdash; Noctonyx dibuat dan dikembangkan oleh Zxleu: musik gratis untuk semua, diputar dari YouTube &amp; Audius.</p>
       </div>
     </div>
   </div>
@@ -2166,6 +2356,92 @@ try {
     <div class="cr-actions" id="cr-actions"></div>
   </div>
 
+  <!-- ================= V41: Studio Poster Lagu ================= -->
+  <div id="posterstudio" aria-hidden="true">
+    <div class="ps-head">
+      <button class="iconbtn" id="ps-back" aria-label="Kembali"></button>
+      <h2>Poster Lagu</h2>
+      <button class="iconbtn" id="ps-close" aria-label="Tutup"></button>
+    </div>
+    <p class="ps-count" id="ps-count"></p>
+    <div class="ps-stage-wrap">
+      <div class="ps-stage r-916" id="ps-stage">
+        <div class="ps-bg" id="ps-bg"></div>
+        <div class="ps-bg-empty" id="ps-bg-empty">Ketuk "Tambah foto" untuk pasang latar. Foto bisa digeser dan diperbesar supaya tidak kepotong.</div>
+        <div id="ps-cards"></div>
+      </div>
+    </div>
+    <p class="ps-hint">Seret foto latar untuk mengatur posisinya. Seret kartu lagu untuk memindahkannya. Cubit foto dengan dua jari untuk memperbesar.</p>
+    <div class="ps-sec">
+      <h3>Lagu (minimal 5, maksimal 10)</h3>
+      <div class="ps-pick">
+        <input id="ps-search" type="search" placeholder="Cari lagu dari favorit, riwayat, atau katalog…" autocomplete="off">
+        <button class="btn ghost" id="ps-add-current" type="button">+ Lagu ini</button>
+      </div>
+      <div class="ps-results" id="ps-results"></div>
+      <div class="ps-sel" id="ps-sel"></div>
+    </div>
+    <div class="ps-sec">
+      <h3>Foto latar (minimal 1)</h3>
+      <div class="ps-chips">
+        <button class="btn" id="ps-add-photo" type="button">Tambah foto</button>
+        <button class="btn ghost" id="ps-use-cover" type="button">Pakai sampul lagu</button>
+        <input type="file" id="ps-file" accept="image/*" hidden>
+      </div>
+      <div class="ps-zoom" style="margin-top:12px"><span>Zoom</span><input type="range" id="ps-zoom" min="100" max="250" value="100" aria-label="Perbesar foto latar"><span id="ps-zoom-v">100%</span></div>
+    </div>
+    <div class="ps-sec">
+      <h3>Susunan</h3>
+      <div class="ps-chips" id="ps-presets"></div>
+      <div class="ps-chips" style="margin-top:8px"><button class="btn ghost" id="ps-random" type="button">Acak desain</button></div>
+    </div>
+    <div class="ps-sec">
+      <h3>Rasio</h3>
+      <div class="opt-seg" id="ps-ratios">
+        <button type="button" data-ratio="9:16" class="on">9:16 TikTok</button>
+        <button type="button" data-ratio="1:1">1:1</button>
+        <button type="button" data-ratio="4:5">4:5</button>
+        <button type="button" data-ratio="16:9">16:9</button>
+      </div>
+    </div>
+    <div class="ps-sec">
+      <h3>Gaya kartu</h3>
+      <div class="opt-seg" id="ps-cardstyles">
+        <button type="button" data-cs="glass" class="on">Kaca</button>
+        <button type="button" data-cs="solid">Solid</button>
+        <button type="button" data-cs="min">Minimal</button>
+      </div>
+    </div>
+    <div class="ps-sec">
+      <h3>Gaya latar</h3>
+      <div class="opt-seg" id="ps-bgstyles">
+        <button type="button" data-bs="photo" class="on">Foto</button>
+        <button type="button" data-bs="blur">Blur</button>
+        <button type="button" data-bs="grad">Gradasi</button>
+        <button type="button" data-bs="dark">Gelap</button>
+      </div>
+    </div>
+    <div class="ps-export">
+      <button class="btn" id="ps-save-png" type="button">Simpan Foto (PNG)</button>
+      <button class="btn ghost" id="ps-save-vid" type="button">Video: Kartu Diam</button>
+      <button class="btn ghost" id="ps-save-vid-anim" type="button">Video: Kartu Bergerak</button>
+    </div>
+    <p class="ps-note">Poster dibuat dari lagu dan foto kamu. Video diekspor sebagai file WebM dan bisa dibagikan ke TikTok atau status WhatsApp. Lagu di poster hanya tampilan — suara tidak ikut terekam.</p>
+  </div>
+
+  <!-- V41: Impor Playlist Spotify -->
+  <div id="spsheet" class="sheet glass" aria-hidden="true">
+    <p class="stitle">Impor Playlist Spotify</p>
+    <p class="sp-note">Tempel tautan playlist Spotify. Noctonyx membaca daftar lagunya, lalu mencocokkannya dengan katalog dan YouTube. <b>Lagu diputar dari YouTube, bukan dari Spotify.</b> Playlist publik tidak butuh login.</p>
+    <div class="sp-form">
+      <input id="sp-input" type="text" inputmode="url" placeholder="https://open.spotify.com/playlist/…" autocomplete="off">
+      <button class="btn" id="sp-go" type="button">Impor</button>
+    </div>
+    <p class="sp-err" id="sp-err" role="alert" hidden></p>
+    <div id="sp-result"></div>
+    <button class="act cancel" id="sp-cancel">Tutup</button>
+  </div>
+
   <!-- Pengaturan Canvas (V15) -->
   <div id="cssettings" class="sheet glass" aria-hidden="true">
     <button class="iconbtn cs-x" id="cs-set-close" aria-label="Tutup pengaturan"></button>
@@ -2219,6 +2495,10 @@ try {
       <button class="nx-switch" id="acc-bg-sw" type="button" role="switch" aria-checked="true" aria-label="Pemutaran Latar"></button>
     </div>
     <p class="acc-set-note">Lagu Audius selalu jalan di luar web karena memakai audio asli. Lagu YouTube bisa berhenti karena Chrome membekukan tab yang disembunyikan — kalau berhenti, tekan Play di kontrol layar kunci. Diagnosis pemutaran latar ada di halaman Kamu. Solusi pastinya ada di aplikasi (APK) nanti.</p>
+    <button class="acc-nav-row" id="acc-nptest-row" type="button">
+      <span class="acc-nav-meta"><b>Coba Animasi Pemutar</b><span>Buka Now Playing dengan animasi slide-up yang sebenarnya — untuk mengetes seberapa mulus animasinya.</span></span>
+      <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
+    </button>
     <button class="acc-nav-row" id="acc-island-row" type="button">
       <span class="acc-nav-meta"><b>Dynamic Island</b><span>Pill pemutar kecil di atas layar saat lagu diputar, seperti di iPhone. Ketuk untuk membesar jadi kartu.</span></span>
       <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
@@ -2230,10 +2510,14 @@ try {
     <div class="acc-sec">Tentang Noctonyx</div>
     <div class="about-card">
       <img class="about-logo" src="assets/logo.png" alt="Logo Noctonyx">
-      <div class="about-meta"><b>Noctonyx Music</b><span>Versi 40</span><span>Pengembang: Zxleu</span></div>
+      <div class="about-meta"><b>Noctonyx Music</b><span>Versi 41.1</span><span>Pengembang: Zxleu</span></div>
     </div>
+    <button class="acc-nav-row" id="acc-dev-row" type="button">
+      <span class="acc-nav-meta"><b>Pembuat</b><span>Zxleu &mdash; pembuat &amp; pengembang Noctonyx. Lihat dashboard pembuat.</span></span>
+      <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
+    </button>
     <button class="btn ghost" id="acc-check-update" type="button">Periksa pembaruan</button>
-    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V40.2 — versi terbaru saat ini.</p>
+    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V41.1 — versi terbaru saat ini.</p>
     </div>
     <div id="acc-island-page" hidden>
     <button class="acc-back" id="acc-island-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg><span>Umum</span></button>
@@ -2242,7 +2526,37 @@ try {
       <div class="acc-set-meta"><b>Dynamic Island</b><p>Pill pemutar kecil di atas layar saat ada lagu yang diputar. Ketuk untuk membesar jadi kartu pemutar. Mati secara default — nyalakan kalau kamu mau pakai.</p></div>
       <button class="nx-switch" id="acc-island-sw" type="button" role="switch" aria-checked="false" aria-label="Dynamic Island"></button>
     </div>
-    <div class="di-demo-label">Contoh bentuknya</div>
+    <div class="acc-sec">Sesuaikan tampilan</div>
+    <div class="di-set-row">
+      <div class="di-set-meta"><b>Panjang pil</b><span id="di-val-w">150 px</span></div>
+      <input type="range" id="di-sl-w" min="120" max="320" step="1" value="150" aria-label="Panjang Dynamic Island">
+    </div>
+    <div class="di-set-row">
+      <div class="di-set-meta"><b>Tinggi pil</b><span id="di-val-h">37 px</span></div>
+      <input type="range" id="di-sl-h" min="28" max="64" step="1" value="37" aria-label="Tinggi Dynamic Island">
+    </div>
+    <div class="di-set-row">
+      <div class="di-set-meta"><b>Blur latar</b><span id="di-val-blur">24 px</span></div>
+      <input type="range" id="di-sl-blur" min="0" max="24" step="1" value="24" aria-label="Blur latar Dynamic Island">
+    </div>
+    <div class="di-set-row">
+      <div class="di-set-meta"><b>Kaca</b><span id="di-val-glass">100 %</span></div>
+      <input type="range" id="di-sl-glass" min="0" max="100" step="1" value="100" aria-label="Opasitas kaca Dynamic Island">
+    </div>
+    <div class="di-set-row">
+      <div class="di-set-meta"><b>Radius sudut</b><span id="di-val-radius">999 px</span></div>
+      <input type="range" id="di-sl-radius" min="8" max="999" step="1" value="999" aria-label="Radius sudut Dynamic Island">
+    </div>
+    <div class="di-set-row">
+      <div class="di-set-meta"><b>Opasitas pil</b><span id="di-val-op">100 %</span></div>
+      <input type="range" id="di-sl-op" min="30" max="100" step="1" value="100" aria-label="Opasitas Dynamic Island">
+    </div>
+    <div class="di-set-row">
+      <div class="di-set-meta"><b>Jarak dari atas</b><span id="di-val-top">10 px</span></div>
+      <input type="range" id="di-sl-top" min="0" max="40" step="1" value="10" aria-label="Jarak Dynamic Island dari atas layar">
+    </div>
+    <button class="btn ghost" id="di-reset" type="button">Atur Ulang ke Bawaan</button>
+    <div class="di-demo-label">Pratinjau langsung</div>
     <div class="di-demo-static" aria-hidden="true">
       <div class="di-demo-pill"><span class="di-demo-cover">N</span><span class="di-demo-title">Lagu yang sedang diputar</span><span class="di-demo-eq"><i></i><i></i><i></i><i></i></span></div>
       <p>Dynamic Island</p>
@@ -3260,7 +3574,11 @@ var TABDEF = [
 ];
 tabBtns.forEach(function (b, i) {
   b.innerHTML = TABDEF[i].icon + "<span>" + TABDEF[i].label + "</span>";
-  b.addEventListener("click", function () { showView(b.getAttribute("data-view")); });
+  b.addEventListener("click", function () {
+    /* V41.1: buka Pustaka selalu dari daftar utama (bukan detail terakhir) */
+    if (b.getAttribute("data-view") === "downloads") { libDetailOpen = false; if (typeof spDetailId !== "undefined") spDetailId = null; }
+    showView(b.getAttribute("data-view"));
+  });
 });
 function showView(name) {
   VIEWS.forEach(function (v) {
@@ -3422,7 +3740,7 @@ function renderShelf(def, tracks, opts) {
     var eq = document.createElement("div");
     eq.className = "eq paused"; eq.innerHTML = "<i></i><i></i><i></i>";
     card.appendChild(h); card.appendChild(p); card.appendChild(eq);
-    card.addEventListener("click", function () { playFromList(tracks, idx, true); });
+    card.addEventListener("click", function () { playFromList(tracks, idx, false); });
     card.addEventListener("contextmenu", function (e) { e.preventDefault(); openSheet(t, tracks); });
     rail.appendChild(card);
   }
@@ -3890,7 +4208,7 @@ function renderHomeFavGrid() {
     var h = document.createElement("h3"); h.textContent = t.title;
     var p = document.createElement("p"); p.textContent = (t.user && t.user.name) || "";
     card.appendChild(art); card.appendChild(h); card.appendChild(p);
-    card.addEventListener("click", function () { playFromList(tracks, idx, true); });
+    card.addEventListener("click", function () { playFromList(tracks, idx, false); });
     card.addEventListener("contextmenu", function (e) { e.preventDefault(); openSheet(t, tracks); });
     grid.appendChild(card);
   });
@@ -4026,7 +4344,7 @@ function renderRows(tracks, isDownloads, opts) {
       row.insertBefore(rx, dots);
     }
     row.appendChild(dots);
-    row.addEventListener("click", function () { dismissKeyboard(); playFromList(tracks, idx, true); });
+    row.addEventListener("click", function () { dismissKeyboard(); playFromList(tracks, idx, false); });
     box.appendChild(row);
   });
   return box;
@@ -5285,6 +5603,203 @@ $("kamuacc-back").innerHTML = I.chevL;
 $("kamuacc-back").addEventListener("click", function () { closeKamuAcc(); });
 var _kamuAccRow = $("kamu-acc-row"); if (_kamuAccRow) _kamuAccRow.addEventListener("click", openKamuAcc);
 
+/* ---------------- V41.1: Dashboard Pembuat (Pengaturan > Tentang > Pembuat) ----------------
+   Overlay penuh seperti dashboard Akun (kamuacc): tombol kembali + history.
+   Isi: nama pembuat "Zxleu" (hardcode — ini halaman tentang pembuat aplikasi,
+   bukan tentang siapa yang sedang login), peran, versi, jumlah lagu katalog,
+   jumlah playlist Spotify. Latar: canvas tema Jepang di atas hitam — bulan
+   merah ukiyo-e, kelopak sakura berjatuhan, bintang, ombak, gerbang torii.
+   Dashboard ini SENGAJA hitam di kedua tema (Siang/Malam); teksnya selalu
+   terang di atas hitam. Animasi canvas hanya jalan saat dashboard terbuka;
+   Mode Lancar = kelopak lebih sedikit + lebih lambat + bintang/ombak diam. */
+var devDashPushed = false, devDashClosing = false;
+var devCvRaf = 0, devCvPetals = [], devCvStars = [], devCvT = 0, devCvLast = 0;
+function devDashOpen() { var el = $("devdash"); return !!(el && el.classList.contains("open")); }
+function devDashCounts() {
+  var songs = (typeof CATALOG !== "undefined" && CATALOG && CATALOG.length) ? CATALOG.length : 0;
+  var pls = (typeof spPlaylists !== "undefined" && spPlaylists) ? spPlaylists.length : 0;
+  return { songs: songs, playlists: pls };
+}
+function devFmtNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+function renderDevDash() {
+  var c = devDashCounts();
+  var s = $("devdash-songs"); if (s) s.textContent = c.songs ? devFmtNum(c.songs) : "\u2014";
+  var p = $("devdash-pl"); if (p) p.textContent = String(c.playlists);
+}
+/* Kelopak: fungsi murni (dipakai mock) — init + langkah simulasi. */
+function devPetalNew(w, h, rnd, anywhere) {
+  return {
+    x: rnd() * w,
+    y: anywhere ? rnd() * h : -14 - rnd() * 30,
+    s: 5 + rnd() * 7,
+    a: .45 + rnd() * .5,
+    vy: 12 + rnd() * 22,
+    sway: 14 + rnd() * 26,
+    ph: rnd() * Math.PI * 2,
+    rot: rnd() * Math.PI * 2,
+    vr: (rnd() - .5) * 1.6,
+    pink: rnd() < .75
+  };
+}
+function devPetalInit(count, w, h, rnd) {
+  var arr = [];
+  for (var i = 0; i < count; i++) arr.push(devPetalNew(w, h, rnd, true));
+  return arr;
+}
+function devPetalStep(petals, dt, w, h, speedMul, rnd) {
+  for (var i = 0; i < petals.length; i++) {
+    var p = petals[i];
+    p.ph += dt * 1.1;
+    p.y += p.vy * speedMul * dt;
+    p.x += Math.sin(p.ph) * p.sway * dt;
+    p.rot += p.vr * dt;
+    if (p.y > h + 16) petals[i] = devPetalNew(w, h, rnd, false);
+  }
+  return petals;
+}
+function devDrawPetal(ctx, p) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rot);
+  ctx.fillStyle = p.pink ? "rgba(255,183,201," + p.a + ")" : "rgba(255,235,240," + p.a + ")";
+  ctx.beginPath();
+  ctx.moveTo(0, -p.s);
+  ctx.quadraticCurveTo(p.s * .9, -p.s * .2, 0, p.s);
+  ctx.quadraticCurveTo(-p.s * .9, -p.s * .2, 0, -p.s);
+  ctx.fill();
+  ctx.restore();
+}
+function devDrawWaves(ctx, W, H, t, smooth) {
+  var base = H * .86;
+  var layers = [
+    { amp: 7, len: .006, sp: smooth ? 0 : .12, col: "rgba(140,170,255,.16)", y: 0 },
+    { amp: 9, len: .004, sp: smooth ? 0 : .08, col: "rgba(255,255,255,.09)", y: 16 },
+    { amp: 6, len: .008, sp: smooth ? 0 : .16, col: "rgba(229,72,77,.10)", y: 32 }
+  ];
+  for (var li = 0; li < layers.length; li++) {
+    var L = layers[li];
+    ctx.strokeStyle = L.col; ctx.lineWidth = 1.6; ctx.beginPath();
+    for (var x = 0; x <= W; x += 6) {
+      var y = base + L.y + Math.sin(x * L.len + t * L.sp + li * 2) * L.amp;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+}
+function devDrawTorii(ctx, W, H) {
+  var u = Math.min(W, H) / 100;
+  var cx = W * .20, base = H * .985;
+  var pw = 26 * u, ph = 34 * u;
+  ctx.fillStyle = "#160607";
+  ctx.fillRect(cx - pw / 2, base - ph, 3.4 * u, ph);
+  ctx.fillRect(cx + pw / 2 - 3.4 * u, base - ph, 3.4 * u, ph);
+  ctx.fillStyle = "#20090b";
+  ctx.beginPath();
+  ctx.moveTo(cx - pw / 2 - 7 * u, base - ph - 2 * u);
+  ctx.quadraticCurveTo(cx, base - ph - 8 * u, cx + pw / 2 + 7 * u, base - ph - 2 * u);
+  ctx.lineTo(cx + pw / 2 + 7 * u, base - ph + 1.6 * u);
+  ctx.quadraticCurveTo(cx, base - ph - 4.4 * u, cx - pw / 2 - 7 * u, base - ph + 1.6 * u);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#1c0708";
+  ctx.fillRect(cx - pw / 2 - 3 * u, base - ph + 5 * u, pw + 6 * u, 2.6 * u);
+  ctx.fillStyle = "#2a0a0c";
+  ctx.fillRect(cx - 1.6 * u, base - ph + 5 * u, 3.2 * u, 12 * u);
+  ctx.fillStyle = "rgba(210,50,56,.55)";
+  ctx.fillRect(cx - pw / 2 - 7 * u, base - ph - 2 * u, pw + 14 * u, 1.2 * u);
+}
+function devDrawCanvas(cv, petals, stars, t, smooth) {
+  var ctx = cv.getContext("2d"); if (!ctx) return;
+  var dpr = (window.devicePixelRatio || 1);
+  var W = cv.width / dpr, H = cv.height / dpr;
+  ctx.save(); ctx.scale(dpr, dpr);
+  var g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#07070c"); g.addColorStop(.55, "#0a0a12"); g.addColorStop(1, "#050507");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (var i = 0; i < stars.length; i++) {
+    var st = stars[i];
+    var al = smooth ? st.a : st.a * (.55 + .45 * Math.sin(t * st.tw + st.ph));
+    ctx.fillStyle = "rgba(255,255,255," + al.toFixed(3) + ")";
+    ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+  }
+  var mx = W * .74, my = H * .27, mr = Math.min(W, H) * .21;
+  var halo = ctx.createRadialGradient(mx, my, mr * .4, mx, my, mr * 2.1);
+  halo.addColorStop(0, "rgba(229,72,77,.20)"); halo.addColorStop(1, "rgba(229,72,77,0)");
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(mx, my, mr * 2.1, 0, Math.PI * 2); ctx.fill();
+  var mg = ctx.createRadialGradient(mx - mr * .25, my - mr * .3, mr * .1, mx, my, mr);
+  mg.addColorStop(0, "#ef5350"); mg.addColorStop(.7, "#d92b2b"); mg.addColorStop(1, "#a81e22");
+  ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.10)"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(mx, my, mr * 1.28, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,.06)";
+  ctx.beginPath(); ctx.arc(mx, my, mr * 1.5, Math.PI * 1.1, Math.PI * 1.8); ctx.stroke();
+  devDrawWaves(ctx, W, H, t, smooth);
+  devDrawTorii(ctx, W, H);
+  for (var j = 0; j < petals.length; j++) devDrawPetal(ctx, petals[j]);
+  ctx.restore();
+}
+function devSizeCanvas() {
+  var cv = $("devdash-cv"); if (!cv) return false;
+  var el = $("devdash"); if (!el) return false;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var w = el.clientWidth, h = el.clientHeight;
+  if (!w || !h) return false;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  }
+  return true;
+}
+function devCanvasTick(ts) {
+  if (!devDashOpen()) { devCvRaf = 0; return; }
+  var cv = $("devdash-cv");
+  var dt = Math.min(.05, (ts - devCvLast) / 1000 || .016); devCvLast = ts;
+  devCvT += dt;
+  var smooth = !!(typeof nxSettings !== "undefined" && nxSettings.smooth);
+  var el = $("devdash");
+  var w = el.clientWidth, h = el.clientHeight;
+  if (cv && w && h) {
+    devPetalStep(devCvPetals, dt, w, h, smooth ? .6 : 1, Math.random);
+    devDrawCanvas(cv, devCvPetals, devCvStars, devCvT, smooth);
+  }
+  devCvRaf = requestAnimationFrame(devCanvasTick);
+}
+function startDevCanvas() {
+  if (!devSizeCanvas()) return;
+  var el = $("devdash");
+  var w = el.clientWidth, h = el.clientHeight;
+  var smooth = !!(typeof nxSettings !== "undefined" && nxSettings.smooth);
+  var count = smooth ? 12 : 26;
+  if (devCvPetals.length !== count) devCvPetals = devPetalInit(count, w, h, Math.random);
+  if (!devCvStars.length) {
+    for (var i = 0; i < 70; i++) devCvStars.push({ x: Math.random() * w, y: Math.random() * h * .6, r: .6 + Math.random() * 1.3, a: .25 + Math.random() * .55, tw: .6 + Math.random() * 1.8, ph: Math.random() * Math.PI * 2 });
+  }
+  devCvT = 0; devCvLast = performance.now();
+  if (devCvRaf) cancelAnimationFrame(devCvRaf);
+  devCvRaf = requestAnimationFrame(devCanvasTick);
+  devDrawCanvas($("devdash-cv"), devCvPetals, devCvStars, 0, smooth);
+}
+function stopDevCanvas() {
+  if (devCvRaf) { cancelAnimationFrame(devCvRaf); devCvRaf = 0; }
+}
+function openDevDash() {
+  var el = $("devdash"); if (!el) return;
+  renderDevDash();
+  el.classList.add("open"); el.setAttribute("aria-hidden", "false");
+  el.scrollTop = 0;
+  startDevCanvas();
+  try { if (!devDashPushed) { history.pushState({ nxPane: "devdash" }, ""); devDashPushed = true; } } catch (e) {}
+}
+function closeDevDash(fromPop) {
+  var el = $("devdash"); if (!el) return;
+  stopDevCanvas();
+  el.classList.remove("open"); el.setAttribute("aria-hidden", "true");
+  if (devDashPushed && !fromPop) { devDashPushed = false; devDashClosing = true; try { history.back(); } catch (e) { devDashClosing = false; } setTimeout(function () { devDashClosing = false; }, 1000); } else devDashPushed = false;
+}
+(function initDevDash() {
+  var b = $("devdash-back"); if (b) { b.innerHTML = I.chevL; b.addEventListener("click", function () { closeDevDash(); }); }
+  var row = $("acc-dev-row"); if (row) row.addEventListener("click", function () { openDevDash(); });
+  window.addEventListener("resize", function () { if (devDashOpen()) devSizeCanvas(); });
+})();
+
 /* ---------------- V35: Pustaka (dulu "Unduhan") ----------------
    Favorit + Artis + Unduhan + Diikuti DIPISAH lewat pemilih di atas.
    Jumlah di header dihitung otomatis dari data (lagu favorit, artis
@@ -5302,9 +5817,50 @@ function favArtists() {
   });
   return out;
 }
-function libCountsText() {
-  return favorites.length + " lagu favorit · " + favArtists().length + " artis favorit · " +
-    downloads.length + " unduhan · " + followed.length + " diikuti";
+var libDetailOpen = false; /* V41.1: Pustaka = daftar tombol; detail hanya saat tombol diketuk */
+var LIB_TITLES = { fav: "Favorit", dl: "Unduhan", artist: "Artis", fol: "Diikuti", sp: "Playlist" };
+function libMenuCounts() {
+  return {
+    fav: favorites.length,
+    dl: downloads.length,
+    artist: favArtists().length,
+    fol: followed.length,
+    sp: (typeof spPlaylists !== "undefined" && spPlaylists) ? spPlaylists.length : 0
+  };
+}
+function libCountLabel(tab, n) {
+  if (tab === "fav") return n + " lagu";
+  if (tab === "dl") return n + " unduhan";
+  if (tab === "artist") return n + " artis";
+  if (tab === "fol") return n + " kreator";
+  return n + " playlist";
+}
+function updateLibMenuCounts() {
+  var c = libMenuCounts();
+  var map = { fav: "lib-cnt-fav", dl: "lib-cnt-dl", artist: "lib-cnt-artist", fol: "lib-cnt-fol", sp: "lib-cnt-sp" };
+  Object.keys(map).forEach(function (k) { var el = $(map[k]); if (el) el.textContent = libCountLabel(k, c[k]); });
+}
+function libDetailCountText() {
+  var c = libMenuCounts();
+  if (libTab === "sp" && typeof spDetailId !== "undefined" && spDetailId) {
+    var pl = spFindPlaylist(spDetailId);
+    return pl ? (spMatchedCount(pl) + " dari " + pl.tracks.length + " lagu ketemu") : "";
+  }
+  return libCountLabel(libTab, c[libTab] || 0);
+}
+function openLibSection(tab) {
+  libTab = tab || "fav";
+  libDetailOpen = true;
+  renderDownloads();
+  window.scrollTo({ top: 0 });
+}
+function closeLibDetail() {
+  /* kalau sedang di dalam detail satu playlist Spotify, kembali dulu ke
+     daftar playlist (bukan langsung ke menu utama) */
+  if (libTab === "sp" && typeof spDetailId !== "undefined" && spDetailId) { spDetailId = null; renderDownloads(); return; }
+  libDetailOpen = false;
+  renderDownloads();
+  window.scrollTo({ top: 0 });
 }
 function buildFollowedRow() {
   var row = document.createElement("div"); row.className = "artistrow";
@@ -5321,9 +5877,17 @@ function buildFollowedRow() {
 }
 function renderDownloads() {
   var box = $("downloads-body"); if (!box) return;
-  var counts = $("lib-counts"); if (counts) counts.textContent = libCountsText();
-  var tabs = document.querySelectorAll("#lib-tabs button");
-  Array.prototype.forEach.call(tabs, function (b) { b.classList.toggle("on", b.getAttribute("data-lib") === libTab); });
+  updateLibMenuCounts();
+  var menu = $("lib-menu"), det = $("lib-detail");
+  if (!libDetailOpen) {
+    if (menu) menu.hidden = false;
+    if (det) det.hidden = true;
+    return;
+  }
+  if (menu) menu.hidden = true;
+  if (det) det.hidden = false;
+  var t = $("lib-detail-title"); if (t) t.textContent = LIB_TITLES[libTab] || "Pustaka";
+  var c = $("lib-detail-count"); if (c) c.textContent = libDetailCountText();
   box.innerHTML = "";
   if (libTab === "fav") {
     if (favorites.length) box.appendChild(renderRows(favorites, false));
@@ -5340,7 +5904,7 @@ function renderDownloads() {
       var cnt = document.createElement("span"); cnt.className = "cnt"; cnt.textContent = a.tracks.length + " lagu"; c.appendChild(cnt);
       c.addEventListener("click", function () {
         if (a.channelId) openChannel(a.channelId, a.name);
-        else playFromList(a.tracks, 0, true);
+        else playFromList(a.tracks, 0, false);
       });
       row.appendChild(c);
     });
@@ -5348,15 +5912,25 @@ function renderDownloads() {
   } else if (libTab === "dl") {
     if (!downloads.length) { box.innerHTML = '<div class="state-box glass-soft"><h3>Belum ada unduhan</h3><p>Lagu yang kamu unduh dari menu titik tiga atau dari layar Sedang Diputar akan tersimpan sebagai file musik di perangkat ini dan muncul di sini.</p></div>'; return; }
     box.appendChild(renderRows(downloads, true));
+  } else if (libTab === "sp") {
+    renderSpotifyTab(box);
   } else { /* Diikuti */
     if (!followed.length) { box.innerHTML = '<p class="libempty">Belum ada kreator yang diikuti. Ketuk nama artis di lagu, lalu pencet Ikuti — kreatornya tersimpan di sini.</p>'; return; }
     box.appendChild(buildFollowedRow());
   }
 }
-/* V35: pemilih tab Pustaka (tombol statik di HTML) */
-document.querySelectorAll("#lib-tabs button").forEach(function (b) {
-  b.addEventListener("click", function () { libTab = b.getAttribute("data-lib") || "fav"; renderDownloads(); });
-});
+/* V41.1: pemilih bagian Pustaka (tombol menu vertikal) + tombol kembali detail */
+(function initLibMenu() {
+  document.querySelectorAll("#lib-menu .lib-menu-row").forEach(function (b) {
+    b.addEventListener("click", function () { openLibSection(b.getAttribute("data-lib") || "fav"); });
+  });
+  var back = $("lib-detail-back");
+  if (back) back.addEventListener("click", function () { closeLibDetail(); });
+  document.querySelectorAll("#lib-menu .lib-menu-ic").forEach(function (el) {
+    var ic = el.getAttribute("data-ic");
+    if (ic && typeof I !== "undefined" && I[ic]) el.innerHTML = I[ic];
+  });
+})();
 
 /* ---------------- player ---------------- */
 $("mini-play").innerHTML = I.play;
@@ -5469,7 +6043,8 @@ function buildMoreList() {
     { id: "more-queue", ic: "queue", lbl: "Antrean", sub: "Kosong" },
     { id: "more-sleep", ic: "clock", lbl: "Waktu tidur", sub: "Mati" },
     { id: "more-fx", ic: "fx", lbl: "FX", sub: "Normal" },
-    { id: "more-win", ic: "window", lbl: "Jendela", sub: "Mati" }
+    { id: "more-win", ic: "window", lbl: "Jendela", sub: "Mati" },
+    { id: "more-poster", ic: "card", lbl: "Buat Poster/Kartu", sub: "" }
   ];
   defs.forEach(function (d) {
     var b = document.createElement("button");
@@ -5484,6 +6059,7 @@ function buildMoreList() {
   $("more-sleep").addEventListener("click", function () { closeMore(); buildSleepList(); showSheetEl($("sleepsheet")); });
   $("more-fx").addEventListener("click", function () { closeMore(); buildFxList(); showSheetEl($("fxsheet")); });
   $("more-win").addEventListener("click", function () { closeMore(); setWinMode(!winMode); });
+  $("more-poster").addEventListener("click", function () { closeMore(); openPosterStudio(); });
 }
 function refreshMoreUI() {
   buildMoreList();
@@ -6066,6 +6642,10 @@ function loadAndPlay() {
   auWatchdog(); /* V19: pastikan audio benar-benar jalan */
   applyFxGains(); /* V10: preset FX tersimpan berlaku untuk lagu Audius */
 }
+/* V41.1: putar lagu TIDAK lagi membuka Now Playing otomatis — semua pemanggil
+   kini mengoper openPlayer=false. NP hanya dibuka manual: ketuk mini player,
+   jendela mengambang, atau Dynamic Island. Parameter openPlayer dipertahankan
+   supaya pemanggil lama tidak rusak. */
 function playFromList(list, idx, openPlayer) {
   queue = list.slice();
   qIndex = idx;
@@ -6119,7 +6699,7 @@ function resolveDeepLink(dl) {
       .catch(function () {
         return ytTrack(dl.id, "Video YouTube", "YouTube", 0);
       })
-      .then(function (t) { playFromList([t], 0, true); return true; });
+      .then(function (t) { playFromList([t], 0, false); return true; });
   }
   /* Audius: ambil data track lewat discovery provider yang sama seperti pencarian */
   return api("/v1/tracks/" + encodeURIComponent(dl.id) + "?app_name=" + APP)
@@ -6127,7 +6707,7 @@ function resolveDeepLink(dl) {
       var raw = res && res.data ? res.data : res;
       var list = cleanTracks([raw]);
       if (!list.length) throw new Error("not found");
-      playFromList([list[0]], 0, true);
+      playFromList([list[0]], 0, false);
       return true;
     });
 }
@@ -6320,10 +6900,43 @@ $("np2-vol").addEventListener("input", function () {
 $("np2-out").addEventListener("click", function () { openOutput(); });
 $("np-menu").addEventListener("click", function () { if (current) openMore(); });
 
+/* V41.1: "Coba Animasi Pemutar" di Pengaturan — buka NP dengan animasi yang
+   sama persis seperti dari mini player (openNP). Kalau belum ada lagu, muat
+   lagu terakhir (riwayat/favorit/katalog) sebagai current TANPA memutar,
+   supaya NP tidak kosong. NP dinaikkan sementara di atas sheet Pengaturan
+   (class test-anim, z 82); tutup NP -> kembali ke Pengaturan. Entri history
+   sendiri supaya tombol back HP menutup NP dulu. */
+var npTestPushed = false, npTestClosing = false;
+function openNpTest() {
+  if (!current) {
+    var demo = (typeof recent !== "undefined" && recent && recent[0]) ||
+      (typeof favorites !== "undefined" && favorites && favorites[0]) ||
+      ((typeof CATALOG !== "undefined" && CATALOG && CATALOG[0]) || null);
+    if (demo) {
+      queue = [demo]; qIndex = 0; current = demo;
+      try { setTrackUI(current); } catch (e) {}
+    }
+  }
+  var np = $("np");
+  if (np) np.classList.add("test-anim");
+  document.body.classList.add("np-test"); /* V41.1: sheet NP tetap di atas NP tes */
+  openNP();
+  try { if (!npTestPushed) { history.pushState({ nxPane: "nptest" }, ""); npTestPushed = true; } } catch (e) {}
+}
 function openNP() { $("np").classList.add("open"); $("np").setAttribute("aria-hidden", "false"); diSetExpanded(false); }
 function closeNP() {
   closeLyrics();
-  $("np").classList.remove("open"); $("np").setAttribute("aria-hidden", "true");
+  var np = $("np");
+  var wasOpen = np.classList.contains("open");
+  np.classList.remove("open"); np.setAttribute("aria-hidden", "true");
+  if (np.classList.contains("test-anim")) {
+    setTimeout(function () { np.classList.remove("test-anim"); document.body.classList.remove("np-test"); }, 420);
+  }
+  if (wasOpen && npTestPushed) {
+    npTestPushed = false; npTestClosing = true;
+    try { history.back(); } catch (e) { npTestClosing = false; }
+    setTimeout(function () { npTestClosing = false; }, 1000);
+  }
   syncIsland(); /* V21: island muncul lagi saat NP ditutup */
   syncMini(); /* V24: miniplayer muncul lagi saat NP ditutup */
 }
@@ -6638,6 +7251,10 @@ window.addEventListener("popstate", function () {
   if (csSettingsOpen()) { closeCsSettings(true); return; }
   if (kamuAccClosing) { kamuAccClosing = false; return; } /* V35: back dari tombol kembali dashboard Akun — sudah ditutup */
   if (kamuAccOpen()) { closeKamuAcc(true); return; } /* V35: back HP dari dashboard Akun */
+  if (npTestClosing) { npTestClosing = false; return; } /* V41.1: back dari tombol kembali NP tes — sudah ditutup */
+  if (npTestPushed && $("np").classList.contains("open")) { npTestPushed = false; closeNP(); return; } /* V41.1: back HP dari NP tes */
+  if (devDashClosing) { devDashClosing = false; return; } /* V41.1: back dari tombol kembali Dashboard Pembuat — sudah ditutup */
+  if (devDashOpen()) { closeDevDash(true); return; } /* V41.1: back HP dari Dashboard Pembuat */
   if (accSettingsOpen()) { closeAccSettings(true); return; }
   if (csStudioOpen()) { closeCsStudio(true); return; }
   if (browseOpen()) { closeBrowse(true); return; }
@@ -7058,7 +7675,7 @@ function openSheet(track, ctxList) {
   box.innerHTML = "";
   var acts = [
     { label: "Putar Berikutnya", icon: I.queue, fn: function () {
-        if (!queue.length || !current) { playFromList([track], 0, true); return; }
+        if (!queue.length || !current) { playFromList([track], 0, false); return; }
         queue.splice(qIndex + 1, 0, track);
         refreshQueueUI();
         toast("Ditambahkan setelah lagu ini");
@@ -7073,7 +7690,7 @@ function openSheet(track, ctxList) {
           else { audio.currentTime = 0; if (audio.paused) audio.play(); }
           toast("Dimulai ulang");
         }
-        else { playFromList([track], 0, true); }
+        else { playFromList([track], 0, false); }
       } }
   ];
   acts.forEach(function (a) {
@@ -8678,6 +9295,964 @@ $("ch-tab-learn").addEventListener("click", function () { setChordTab("learn"); 
 $("ch-trans-down").addEventListener("click", function () { chordTranspose(-1); });
 $("ch-trans-up").addEventListener("click", function () { chordTranspose(1); });
 
+/* ============================================================
+   V41: Poster Lagu — editor poster multi-lagu (pengembangan
+   Canvas Kartu V31/V37). Entry: menu titik tiga di Now Playing
+   ("Buat Poster/Kartu"). Minimal 5 lagu, minimal 1 foto latar.
+   Foto bisa digeser + diperbesar (pinch dua jari / slider),
+   kartu lagu bisa digeser bebas, ada preset susunan, Acak desain,
+   rasio, gaya kartu, gaya latar. Ekspor PNG atau video WebM
+   (kartu diam / kartu bergerak). Render ekspor memakai Canvas 2D
+   (reuse rr/wrapText/loadCoverImg/drawCover/downloadCanvas).
+   ============================================================ */
+var PS_RATIOS = { "9:16": { w: 720, h: 1280 }, "1:1": { w: 1080, h: 1080 }, "4:5": { w: 864, h: 1080 }, "16:9": { w: 1280, h: 720 } };
+var PS_PRESETS = ["orbit", "grid", "stack", "fan", "list"];
+var PS_PRESET_NAMES = { orbit: "Orbit", grid: "Grid", stack: "Tumpuk", fan: "Kipas", list: "Daftar" };
+var PS_MIN_TRACKS = 5, PS_MAX_TRACKS = 10;
+var ps = null; /* state editor aktif */
+var psCoverCache = {}; /* trackId -> Image|null (sampul untuk ekspor) */
+var psBgPointers = {}; /* pointerId -> {x,y} (drag latar + pinch) */
+var psPinchStart = null; /* {d, scale} saat pinch dimulai */
+var psCardDrag = null; /* {id, sx, sy, ox, oy} saat kartu digeser */
+
+function psRatioSize(r) { return PS_RATIOS[r] || PS_RATIOS["9:16"]; }
+function psNewState() {
+  return { tracks: [], bg: null, bgX: 0, bgY: 0, bgScale: 1, ratio: "9:16", preset: "orbit", cardStyle: "glass", bgStyle: "photo", pos: {} };
+}
+/* Posisi kartu (fraksi 0..1 dari lebar/tinggi panggung, titik tengah
+   kartu) — fungsi murni, dipakai mock test. */
+function psPresetPositions(preset, n) {
+  var out = [], i;
+  if (preset === "grid") {
+    var cols = n <= 4 ? 2 : 3, rows = Math.ceil(n / cols);
+    for (i = 0; i < n; i++) {
+      out.push({
+        x: 0.5 + ((i % cols) - (cols - 1) / 2) * 0.30,
+        y: 0.5 + ((Math.floor(i / cols)) - (rows - 1) / 2) * 0.22
+      });
+    }
+  } else if (preset === "stack") {
+    for (i = 0; i < n; i++) out.push({ x: 0.5 + (i - (n - 1) / 2) * 0.07, y: 0.5 + (i - (n - 1) / 2) * 0.09 });
+  } else if (preset === "fan") {
+    var stepF = Math.min(0.16, 0.8 / Math.max(1, n - 1));
+    for (i = 0; i < n; i++) out.push({ x: 0.5 + (i - (n - 1) / 2) * stepF, y: 0.82 - Math.abs(i - (n - 1) / 2) * 0.06 });
+  } else if (preset === "list") {
+    var stepL = Math.min(0.13, 0.8 / Math.max(1, n - 1));
+    for (i = 0; i < n; i++) out.push({ x: 0.5, y: 0.5 + (i - (n - 1) / 2) * stepL });
+  } else { /* orbit */
+    for (i = 0; i < n; i++) {
+      var a = -Math.PI / 2 + (i / n) * Math.PI * 2;
+      out.push({ x: 0.5 + Math.cos(a) * 0.30, y: 0.5 + Math.sin(a) * 0.32 });
+    }
+  }
+  return out;
+}
+function psApplyPreset(preset) {
+  if (!ps) return;
+  ps.preset = preset;
+  var pos = psPresetPositions(preset, ps.tracks.length);
+  ps.tracks.forEach(function (t, i) { ps.pos[t.id] = pos[i]; });
+}
+function psValidateState(st) {
+  if (!st) return { ok: false, why: "no-state" };
+  if (!st.tracks || st.tracks.length < PS_MIN_TRACKS) return { ok: false, why: "tracks", have: st.tracks ? st.tracks.length : 0 };
+  if (!st.bg) return { ok: false, why: "bg" };
+  return { ok: true };
+}
+function psArtUrl(t) {
+  if (!t) return null;
+  if (t.thumb) return t.thumb;
+  if (t.artwork) {
+    if (typeof t.artwork === "string") return t.artwork;
+    return t.artwork["150x150"] || t.artwork["480x480"] || t.artwork["1000x1000"] || null;
+  }
+  return null;
+}
+function psPreloadCover(tr) {
+  var url = psArtUrl(tr);
+  if (!url) return Promise.resolve(null);
+  if (psCoverCache[tr.id] !== undefined) return Promise.resolve(psCoverCache[tr.id]);
+  return loadCoverImg(url).then(function (im) { psCoverCache[tr.id] = im; return im; });
+}
+function psAddTrack(tr, silent) {
+  if (!ps || !tr || !tr.id) return false;
+  if (ps.tracks.some(function (t) { return t.id === tr.id; })) return false;
+  if (ps.tracks.length >= PS_MAX_TRACKS) { if (!silent) toast("Maksimal " + PS_MAX_TRACKS + " lagu per poster."); return false; }
+  ps.tracks.push(slimTrack(tr));
+  psApplyPreset(ps.preset);
+  psPreloadCover(tr);
+  if (!silent) { psRender(); psRenderSel(); }
+  return true;
+}
+function psRemoveTrack(id) {
+  if (!ps) return;
+  ps.tracks = ps.tracks.filter(function (t) { return t.id !== id; });
+  delete ps.pos[id];
+  psApplyPreset(ps.preset);
+  psRender(); psRenderSel();
+}
+function psSearchPool(q) {
+  var pool = [], seen = {};
+  function push(t) { if (t && t.id && !seen[t.id]) { seen[t.id] = 1; pool.push(t); } }
+  favorites.forEach(push);
+  recent.forEach(push);
+  if (q && q.trim().length >= 2) {
+    try { catalogSearchAll(q.trim()).forEach(push); } catch (e) {}
+  }
+  if (q && q.trim()) {
+    var words = normRankText(q).split(/\s+/).filter(Boolean);
+    pool = pool.filter(function (t) {
+      var hay = normRankText((t.title || "") + " " + ((t.user && t.user.name) || ""));
+      return words.every(function (w) { return hay.indexOf(w) !== -1; });
+    });
+  }
+  return pool.slice(0, 12);
+}
+function psRenderCount() {
+  var c = $("ps-count");
+  if (!c || !ps) return;
+  c.innerHTML = "<b>" + ps.tracks.length + "</b>/" + PS_MIN_TRACKS + " lagu · " + (ps.bg ? "<b>1</b>/1 foto latar" : "<b>0</b>/1 foto latar") +
+    (ps.tracks.length < PS_MIN_TRACKS ? " — pilih minimal " + PS_MIN_TRACKS + " lagu untuk ekspor." : ps.bg ? " — siap diekspor." : " — pasang foto latar untuk ekspor.");
+}
+function psRenderBg() {
+  var bg = $("ps-bg"), em = $("ps-bg-empty");
+  if (!bg || !ps) return;
+  if (ps.bg && ps.bg.url) {
+    bg.style.backgroundImage = 'url("' + ps.bg.url.replace(/"/g, "") + '")';
+    bg.style.backgroundSize = "cover";
+    var st = $("ps-stage");
+    var w = st ? st.clientWidth : 300, h = st ? st.clientHeight : 500;
+    bg.style.transform = "translate(" + (ps.bgX * w) + "px," + (ps.bgY * h) + "px) scale(" + ps.bgScale + ")";
+    if (em) em.style.display = "none";
+  } else {
+    bg.style.backgroundImage = "";
+    bg.style.transform = "";
+    if (em) em.style.display = "";
+  }
+  var zv = $("ps-zoom-v");
+  if (zv) zv.textContent = Math.round(ps.bgScale * 100) + "%";
+  var zr = $("ps-zoom");
+  if (zr) zr.value = Math.round(ps.bgScale * 100);
+}
+function psRender() {
+  if (!ps) return;
+  var stage = $("ps-stage");
+  if (stage) stage.className = "ps-stage r-" + ps.ratio.replace(":", "");
+  psRenderBg();
+  var layer = $("ps-cards");
+  if (!layer) return;
+  layer.innerHTML = "";
+  ps.tracks.forEach(function (tr) {
+    var p = ps.pos[tr.id] || { x: 0.5, y: 0.5 };
+    var card = document.createElement("div");
+    card.className = "ps-card st-" + ps.cardStyle;
+    card.style.left = (p.x * 100) + "%";
+    card.style.top = (p.y * 100) + "%";
+    card.setAttribute("data-tid", tr.id);
+    var art = document.createElement("div"); art.className = "art";
+    var au = psArtUrl(tr);
+    if (au) art.style.backgroundImage = 'url("' + au.replace(/"/g, "") + '")';
+    else art.textContent = initials((tr.user && tr.user.name) || tr.title || "?");
+    var meta = document.createElement("div"); meta.className = "pc-meta";
+    var t = document.createElement("div"); t.className = "pc-t"; t.textContent = tr.title || "Video YouTube";
+    var a = document.createElement("div"); a.className = "pc-a"; a.textContent = (tr.user && tr.user.name) || "YouTube";
+    meta.appendChild(t); meta.appendChild(a);
+    var x = document.createElement("button"); x.className = "pc-x"; x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Hapus lagu ini");
+    x.addEventListener("click", function (e) { e.stopPropagation(); psRemoveTrack(tr.id); });
+    card.appendChild(art); card.appendChild(meta); card.appendChild(x);
+    card.addEventListener("pointerdown", function (e) { psCardDown(e, tr.id, card); });
+    layer.appendChild(card);
+  });
+  psRenderCount();
+}
+function psRenderSel() {
+  var box = $("ps-sel");
+  if (!box || !ps) return;
+  box.innerHTML = "";
+  ps.tracks.forEach(function (tr) {
+    var row = document.createElement("div"); row.className = "ps-selrow";
+    var art = document.createElement("div"); art.className = "art";
+    var au = psArtUrl(tr);
+    if (au) art.style.backgroundImage = 'url("' + au.replace(/"/g, "") + '")';
+    var meta = document.createElement("div"); meta.className = "ss-meta";
+    var b = document.createElement("b"); b.textContent = tr.title || "Video YouTube";
+    var s = document.createElement("span"); s.textContent = (tr.user && tr.user.name) || "YouTube";
+    meta.appendChild(b); meta.appendChild(s);
+    var rm = document.createElement("button"); rm.className = "rm"; rm.type = "button"; rm.textContent = "×"; rm.setAttribute("aria-label", "Hapus");
+    rm.addEventListener("click", function () { psRemoveTrack(tr.id); });
+    row.appendChild(art); row.appendChild(meta); row.appendChild(rm);
+    box.appendChild(row);
+  });
+}
+function psRenderResults(q) {
+  var box = $("ps-results");
+  if (!box || !ps) return;
+  box.innerHTML = "";
+  /* Tanpa kata kunci: tampilkan favorit + riwayat supaya langsung bisa dipilih. */
+  psSearchPool(q || "").forEach(function (t) {
+    var picked = ps.tracks.some(function (x) { return x.id === t.id; });
+    var b = document.createElement("button"); b.className = "ps-res"; b.type = "button";
+    var art = document.createElement("div"); art.className = "art";
+    var au = psArtUrl(t);
+    if (au) art.style.backgroundImage = 'url("' + au.replace(/"/g, "") + '")';
+    var meta = document.createElement("div"); meta.className = "rs-meta";
+    var bb = document.createElement("b"); bb.textContent = t.title || "Video YouTube";
+    var ss = document.createElement("span"); ss.textContent = (t.user && t.user.name) || "YouTube";
+    meta.appendChild(bb); meta.appendChild(ss);
+    var add = document.createElement("span"); add.className = "add"; add.textContent = picked ? "✓" : "+";
+    b.appendChild(art); b.appendChild(meta); b.appendChild(add);
+    b.addEventListener("click", function () {
+      if (picked) { psRemoveTrack(t.id); } else if (psAddTrack(t)) { psRender(); psRenderSel(); psRenderResults($("ps-search").value); }
+    });
+    box.appendChild(b);
+  });
+}
+/* ---------- drag kartu + geser/pinch latar ---------- */
+function psCardDown(e, id, card) {
+  if (!ps) return;
+  if (e.target && e.target.closest && e.target.closest(".pc-x")) return;
+  e.preventDefault(); e.stopPropagation();
+  var stage = $("ps-stage"); if (!stage) return;
+  var r = stage.getBoundingClientRect();
+  var p = ps.pos[id] || { x: 0.5, y: 0.5 };
+  psCardDrag = { id: id, sx: e.clientX, sy: e.clientY, ox: p.x, oy: p.y, w: r.width, h: r.height };
+  try { card.setPointerCapture(e.pointerId); } catch (err) {}
+  function mv(ev) {
+    if (!psCardDrag) return;
+    var nx = psCardDrag.ox + (ev.clientX - psCardDrag.sx) / psCardDrag.w;
+    var ny = psCardDrag.oy + (ev.clientY - psCardDrag.sy) / psCardDrag.h;
+    ps.pos[id] = { x: Math.max(0.1, Math.min(0.9, nx)), y: Math.max(0.07, Math.min(0.93, ny)) };
+    card.style.left = (ps.pos[id].x * 100) + "%";
+    card.style.top = (ps.pos[id].y * 100) + "%";
+  }
+  function up() {
+    psCardDrag = null;
+    card.removeEventListener("pointermove", mv);
+    card.removeEventListener("pointerup", up);
+    card.removeEventListener("pointercancel", up);
+  }
+  card.addEventListener("pointermove", mv);
+  card.addEventListener("pointerup", up);
+  card.addEventListener("pointercancel", up);
+}
+function psStagePointers() {
+  var stage = $("ps-stage"); if (!stage) return;
+  stage.addEventListener("pointerdown", function (e) {
+    if (!ps || !ps.bg) return;
+    if (e.target.closest(".ps-card")) return;
+    e.preventDefault();
+    psBgPointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+    var ids = Object.keys(psBgPointers);
+    if (ids.length === 2) {
+      var a = psBgPointers[ids[0]], b = psBgPointers[ids[1]];
+      psPinchStart = { d: Math.hypot(a.x - b.x, a.y - b.y), scale: ps.bgScale, x: ps.bgX, y: ps.bgY };
+    } else {
+      psPinchStart = null;
+      stage._psPan = { sx: e.clientX, sy: e.clientY, ox: ps.bgX, oy: ps.bgY, w: stage.clientWidth, h: stage.clientHeight };
+    }
+  });
+  stage.addEventListener("pointermove", function (e) {
+    if (!ps || !ps.bg || !psBgPointers[e.pointerId]) return;
+    psBgPointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(psBgPointers);
+    if (ids.length === 2 && psPinchStart) {
+      var a = psBgPointers[ids[0]], b = psBgPointers[ids[1]];
+      var d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (psPinchStart.d > 0) ps.bgScale = Math.max(1, Math.min(2.5, psPinchStart.scale * d / psPinchStart.d));
+      psRenderBg();
+      return;
+    }
+    var pan = stage._psPan;
+    if (pan) {
+      ps.bgX = Math.max(-0.4, Math.min(0.4, pan.ox + (e.clientX - pan.sx) / pan.w));
+      ps.bgY = Math.max(-0.4, Math.min(0.4, pan.oy + (e.clientY - pan.sy) / pan.h));
+      psRenderBg();
+    }
+  });
+  function endPt(e) {
+    delete psBgPointers[e.pointerId];
+    if (Object.keys(psBgPointers).length < 2) psPinchStart = null;
+    if (!Object.keys(psBgPointers).length) stage._psPan = null;
+  }
+  stage.addEventListener("pointerup", endPt);
+  stage.addEventListener("pointercancel", endPt);
+}
+/* ---------- gambar latar ---------- */
+function psSetBg(url, img) {
+  if (!ps) return;
+  ps.bg = { url: url, img: img || null, w: img ? img.naturalWidth : 0, h: img ? img.naturalHeight : 0 };
+  ps.bgX = 0; ps.bgY = 0;
+  if (ps.bgScale < 1) ps.bgScale = 1;
+  psRenderBg(); psRenderCount();
+}
+function psBgFromFile(file) {
+  if (!file) return;
+  var rd = new FileReader();
+  rd.onload = function () {
+    var im = new Image();
+    im.onload = function () { psSetBg(String(rd.result), im); toast("Foto latar dipasang — seret untuk mengatur posisinya."); };
+    im.onerror = function () { toast("Foto tidak bisa dibaca. Coba foto lain ya."); };
+    im.src = String(rd.result);
+  };
+  rd.onerror = function () { toast("Foto tidak bisa dibaca. Coba foto lain ya."); };
+  rd.readAsDataURL(file);
+}
+function psBgFromCover() {
+  if (!current) { toast("Putar lagu dulu untuk memakai sampulnya."); return; }
+  var cands = [];
+  try { cands = artCandidates(current, "600x600") || []; } catch (e) { cands = []; }
+  var url = cands[0] || psArtUrl(current);
+  if (!url) { toast("Lagu ini tidak punya sampul."); return; }
+  loadCoverImg(url).then(function (im) {
+    if (!im) { toast("Sampul ini tidak bisa dipakai sebagai latar (terkunci). Unggah foto saja ya."); return; }
+    /* Validasi CORS: gambar lintas domain yang tidak mengizinkan
+       cross-origin akan merusak ekspor canvas — cek dulu. */
+    try {
+      var t = document.createElement("canvas"); t.width = 1; t.height = 1;
+      var cx = t.getContext("2d"); cx.drawImage(im, 0, 0, 1, 1); t.toDataURL("image/png");
+    } catch (e) { toast("Sampul ini tidak bisa dipakai sebagai latar (terkunci). Unggah foto saja ya."); return; }
+    psSetBg(url, im);
+    toast("Sampul lagu dipakai sebagai latar.");
+  });
+}
+/* ---------- render ekspor (Canvas 2D) ---------- */
+function psEllipsize(ctx, text, maxW) {
+  var s = String(text || "");
+  if (ctx.measureText(s).width <= maxW) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > maxW) s = s.slice(0, -1);
+  return s + "…";
+}
+function psDrawPoster(cv, t01) {
+  var size = psRatioSize(ps.ratio), W = size.w, H = size.h;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  var ctx = cv.getContext("2d");
+  var img = ps.bg && ps.bg.img;
+  var animScale = 1;
+  if (t01 != null) animScale = 1 + 0.04 * Math.sin(t01 * Math.PI);
+  if (ps.bgStyle === "dark" || !img) {
+    ctx.fillStyle = "#101014"; ctx.fillRect(0, 0, W, H);
+  } else if (ps.bgStyle === "grad") {
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#2b2b5e"); g.addColorStop(0.55, "#10101a"); g.addColorStop(1, "#5e2b4a");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (img) { ctx.save(); ctx.globalAlpha = 0.28; psDrawBgImg(ctx, img, W, H, animScale); ctx.restore(); }
+  } else {
+    psDrawBgImg(ctx, img, W, H, animScale);
+    if (ps.bgStyle === "blur") {
+      ctx.save(); ctx.filter = "blur(" + Math.round(W * 0.018) + "px)";
+      psDrawBgImg(ctx, img, W, H, animScale); ctx.restore();
+    }
+    ctx.fillStyle = "rgba(0,0,0,0.16)"; ctx.fillRect(0, 0, W, H);
+  }
+  /* kartu */
+  var cw = Math.round(W * 0.62);
+  var ch = Math.max(64, Math.min(110, Math.round(W * 0.075)));
+  ps.tracks.forEach(function (tr, i) {
+    var p = ps.pos[tr.id] || { x: 0.5, y: 0.5 };
+    var cx = p.x * W, cy = p.y * H;
+    if (t01 != null) {
+      cy += Math.sin(t01 * Math.PI * 2 + i * 1.3) * H * 0.012;
+      cx += Math.cos(t01 * Math.PI * 2 + i * 0.9) * W * 0.008;
+    }
+    var x = Math.round(cx - cw / 2), y = Math.round(cy - ch / 2);
+    var dark = ps.cardStyle === "solid";
+    if (ps.cardStyle === "glass") {
+      ctx.save(); rr(ctx, x, y, cw, ch, 22); ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fill();
+      ctx.shadowColor = "rgba(0,0,0,0.3)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6; ctx.fill(); ctx.restore();
+    } else if (ps.cardStyle === "solid") {
+      ctx.save(); rr(ctx, x, y, cw, ch, 22); ctx.fillStyle = "#17171a"; ctx.fill();
+      ctx.shadowColor = "rgba(0,0,0,0.4)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6; ctx.fill(); ctx.restore();
+    }
+    var cs = ch - 16, cover = psCoverCache[tr.id] || null;
+    var tx = x + 8, ty = y + 8;
+    if (ps.cardStyle === "min") { tx = x + 4; }
+    drawCover(ctx, cover, initials((tr.user && tr.user.name) || tr.title || "?"), tx, ty, cs, ps.cardStyle !== "glass");
+    var txtX = tx + cs + 12, txtW = x + cw - 12 - txtX;
+    var title = tr.title || "Video YouTube", artist = (tr.user && tr.user.name) || "YouTube";
+    ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    if (ps.cardStyle === "min") { ctx.shadowColor = "rgba(0,0,0,0.75)"; ctx.shadowBlur = 6; }
+    ctx.fillStyle = ps.cardStyle === "glass" ? "#17171a" : "#ffffff";
+    ctx.font = "700 " + Math.round(ch * 0.30) + "px -apple-system, 'SF Pro Display', 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(psEllipsize(ctx, title, txtW), txtX, y + ch * 0.38);
+    ctx.font = "400 " + Math.round(ch * 0.235) + "px -apple-system, 'SF Pro Display', 'Segoe UI', Arial, sans-serif";
+    ctx.globalAlpha = 0.78;
+    ctx.fillText(psEllipsize(ctx, artist, txtW), txtX, y + ch * 0.70);
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+  });
+  /* watermark */
+  ctx.save();
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  ctx.font = "700 " + Math.round(W * 0.028) + "px -apple-system, 'SF Pro Display', 'Segoe UI', Arial, sans-serif";
+  ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 6;
+  ctx.fillText("Noctonyx", W / 2, H - Math.round(H * 0.025));
+  ctx.restore();
+  return cv;
+}
+function psDrawBgImg(ctx, img, W, H, animScale) {
+  var iw = img.naturalWidth || img.width || 1, ih = img.naturalHeight || img.height || 1;
+  var s = Math.max(W / iw, H / ih) * ps.bgScale * (animScale || 1);
+  var dw = iw * s, dh = ih * s;
+  var dx = (W - dw) / 2 + ps.bgX * W, dy = (H - dh) / 2 + ps.bgY * H;
+  ctx.drawImage(img, dx, dy, dw, dh);
+}
+/* ---------- ekspor ---------- */
+function psExportPNG() {
+  var v = psValidateState(ps);
+  if (!v.ok) { toast(v.why === "tracks" ? "Pilih minimal " + PS_MIN_TRACKS + " lagu dulu (" + (v.have || 0) + "/" + PS_MIN_TRACKS + ")." : "Pasang minimal 1 foto latar dulu."); return; }
+  var jobs = ps.tracks.map(psPreloadCover);
+  Promise.all(jobs).then(function () {
+    var cv = document.createElement("canvas");
+    psDrawPoster(cv, null);
+    return downloadCanvas(cv, "noctonyx-poster.png");
+  }).then(function () { toast("Poster tersimpan sebagai foto."); })
+  .catch(function () { toast("Gagal menyimpan poster. Coba lagi ya."); });
+}
+function psExportVideo(animated) {
+  var v = psValidateState(ps);
+  if (!v.ok) { toast(v.why === "tracks" ? "Pilih minimal " + PS_MIN_TRACKS + " lagu dulu (" + (v.have || 0) + "/" + PS_MIN_TRACKS + ")." : "Pasang minimal 1 foto latar dulu."); return; }
+  if (!("MediaRecorder" in window) || !document.createElement("canvas").captureStream) {
+    toast("Perangkat ini tidak bisa merekam video. Coba Simpan Foto saja.");
+    return;
+  }
+  var jobs = ps.tracks.map(psPreloadCover);
+  Promise.all(jobs).then(function () {
+    var cv = document.createElement("canvas");
+    psDrawPoster(cv, animated ? 0 : null);
+    var stream = cv.captureStream(30);
+    var rec;
+    try { rec = new MediaRecorder(stream, { mimeType: "video/webm", videoBitsPerSecond: 5000000 }); }
+    catch (e) { toast("Perangkat ini tidak bisa merekam video. Coba Simpan Foto saja."); return; }
+    var chunks = [];
+    rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = function () {
+      try {
+        var blob = new Blob(chunks, { type: "video/webm" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = "noctonyx-poster.webm";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        toast("Video poster tersimpan.");
+      } catch (e) { toast("Gagal menyimpan video poster."); }
+    };
+    var dur = animated ? 5000 : 3000, t0 = Date.now();
+    rec.start(200);
+    toast(animated ? "Merekam video poster (kartu bergerak)…" : "Merekam video poster (kartu diam)…");
+    if (animated) {
+      (function frame() {
+        var el = (Date.now() - t0) / dur;
+        if (el >= 1) { try { rec.stop(); } catch (e) {} return; }
+        psDrawPoster(cv, el);
+        requestAnimationFrame(frame);
+      })();
+    } else {
+      setTimeout(function () { try { rec.stop(); } catch (e) {} }, dur);
+    }
+  }).catch(function () { toast("Gagal menyiapkan video poster. Coba lagi ya."); });
+}
+/* ---------- buka/tutup + wiring ---------- */
+function openPosterStudio() {
+  if (!ps) ps = psNewState();
+  var st = $("posterstudio");
+  if (!st) return;
+  if (current) psAddTrack(current, true);
+  st.classList.add("open");
+  st.setAttribute("aria-hidden", "false");
+  psRender(); psRenderSel();
+  psRenderResults($("ps-search") ? $("ps-search").value : "");
+  var st2 = $("ps-stage");
+  if (st2) st2.scrollIntoView({ block: "start" });
+}
+function closePosterStudio() {
+  var st = $("posterstudio");
+  if (!st) return;
+  st.classList.remove("open");
+  st.setAttribute("aria-hidden", "true");
+}
+(function psInit() {
+  var b = $("ps-back"), c = $("ps-close");
+  if (b) b.innerHTML = I.chevL || "";
+  if (c) c.innerHTML = I.x || "";
+  if (b) b.addEventListener("click", closePosterStudio);
+  if (c) c.addEventListener("click", closePosterStudio);
+  var pre = $("ps-presets");
+  if (pre) {
+    PS_PRESETS.forEach(function (p) {
+      var btn = document.createElement("button");
+      btn.className = "ps-chip" + (p === "orbit" ? " on" : "");
+      btn.type = "button"; btn.textContent = PS_PRESET_NAMES[p]; btn.setAttribute("data-preset", p);
+      btn.addEventListener("click", function () {
+        if (!ps) return;
+        psApplyPreset(p); psRender();
+        Array.prototype.forEach.call(pre.children, function (x) { x.classList.toggle("on", x.getAttribute("data-preset") === p); });
+      });
+      pre.appendChild(btn);
+    });
+  }
+  var rnd = $("ps-random");
+  if (rnd) rnd.addEventListener("click", function () {
+    if (!ps) return;
+    var p = PS_PRESETS[Math.floor(Math.random() * PS_PRESETS.length)];
+    var cs = ["glass", "solid", "min"][Math.floor(Math.random() * 3)];
+    var bs = ["photo", "blur", "grad", "dark"][Math.floor(Math.random() * 4)];
+    ps.cardStyle = cs; ps.bgStyle = bs;
+    psApplyPreset(p);
+    ps.tracks.forEach(function (t) {
+      var pos = ps.pos[t.id];
+      if (pos) { pos.x = Math.max(0.12, Math.min(0.88, pos.x + (Math.random() - 0.5) * 0.08)); pos.y = Math.max(0.1, Math.min(0.9, pos.y + (Math.random() - 0.5) * 0.08)); }
+    });
+    psSyncSegs(); psRender();
+    if (pre) Array.prototype.forEach.call(pre.children, function (x) { x.classList.toggle("on", x.getAttribute("data-preset") === p); });
+    toast("Desain diacak: " + PS_PRESET_NAMES[p] + ".");
+  });
+  function segWire(id, attr, fn) {
+    var box = $(id);
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll("button"), function (btn) {
+      btn.addEventListener("click", function () {
+        if (!ps) return;
+        fn(btn.getAttribute(attr));
+        Array.prototype.forEach.call(box.querySelectorAll("button"), function (x) { x.classList.toggle("on", x === btn); });
+        psRender();
+      });
+    });
+  }
+  segWire("ps-ratios", "data-ratio", function (v) { ps.ratio = v; });
+  segWire("ps-cardstyles", "data-cs", function (v) { ps.cardStyle = v; });
+  segWire("ps-bgstyles", "data-bs", function (v) { ps.bgStyle = v; });
+  var si = $("ps-search");
+  if (si) si.addEventListener("input", function () { psRenderResults(si.value); });
+  var ac = $("ps-add-current");
+  if (ac) ac.addEventListener("click", function () {
+    if (!current) { toast("Putar lagu dulu, baru tambah ke poster."); return; }
+    if (psAddTrack(current)) { psRender(); psRenderSel(); toast("Lagu ini ditambahkan ke poster."); }
+    else toast("Lagu ini sudah ada di poster.");
+  });
+  var ap = $("ps-add-photo");
+  if (ap) ap.addEventListener("click", function () { var f = $("ps-file"); if (f) f.click(); });
+  var fl = $("ps-file");
+  if (fl) fl.addEventListener("change", function () { if (fl.files && fl.files[0]) psBgFromFile(fl.files[0]); fl.value = ""; });
+  var uc = $("ps-use-cover");
+  if (uc) uc.addEventListener("click", psBgFromCover);
+  var zm = $("ps-zoom");
+  if (zm) zm.addEventListener("input", function () {
+    if (!ps) return;
+    ps.bgScale = Math.max(1, Math.min(2.5, parseInt(zm.value, 10) / 100));
+    psRenderBg();
+  });
+  var sp1 = $("ps-save-png");
+  if (sp1) sp1.addEventListener("click", psExportPNG);
+  var sp2 = $("ps-save-vid");
+  if (sp2) sp2.addEventListener("click", function () { psExportVideo(false); });
+  var sp3 = $("ps-save-vid-anim");
+  if (sp3) sp3.addEventListener("click", function () { psExportVideo(true); });
+  psStagePointers();
+})();
+function psSyncSegs() {
+  if (!ps) return;
+  function sync(id, attr, val) {
+    var box = $(id); if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll("button"), function (x) { x.classList.toggle("on", x.getAttribute(attr) === val); });
+  }
+  sync("ps-ratios", "data-ratio", ps.ratio);
+  sync("ps-cardstyles", "data-cs", ps.cardStyle);
+  sync("ps-bgstyles", "data-bs", ps.bgStyle);
+}
+
+/* ============================================================
+   V41: Impor Playlist Spotify — Spotify HANYA untuk daftar
+   lagu; audio tetap dari YouTube. Alur: tempel tautan playlist
+   -> /api/spotify-playlist (API resmi kalau SPOTIFY_CLIENT_ID /
+   SPOTIFY_CLIENT_SECRET dipasang, kalau belum: baca halaman
+   publik Spotify) -> tiap lagu dicocokkan dulu ke catalog.json
+   lokal (GRATIS, tanpa API call). Lagu yang belum ketemu bisa
+   dicari di YouTube per lagu, atau "cari semua" dengan batas
+   MAKS 10 pencarian per klik (1 pencarian = 100 unit kuota
+   YouTube — 1 playlist 50 lagu kalau dicari semua = 5.000 unit,
+   setengah kuota harian). Playlist tersimpan lokal
+   (nx_spotifyPlaylists) dan tampil di Pustaka > Playlist.
+   ============================================================ */
+var SP_YT_SEARCH_LIMIT = 10; /* maks pencarian YouTube per klik "cari semua" */
+var spPlaylists = store.get("spotifyPlaylists", []);
+if (!Array.isArray(spPlaylists)) spPlaylists = [];
+var spDetailId = null; /* playlist Spotify yang sedang dibuka di Pustaka */
+var spSearching = false;
+var spImporting = false;
+
+function spParsePlaylistId(input) {
+  var s = String(input || "").trim();
+  var m = s.match(/open\.spotify\.com\/playlist\/([A-Za-z0-9]{22})/);
+  if (m) return m[1];
+  m = s.match(/spotify:playlist:([A-Za-z0-9]{22})/);
+  if (m) return m[1];
+  m = s.match(/^([A-Za-z0-9]{22})$/);
+  if (m) return m[1];
+  return null;
+}
+/* Judul Spotify dibersihkan dulu sebelum dicocokkan: buang isi
+   kurung/siku "(feat. …)", "[From …]", dan kata penanda versi
+   (original/remaster/deluxe/dll). AWAS: akhiran " - …" HANYA
+   dibuang kalau isinya penanda versi — judul katalog sering
+   berbentuk "ARTIS - JUDUL" (mis. "FIERSA BESARI - CELENGAN
+   RINDU") dan membuangnya akan menghancurkan kecocokan. */
+var SP_VERSION_WORDS = ["original", "remaster", "remastered", "deluxe", "explicit", "version", "single", "anniversary", "edition"];
+function spCleanTitle(title) {
+  var t = String(title || "").replace(/\([^)]*\)/g, " ").replace(/\[[^\]]*\]/g, " ");
+  var m = t.match(/\s+[-–—]\s+(.+)$/);
+  if (m && SP_VERSION_WORDS.some(function (w) { return m[1].toLowerCase().indexOf(w) !== -1 || /^\d{4}$/.test(m[1].trim()); })) {
+    t = t.slice(0, t.lastIndexOf(m[0]));
+  }
+  var out = normRankText(t);
+  return out.split(/\s+/).filter(function (w) { return SP_VERSION_WORDS.indexOf(w) === -1; }).join(" ");
+}
+function spTokens(s) { return spCleanTitle(s).split(/\s+/).filter(Boolean); }
+/* Skor kecocokan lagu Spotify vs lagu katalog (murni, dipakai mock):
+   overlap token judul + overlap token artis + apakah judul Spotify
+   (minimal 2 kata) muncul utuh sebagai frasa di judul katalog.
+   Frasa ini penting: judul 1 kata ("nothing", "Loser") atau 2 kata
+   umum ("Go Easy") mudah cocok ke lagu yang SALAH hanya karena
+   katanya ada — frasa membedakan "Go Easy" (bukan "Easy Come
+   Easy Go") dari "Celengan Rindu" (memang ada di judul katalog).
+   Aturan terima di spMatchCatalog: judul >= 0,6 DAN (artis cocok
+   ATAU frasa cocok). */
+function spTitlePhrase(title) {
+  var t = spCleanTitle(title);
+  return t.split(/\s+/).filter(Boolean).length >= 2 ? t : "";
+}
+function spMatchScore(spTitle, spArtist, catTitle, catArtist) {
+  var st = spTokens(spTitle), sa = spTokens(spArtist);
+  var ct = spTokens(catTitle), ca = spTokens(catArtist);
+  function overlap(a, b) {
+    if (!a.length || !b.length) return 0;
+    var hit = 0;
+    a.forEach(function (w) { if (b.indexOf(w) !== -1) hit++; });
+    return hit / a.length;
+  }
+  var tScore = overlap(st, ct);
+  var aScore = sa.length ? overlap(sa, ca) : 1;
+  var ph = spTitlePhrase(spTitle);
+  var phrase = !!ph && spCleanTitle(catTitle).indexOf(ph) !== -1;
+  return { title: tScore, artist: aScore, total: tScore * 0.7 + aScore * 0.3, phrase: phrase };
+}
+function spMatchCatalog(title, artist) {
+  if (!CATALOG_LOADED || !CATALOG.length) return null;
+  var t = spCleanTitle(title);
+  if (t.length < 2) return null;
+  /* Cari pakai JUDUL dulu — nama artis Spotify kadang bukan nama
+     artis aslinya (mis. label/distributor "Release"), jadi memaksa
+     semua kata artis ikut cocok akan membuang lagu yang sebenarnya
+     ada. Kalau judul saja tidak ketemu, baru coba judul + artis. */
+  var cands = catalogSearch(t, 10);
+  if (!cands.length) {
+    var q2 = (t + " " + spCleanTitle(artist)).trim();
+    if (q2.length > t.length) cands = catalogSearch(q2, 10);
+  }
+  var best = null, bestScore = 0;
+  cands.forEach(function (c) {
+    var s = spMatchScore(title, artist, c.title, (c.user && c.user.name) || "");
+    if (s.title >= 0.6 && (s.artist > 0 || s.phrase) && s.total > bestScore) { bestScore = s.total; best = c; }
+  });
+  return best;
+}
+function spMatchedCount(pl) {
+  if (!pl || !pl.tracks) return 0;
+  return pl.tracks.filter(function (t) { return !!t.yt; }).length;
+}
+function spFindPlaylist(id) {
+  for (var i = 0; i < spPlaylists.length; i++) if (spPlaylists[i].id === id) return spPlaylists[i];
+  return null;
+}
+function spSavePlaylists() { store.set("spotifyPlaylists", spPlaylists); }
+function spArtHtml(url, cls) {
+  return '<div class="art' + (cls ? " " + cls : "") + '"' + (url ? ' style="background-image:url(\'' + String(url).replace(/'/g, "") + '\')"' : "") + '></div>';
+}
+function spImport() {
+  var input = $("sp-input"), err = $("sp-err"), res = $("sp-result");
+  var id = spParsePlaylistId(input ? input.value : "");
+  if (!id) {
+    if (err) { err.hidden = false; err.textContent = "Tautan playlist tidak dikenali. Tempel tautan https://open.spotify.com/playlist/… atau ID playlist 22 karakter."; }
+    return;
+  }
+  if (err) err.hidden = true;
+  if (spImporting) return;
+  spImporting = true;
+  if (res) res.innerHTML = '<p class="sp-note">Mengambil daftar lagu dari Spotify…</p>';
+  fetch("/api/spotify-playlist?id=" + encodeURIComponent(id))
+    .then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok) throw new Error((j && j.message) || ("HTTP " + r.status));
+        return j;
+      });
+    })
+    .then(function (data) {
+      spImporting = false;
+      if (!data || !Array.isArray(data.tracks) || !data.tracks.length) throw new Error("Playlist ini kosong atau tidak bisa dibaca.");
+      var pl = {
+        id: id,
+        name: (data.playlist && data.playlist.name) || "Playlist Spotify",
+        cover: (data.playlist && data.playlist.cover) || null,
+        owner: (data.playlist && data.playlist.owner) || "",
+        total: (data.playlist && data.playlist.total) || data.tracks.length,
+        source: data.source || "page",
+        partial: !!data.partial,
+        note: data.note || "",
+        tracks: data.tracks.map(function (t) {
+          var m = null;
+          try { m = spMatchCatalog(t.title, t.artist); } catch (e) { m = null; }
+          return {
+            title: t.title, artist: t.artist, album: t.album || "",
+            cover: t.cover || null, dur: t.duration || 0, uri: t.uri || null,
+            yt: m ? slimTrack(m) : null
+          };
+        })
+      };
+      spPlaylists = spPlaylists.filter(function (p) { return p.id !== id; });
+      spPlaylists.unshift(pl);
+      spPlaylists = spPlaylists.slice(0, 20);
+      spSavePlaylists();
+      spRenderResult(pl);
+      try { renderDownloads(); } catch (e) {}
+      toast("Playlist diimpor: " + spMatchedCount(pl) + " dari " + pl.tracks.length + " lagu ketemu di katalog.");
+    })
+    .catch(function (e) {
+      spImporting = false;
+      if (err) { err.hidden = false; err.textContent = "Gagal mengambil playlist: " + (e && e.message ? e.message : "coba lagi sebentar lagi.") + " Pastikan tautannya benar dan playlist-nya publik."; }
+    });
+}
+function spRenderResult(pl) {
+  var res = $("sp-result");
+  if (!res || !pl) return;
+  res.innerHTML = "";
+  var sum = document.createElement("div"); sum.className = "sp-sum";
+  sum.innerHTML = spArtHtml(pl.cover) +
+    "<div><b>" + esc(pl.name) + "</b><span>" + spMatchedCount(pl) + " dari " + pl.tracks.length + " lagu ketemu" +
+    (pl.partial ? " · hanya " + pl.tracks.length + " lagu pertama yang terbaca (dari " + pl.total + ")" : "") + "</span></div>";
+  res.appendChild(sum);
+  if (pl.note) {
+    var nt = document.createElement("p"); nt.className = "sp-note"; nt.textContent = pl.note;
+    res.appendChild(nt);
+  }
+  var miss = pl.tracks.filter(function (t) { return !t.yt; }).length;
+  if (miss > 0) {
+    var warn = document.createElement("p"); warn.className = "sp-note";
+    warn.textContent = miss + " lagu belum ketemu — ketuk \"Cari di YouTube\" di lagunya, atau \"Cari semua\" (maks " + SP_YT_SEARCH_LIMIT + " pencarian sekali klik supaya kuota YouTube tidak habis).";
+    res.appendChild(warn);
+    var all = document.createElement("button"); all.className = "btn ghost"; all.type = "button";
+    all.textContent = "Cari semua yang belum ketemu (maks " + SP_YT_SEARCH_LIMIT + ")";
+    all.style.marginBottom = "10px";
+    all.addEventListener("click", function () { spSearchAllMissing(pl.id); });
+    res.appendChild(all);
+  }
+  pl.tracks.forEach(function (t, idx) {
+    var row = document.createElement("div"); row.className = "sp-row";
+    row.innerHTML = spArtHtml(t.yt ? psArtUrl(t.yt) : t.cover) +
+      "<div class=\"sr-meta\"><b>" + esc(t.title) + "</b><span>" + esc(t.artist) +
+      (t.yt ? " · " + esc(t.yt.title) : "") + "</span></div>";
+    if (t.yt) {
+      var ok = document.createElement("span"); ok.className = "sp-badge ok"; ok.textContent = "Ketemu";
+      row.appendChild(ok);
+      row.addEventListener("click", function () {
+        var list = pl.tracks.filter(function (x) { return !!x.yt; }).map(function (x) { return x.yt; });
+        var at = list.indexOf(t.yt);
+        playFromList(list, at >= 0 ? at : 0, false);
+      });
+    } else {
+      var find = document.createElement("button"); find.className = "sp-badge find"; find.type = "button"; find.textContent = "Cari di YouTube";
+      find.addEventListener("click", function (e) {
+        e.stopPropagation();
+        find.textContent = "Mencari…"; find.disabled = true;
+        spSearchOne(pl.id, idx).then(function () { spRenderResult(spFindPlaylist(pl.id)); try { renderDownloads(); } catch (err) {} });
+      });
+      row.appendChild(find);
+    }
+    res.appendChild(row);
+  });
+  var go = document.createElement("button"); go.className = "btn"; go.type = "button"; go.textContent = "Lihat di Pustaka";
+  go.style.marginTop = "10px";
+  go.addEventListener("click", function () {
+    hideSheets();
+    spDetailId = pl.id;
+    openLibSection("sp");
+    showView("downloads");
+  });
+  res.appendChild(go);
+}
+function spSearchOne(plId, idx) {
+  var pl = spFindPlaylist(plId);
+  if (!pl || !pl.tracks[idx] || pl.tracks[idx].yt) return Promise.resolve(false);
+  var t = pl.tracks[idx];
+  return ytSearch(t.title + " " + t.artist).then(function (tracks) {
+    if (tracks && tracks.length) { t.yt = slimTrack(tracks[0]); spSavePlaylists(); return true; }
+    return false;
+  }).catch(function () { return false; });
+}
+function spSearchAllMissing(plId) {
+  var pl = spFindPlaylist(plId);
+  if (!pl || spSearching) return;
+  var miss = [];
+  pl.tracks.forEach(function (t, i) { if (!t.yt) miss.push(i); });
+  miss = miss.slice(0, SP_YT_SEARCH_LIMIT);
+  if (!miss.length) { toast("Semua lagu sudah ketemu."); return; }
+  spSearching = true;
+  toast("Mencari " + miss.length + " lagu di YouTube (pakai kuota)…");
+  var done = 0, found = 0;
+  function next() {
+    if (done >= miss.length) {
+      spSearching = false;
+      spSavePlaylists();
+      spRenderResult(spFindPlaylist(plId));
+      try { renderDownloads(); } catch (e) {}
+      toast("Selesai: " + found + " dari " + miss.length + " lagu ketemu.");
+      return;
+    }
+    var idx = miss[done++];
+    spSearchOne(plId, idx).then(function (ok) { if (ok) found++; }).catch(function () {})
+      .then(function () { setTimeout(next, 350); });
+  }
+  next();
+}
+function spDeletePlaylist(id) {
+  spPlaylists = spPlaylists.filter(function (p) { return p.id !== id; });
+  if (spDetailId === id) spDetailId = null;
+  spSavePlaylists();
+  renderDownloads();
+  toast("Playlist dihapus dari Pustaka.");
+}
+/* ---------- Pustaka > tab Playlist ---------- */
+function renderSpotifyTab(box) {
+  box.innerHTML = "";
+  var imp = document.createElement("button"); imp.className = "btn"; imp.type = "button";
+  imp.textContent = "Impor Playlist Spotify";
+  imp.style.marginBottom = "12px";
+  imp.addEventListener("click", function () {
+    var r = $("sp-result"); if (r) r.innerHTML = "";
+    var e = $("sp-err"); if (e) e.hidden = true;
+    showSheetEl($("spsheet"));
+  });
+  box.appendChild(imp);
+  var note = document.createElement("p"); note.className = "libempty";
+  note.textContent = "Playlist Spotify diimpor sebagai daftar lagu — lagunya diputar dari YouTube, bukan dari Spotify.";
+  box.appendChild(note);
+  if (spDetailId) { renderSpotifyDetail(box, spFindPlaylist(spDetailId)); return; }
+  if (!spPlaylists.length) {
+    var em = document.createElement("p"); em.className = "libempty";
+    em.textContent = "Belum ada playlist Spotify yang diimpor. Tempel tautan playlist Spotify untuk mulai.";
+    box.appendChild(em);
+    return;
+  }
+  spPlaylists.forEach(function (pl) {
+    var card = document.createElement("button"); card.className = "sp-plcard"; card.type = "button";
+    card.innerHTML = spArtHtml(pl.cover) +
+      "<div><b>" + esc(pl.name) + "</b><span>" + spMatchedCount(pl) + " dari " + pl.tracks.length + " lagu ketemu" +
+      (pl.owner ? " · " + esc(pl.owner) : "") + "</span></div><span class=\"go\">›</span>";
+    card.addEventListener("click", function () { spDetailId = pl.id; renderDownloads(); });
+    box.appendChild(card);
+  });
+}
+function renderSpotifyDetail(box, pl) {
+  box.innerHTML = "";
+  if (!pl) { spDetailId = null; renderSpotifyTab(box); return; }
+  var back = document.createElement("button"); back.className = "btn ghost"; back.type = "button";
+  back.textContent = "‹ Semua Playlist";
+  back.style.marginBottom = "12px";
+  back.addEventListener("click", function () { spDetailId = null; renderDownloads(); });
+  box.appendChild(back);
+  var head = document.createElement("div"); head.className = "sp-detail-head";
+  head.innerHTML = spArtHtml(pl.cover) +
+    "<div><b>" + esc(pl.name) + "</b><span>" + spMatchedCount(pl) + " dari " + pl.tracks.length + " lagu ketemu" +
+    (pl.owner ? " · " + esc(pl.owner) : "") + "<br>Lagu diputar dari YouTube, bukan dari Spotify.</span></div>";
+  box.appendChild(head);
+  var matched = pl.tracks.filter(function (t) { return !!t.yt; }).map(function (t) { return t.yt; });
+  var miss = pl.tracks.filter(function (t) { return !t.yt; });
+  var acts = document.createElement("div"); acts.className = "sp-actions";
+  var play = document.createElement("button"); play.className = "btn"; play.type = "button";
+  play.textContent = "Putar semua yang ketemu";
+  play.disabled = !matched.length;
+  play.addEventListener("click", function () { playFromList(matched, 0, false); });
+  acts.appendChild(play);
+  if (miss.length) {
+    var all = document.createElement("button"); all.className = "btn ghost"; all.type = "button";
+    all.textContent = "Cari semua yang belum ketemu (maks " + SP_YT_SEARCH_LIMIT + ")";
+    all.addEventListener("click", function () { spSearchAllMissing(pl.id); });
+    acts.appendChild(all);
+  }
+  var del = document.createElement("button"); del.className = "btn ghost"; del.type = "button";
+  del.textContent = "Hapus playlist";
+  del.addEventListener("click", function () { spDeletePlaylist(pl.id); });
+  acts.appendChild(del);
+  box.appendChild(acts);
+  if (matched.length) box.appendChild(renderRows(matched, false));
+  miss.forEach(function (t) {
+    var idx = pl.tracks.indexOf(t);
+    var row = document.createElement("div"); row.className = "sp-row";
+    row.innerHTML = spArtHtml(t.cover) +
+      "<div class=\"sr-meta\"><b>" + esc(t.title) + "</b><span>" + esc(t.artist) + "</span></div>";
+    var badge = document.createElement("span"); badge.className = "sp-badge miss"; badge.textContent = "Belum ketemu";
+    row.appendChild(badge);
+    var find = document.createElement("button"); find.className = "sp-badge find"; find.type = "button"; find.textContent = "Cari di YouTube";
+    find.addEventListener("click", function () {
+      find.textContent = "Mencari…"; find.disabled = true;
+      spSearchOne(pl.id, idx).then(function () { renderDownloads(); });
+    });
+    row.appendChild(find);
+    box.appendChild(row);
+  });
+  if (!matched.length && !miss.length) {
+    var em = document.createElement("p"); em.className = "libempty"; em.textContent = "Playlist ini kosong.";
+    box.appendChild(em);
+  }
+}
+(function spInit() {
+  var go = $("sp-go");
+  if (go) go.addEventListener("click", spImport);
+  var inp = $("sp-input");
+  if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); spImport(); } });
+  var cx = $("sp-cancel");
+  if (cx) cx.addEventListener("click", hideSheets);
+})();
+
+/* ============================================================
+   V41: rak kreator baru dari katalog V40 — 28 rak (29 kreator
+   sukses panen dikurangi Rahmat Tahalu yang sudah punya rak
+   order 1). Pola sama seperti DJ SENSEI ALFIAN (V40): playlist
+   uploads terverifikasi + q cadangan. DJ remix cat "video",
+   phonk cat "viral". Urutan 43-70.
+   ============================================================ */
+var YT_V41_SHELVES = [
+  { title: "Sqeeze noso", playlistId: "UUuMjmgKhrcXv-_4mgZUOPYQ", q: "sqeeze noso dj remix", cat: "video", order: 43 },
+  { title: "Haris Nugraha", playlistId: "UUuRtTgi8gvxN0NOBC2NtegA", q: "haris nugraha dj remix", cat: "video", order: 44 },
+  { title: "DJ Sopan", playlistId: "UU0ea5_PhYVjAi98EiY7ur3g", q: "dj sopan remix", cat: "video", order: 45 },
+  { title: "Kharis SPN", playlistId: "UUpZVR17QKFrMtfjCIxx0SyA", q: "kharis sopan dj remix", cat: "video", order: 46 },
+  { title: "Hendra98", playlistId: "UUikkuK4o6NQji0S1YQY0VwQ", q: "hendra98 dj remix", cat: "video", order: 47 },
+  { title: "DJ Nansuya", playlistId: "UUxh3oMKrXUWyITMBWhBle-Q", q: "dj nansuya remix", cat: "video", order: 48 },
+  { title: "Ikky RMX", playlistId: "UUrcht75U2WDVx-147-4Lx6g", q: "ikky rmx dj remix", cat: "video", order: 49 },
+  { title: "Kingboy SPN", playlistId: "UUFEtDyLXUZOul_oDrcELkCw", q: "kingboy spn dj remix", cat: "video", order: 50 },
+  { title: "Felix FVNK", playlistId: "UUJ0OoBPXZ0NPjSb4v6gsdww", q: "felix fvnk dj remix", cat: "video", order: 51 },
+  { title: "Andi SPN", playlistId: "UUNi4U9sqaapMylZSkKkRcaQ", q: "andi spn dj remix", cat: "video", order: 52 },
+  { title: "Nasril Sopan RMX", playlistId: "UUmcneGK7ii3ijsBNHnMEMmQ", q: "nasril sopan remix", cat: "video", order: 53 },
+  { title: "Nandi DJ", playlistId: "UUqY9Tz212Cs560kppRqiWzw", q: "nandi dj remix", cat: "video", order: 54 },
+  { title: "Topeng Ijo", playlistId: "UUWqrvmrU00KdmwiD6TABisg", q: "topeng ijo dj remix", cat: "video", order: 55 },
+  { title: "LXST CXNTURY", playlistId: "UUdlbBrTTQoMRYTv83ohYjgQ", q: "lxst cxntury phonk", cat: "viral", order: 56 },
+  { title: "KORDHELL", playlistId: "UUS8OjP50HmdeXeKYLvF3rdA", q: "kordhell phonk", cat: "viral", order: 57 },
+  { title: "DVRST", playlistId: "UUJWUQibZ1DnBb4r4pCCmpGA", q: "dvrst phonk", cat: "viral", order: 58 },
+  { title: "SXMPRA", playlistId: "UUnAoMhaBA6x4DYW__pgRKgA", q: "sxmpra phonk", cat: "viral", order: 59 },
+  { title: "Ghostface Playa", playlistId: "UUAt5IBMJ3xKrazUA3kWqoSg", q: "ghostface playa phonk", cat: "viral", order: 60 },
+  { title: "SHADXWBXRN", playlistId: "UUc5CDqxQ0AB41DW8ZAUcAPQ", q: "shadxwbwrn phonk", cat: "viral", order: 61 },
+  { title: "HAARPER", playlistId: "UU5rzm7Jbxk3u2q6hsGRUh8w", q: "haarper phonk", cat: "viral", order: 62 },
+  { title: "Skeler", playlistId: "UUpoKdKVhH-jcr3Pu0auKjmw", q: "skeler phonk", cat: "viral", order: 63 },
+  { title: "DXRK", playlistId: "UU83JnmlRy_xFnyPjNR3YIaw", q: "dxrk phonk", cat: "viral", order: 64 },
+  { title: "ATLXS", playlistId: "UUVUhflcUs9R9YEHf5u3nkRQ", q: "atlxs phonk", cat: "viral", order: 65 },
+  { title: "Scythermane", playlistId: "UUGyQCCXSOjWFWnTB9dLWkmg", q: "scythermane phonk", cat: "viral", order: 66 },
+  { title: "NXGHT", playlistId: "UUgf0KwvCu3kQJPYtPPfTAHQ", q: "nxght phonk", cat: "viral", order: 67 },
+  { title: "MXZI", playlistId: "UUAQ2Go2JWMGt60kYXsWy-bQ", q: "mxzi phonk", cat: "viral", order: 68 },
+  { title: "H6itam", playlistId: "UUys-PMbpMSLgwBIcAXM3yvQ", q: "h6itam phonk", cat: "viral", order: 69 },
+  { title: "Ogryzek", playlistId: "UUsXGh5GV9HYGpAwtmfQvXYw", q: "ogryzek phonk", cat: "viral", order: 70 }
+];
+function loadYTV41Shelves() {
+  YT_V41_SHELVES.forEach(function (def) { loadYTShelf(def, "yt-v41"); });
+}
+
 /* ---------------- go ---------------- */
 $("home-search").addEventListener("click", function () { showView("search"); });
 refreshDlBtn();
@@ -8696,6 +10271,7 @@ loadYTV13Shelves(); /* V13: 6 rak baru (Remix Indo, Breakbeat & Funkot, Barat Hi
 loadYTV14Shelves(); /* V14: 6 rak baru (Indo Terbaru, Dangdut, Reggae, Rock, Malaysia, Slow Rock Indo) */
 loadYTV17Shelves(); /* V17: 5 rak baru (Akustik, Pop Ballad Barat, R&B, Hip Hop Indo, Sedih Barat) */
 loadYTV23Shelves(); /* V23: 8 rak baru (DJ Party Karnaval, DJ Slow TikTok, Top Hits Barat 2026, Viral Barat 2026, Pop Barat Terbaru, Lagu Indo Viral 2026, DJ Remix Viral, Funkot & Breakbeat) */
+loadYTV41Shelves(); /* V41: 28 rak kreator baru (DJ remix + phonk dari katalog V40) */
 function safeBoot(fn) { try { fn(); } catch (e) {} } /* V24: satu init data gagal tidak boleh membunuh script */
 safeBoot(renderJustHeard);
 safeBoot(renderHomeFavGrid);
@@ -9804,6 +11380,7 @@ function nxLoadSettings() {
   nxSettings.island = !!(s && s.island === true); /* V23 (E): default OFF */
   nxSettings.bg = !(s && s.bg === false); /* V28: pemutaran latar default ON */
   nxSettings.theme = (s && s.theme === "dark") ? "dark" : "light"; /* V40: default Siang */
+  nxSettings.di = (s && s.di && typeof s.di === "object") ? s.di : {}; /* V41.1: kustomisasi island */
 }
 /* V40: ganti tema Siang/Malam. Berlaku langsung tanpa reload; pilihan
    tersimpan di nx_settings dan dipakai lagi sebelum first paint. */
@@ -9828,6 +11405,8 @@ function nxApplySettings() {
   var isw = $("acc-island-sw");
   if (isw) isw.setAttribute("aria-checked", nxSettings.island ? "true" : "false");
   /* V28: samakan posisi toggle pemutaran latar. */
+  applyDiStyle(); /* V41.1: terapkan ukuran/blur/kaca island + samakan slider */
+  syncDiSliders();
   var bgsw = $("acc-bg-sw");
   if (bgsw) bgsw.setAttribute("aria-checked", nxSettings.bg !== false ? "true" : "false");
   syncIsland();
@@ -9856,6 +11435,93 @@ function nxSetIsland(on) {
    disembunyikan: guardYTResume/guardAuResume, interval re-assert, dan
    hide re-assert). Berlaku langsung; disimpan di nx_settings. Kalau
    dimatikan, musik berhenti saat keluar dari web (sesuai maunya user). */
+
+/* ---------------- V41.1: kustomisasi Dynamic Island ----------------
+   Disimpan di nx_settings.di (localStorage, konsisten dengan pengaturan
+   lain). Nilai bawaan = tampilan island yang sekarang (150x37, blur 24,
+   kaca 100%, radius 999, opasitas 100%, jarak atas 10). Diterapkan lewat
+   variabel CSS --di-* di :root, jadi pil asli + pratinjau ikut berubah
+   langsung. Mode Lancar membatasi blur maks 8px (aturan .nx-smooth). */
+var DI_DEF = { w: 150, h: 37, blur: 24, glass: 100, radius: 999, op: 100, top: 10 };
+var DI_RANGE = { w: [120, 320], h: [28, 64], blur: [0, 24], glass: [0, 100], radius: [8, 999], op: [30, 100], top: [0, 40] };
+function diClamp(v, min, max, def) {
+  var n = Number(v);
+  if (!isFinite(n)) return def;
+  if (n < min) return min;
+  if (n > max) return max;
+  return Math.round(n);
+}
+function diSettings() {
+  var d = (typeof nxSettings !== "undefined" && nxSettings && nxSettings.di) || {};
+  var out = {}, k;
+  for (k in DI_DEF) out[k] = diClamp(d[k], DI_RANGE[k][0], DI_RANGE[k][1], DI_DEF[k]);
+  return out;
+}
+function diBgAlpha(glass, base) { return (base * glass / 100).toFixed(3); }
+function applyDiStyle() {
+  var d = diSettings();
+  var r = document.documentElement;
+  r.style.setProperty("--di-w", d.w + "px");
+  r.style.setProperty("--di-h", d.h + "px");
+  r.style.setProperty("--di-blur", d.blur + "px");
+  r.style.setProperty("--di-bg-a", diBgAlpha(d.glass, .52));
+  r.style.setProperty("--di-bg-a-dark", diBgAlpha(d.glass, .72));
+  r.style.setProperty("--di-radius", d.radius + "px");
+  r.style.setProperty("--di-op", (d.op / 100).toFixed(2));
+  r.style.setProperty("--di-top", d.top + "px");
+  syncDiPreview();
+}
+function nxSetDi(key, val) {
+  if (!nxSettings.di) nxSettings.di = {};
+  nxSettings.di[key] = diClamp(val, DI_RANGE[key][0], DI_RANGE[key][1], DI_DEF[key]);
+  store.set("settings", nxSettings);
+  applyDiStyle();
+  syncDiSliders();
+}
+function nxResetDi() {
+  nxSettings.di = {};
+  store.set("settings", nxSettings);
+  applyDiStyle();
+  syncDiSliders();
+}
+function diValText(key, v) {
+  if (key === "glass" || key === "op") return v + " %";
+  return v + " px";
+}
+function syncDiSliders() {
+  var d = diSettings();
+  var map = { w: "di-sl-w", h: "di-sl-h", blur: "di-sl-blur", glass: "di-sl-glass", radius: "di-sl-radius", op: "di-sl-op", top: "di-sl-top" };
+  var vals = { w: "di-val-w", h: "di-val-h", blur: "di-val-blur", glass: "di-val-glass", radius: "di-val-radius", op: "di-val-op", top: "di-val-top" };
+  Object.keys(map).forEach(function (k) {
+    var sl = $(map[k]); if (sl) sl.value = d[k];
+    var vb = $(vals[k]); if (vb) vb.textContent = diValText(k, d[k]);
+  });
+}
+function syncDiPreview() {
+  var d = diSettings();
+  var dark = !!(typeof nxSettings !== "undefined" && nxSettings && nxSettings.theme === "dark");
+  var bg = dark ? "rgba(22,22,26," + diBgAlpha(d.glass, .72) + ")" : "rgba(255,255,255," + diBgAlpha(d.glass, .52) + ")";
+  Array.prototype.forEach.call(document.querySelectorAll(".di-demo-pill"), function (p) {
+    p.style.width = d.w + "px";
+    p.style.height = d.h + "px";
+    p.style.backdropFilter = "blur(" + d.blur + "px) saturate(1.4)";
+    p.style.webkitBackdropFilter = "blur(" + d.blur + "px) saturate(1.4)";
+    p.style.background = bg;
+    p.style.borderRadius = d.radius + "px";
+    p.style.opacity = (d.op / 100).toFixed(2);
+    if (p.parentElement && p.parentElement.classList && p.parentElement.classList.contains("di-demo")) p.style.marginLeft = (-d.w / 2) + "px";
+  });
+}
+(function initDiSliders() {
+  var map = { w: "di-sl-w", h: "di-sl-h", blur: "di-sl-blur", glass: "di-sl-glass", radius: "di-sl-radius", op: "di-sl-op", top: "di-sl-top" };
+  Object.keys(map).forEach(function (k) {
+    var sl = $(map[k]);
+    if (sl) sl.addEventListener("input", function () { nxSetDi(k, Number(sl.value)); });
+  });
+  var rs = $("di-reset");
+  if (rs) rs.addEventListener("click", function () { nxResetDi(); });
+})();
+
 function nxSetBg(on) {
   nxSettings.bg = !!on;
   store.set("settings", nxSettings);
@@ -9873,6 +11539,7 @@ function closeAccSettings(fromPop) {
   var el = $("accsettings"); if (!el) return;
   var islandWasOpen = accIslandPageOpen();
   var iconWasOpen = accIconPageOpen();
+  if (devDashOpen()) closeDevDash(true); /* V41.1: dashboard pembuat menutupi sheet — tutup dulu */
   if (islandWasOpen || iconWasOpen) showAccMain(); /* V28 (D): tutup dari sub-page = kembali ke halaman utama dulu */
   el.classList.remove("open"); el.setAttribute("aria-hidden", "true");
   if ($("scrim") && !document.querySelector(".sheet.open")) $("scrim").classList.remove("show");
@@ -10012,6 +11679,7 @@ function closeIslandPage(fromPop) {
     var n = $("acc-update-note"); if (n) n.hidden = false;
     cu.disabled = true; setTimeout(function () { cu.disabled = false; }, 1200);
   });
+  var nptest = $("acc-nptest-row"); if (nptest) nptest.addEventListener("click", function () { openNpTest(); });
   var irow = $("acc-island-row"); if (irow) irow.addEventListener("click", function () { openIslandPage(); });
   var iback = $("acc-island-back"); if (iback) iback.addEventListener("click", function () { closeIslandPage(false); });
   var crow = $("acc-icon-row"); if (crow) crow.addEventListener("click", function () { openIconPage(); });
