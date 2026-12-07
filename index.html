@@ -48,7 +48,7 @@ try {
     --text:#17171a;
     --dim:rgba(var(--ink-rgb),.62);
     --dimmer:rgba(var(--ink-rgb),.45);
-    --solid:var(--solid);
+    --solid:#17171a;
     --solid-text:#ffffff;
     --ink-rgb:23,23,26;
     --radius:22px;
@@ -68,7 +68,7 @@ try {
     --dim:rgba(245,245,247,.66);
     --dimmer:rgba(245,245,247,.45);
     --solid:#f5f5f7;
-    --solid-text:var(--solid);
+    --solid-text:#17171a;
     --ink-rgb:245,245,247;
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -581,7 +581,7 @@ try {
   html.nx-dark body::before{background:radial-gradient(560px 380px at 12% -60px, rgba(88,101,242,.14), transparent 65%),radial-gradient(640px 420px at 95% 18%, rgba(148,163,184,.12), transparent 65%),radial-gradient(700px 500px at 50% 115%, rgba(88,101,242,.10), transparent 65%)}
   html.nx-dark #np{background:linear-gradient(180deg,rgba(16,16,20,.82) 0%,rgba(16,16,20,.76) 58%)}
   html.nx-dark .npc2-card{background-color:rgba(30,30,36,.55);background-image:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.02) 45%,rgba(255,255,255,.04)),rgba(30,30,36,.55)}
-  html.nx-dark .nx-smooth .glass,html.nx-dark .nx-smooth .glass-soft,html.nx-dark .nx-smooth .bar-solid,html.nx-dark .nx-smooth #di,html.nx-dark .nx-smooth #browseview.open,html.nx-dark .nx-smooth #chanview.open,html.nx-dark .nx-smooth #kamuacc.open,html.nx-dark .nx-smooth .npc2-card,html.nx-dark .nx-smooth .pcard,html.nx-dark .nx-smooth .cs-editor,html.nx-dark .nx-smooth .lyr-opts,html.nx-dark .nx-smooth #moresheet,html.nx-dark .nx-smooth .tool-card,html.nx-dark .nx-smooth .state-box,html.nx-dark .nx-smooth .sugg,html.nx-dark .nx-smooth .auth-card,html.nx-dark .nx-smooth .searchbar{background:rgba(28,28,33,.88)}
+  html.nx-dark.nx-smooth .glass,html.nx-dark.nx-smooth .glass-soft,html.nx-dark.nx-smooth .bar-solid,html.nx-dark.nx-smooth #di,html.nx-dark.nx-smooth #browseview.open,html.nx-dark.nx-smooth #chanview.open,html.nx-dark.nx-smooth #kamuacc.open,html.nx-dark.nx-smooth .npc2-card,html.nx-dark.nx-smooth .pcard,html.nx-dark.nx-smooth .cs-editor,html.nx-dark.nx-smooth .lyr-opts,html.nx-dark.nx-smooth #moresheet,html.nx-dark.nx-smooth .tool-card,html.nx-dark.nx-smooth .state-box,html.nx-dark.nx-smooth .sugg,html.nx-dark.nx-smooth .auth-card,html.nx-dark.nx-smooth .searchbar{background:rgba(28,28,33,.88)}
   html.nx-dark .glass-soft{background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.02) 45%,rgba(255,255,255,.04)),rgba(30,30,36,.72)}
   html.nx-dark .bar-solid{background:rgba(28,28,33,.62)}
   html.nx-dark #lyrics{background:linear-gradient(180deg,#17171b 0%,#0e0e11 55%)}
@@ -592,6 +592,28 @@ try {
   html.nx-dark .more-art{background:linear-gradient(145deg,#232328,#1a1a1e)}
   html.nx-dark .spinbig{border-color:rgba(255,255,255,.22)}
   html.nx-dark .home-chips{background:#0d0d10}
+  /* V40.2: permukaan hardcode putih/terang yang belum punya override gelap. */
+  html.nx-dark #moresheet{background:rgba(28,28,33,.88)}
+  html.nx-dark #auth{background:linear-gradient(180deg,#17171b 0%,#0e0e11 55%)}
+  html.nx-dark .npc-card{background:#1d1d21}
+  html.nx-dark .art .ph{background:linear-gradient(145deg,#2b2b31,#1d1d21)}
+  html.nx-dark .sugg .sic{background:linear-gradient(145deg,#2b2b31,#1d1d21)}
+  html.nx-dark .artistchip .av{background:linear-gradient(150deg,#2b2b31,#1d1d21)}
+  html.nx-dark .kamuacc-ava{background:linear-gradient(135deg,#3a3a41,#1d1d21)}
+  html.nx-dark .chan-ava{background:linear-gradient(135deg,#3a3a41,#1d1d21)}
+  html.nx-dark .di-demo-pill{background:#1d1d21}
+  html.nx-dark .di-demo-card{background:rgba(28,28,33,.92)}
+  html.nx-dark .np-av button.on{color:#17171a}
+  html.nx-dark .nx-switch[aria-checked="true"]::after{background:#17171a}
+  html.nx-dark #canvasstudio{background:#0d0d10}
+  html.nx-dark .cv-wave{background:radial-gradient(120% 140% at 50% 0%,#1d1d21 0%,#141417 70%)}
+  html.nx-dark .cs-trim-wave{background:#17171b}
+  html.nx-dark #cscrop{background:#0d0d10}
+  html.nx-dark .csc-frame{background:#17171b}
+  html.nx-dark #canvasreview{background:#0d0d10}
+  html.nx-dark .cs-photo img{background:#1d1d21}
+  html.nx-dark .cs-head,html.nx-dark .cr-head{background:rgba(28,28,33,.88)}
+  html.nx-dark .play .spinbig{border-color:rgba(0,0,0,.22);border-top-color:#17171a}
 
   /* ---------- V40: Mode Jendela (jendela mengambang) ---------- */
   #winplayer{position:fixed;right:12px;bottom:182px;z-index:55;width:302px;max-width:calc(100vw - 24px);visibility:hidden;opacity:0;transform:translateY(8px) scale(.98);transition:opacity .25s ease,transform .25s ease,visibility 0s linear .25s}
@@ -1637,7 +1659,7 @@ try {
     <p class="libempty" id="bg-diag">Belum ada data.</p>
     <div class="sech-row"><h3 class="sech">Statistik</h3></div>
     <div id="kamu-stats"></div>
-    <p class="app-ver">Noctonyx · V40</p>
+    <p class="app-ver">Noctonyx · V40.2</p>
   </section>
 </div>
 
@@ -2211,7 +2233,7 @@ try {
       <div class="about-meta"><b>Noctonyx Music</b><span>Versi 40</span><span>Pengembang: Zxleu</span></div>
     </div>
     <button class="btn ghost" id="acc-check-update" type="button">Periksa pembaruan</button>
-    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V40 — versi terbaru saat ini.</p>
+    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V40.2 — versi terbaru saat ini.</p>
     </div>
     <div id="acc-island-page" hidden>
     <button class="acc-back" id="acc-island-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg><span>Umum</span></button>
@@ -5383,7 +5405,7 @@ function refreshSpeedUI() {
   Array.prototype.forEach.call($("speed-list").children, function (row) {
     var on = parseFloat(row.getAttribute("data-rate")) === curRate;
     row.querySelector(".tick").innerHTML = on ? I.check : "";
-    row.style.color = on ? "#17171a" : "";
+    row.style.color = on ? (document.documentElement.classList.contains("nx-dark") ? "#f5f5f7" : "#17171a") : "";
   });
 }
 (function buildSpeedSheet() {
@@ -7900,9 +7922,9 @@ function wrapAgg(per) {
   return { evs: evs, totalPlays: evs.length, totalMin: totalMin, topTracks: topTracks, topArtists: topArtists };
 }
 function donutSVG(parts, total, centerBig, centerSmall) {
-  var shades = ["#ffffff", "rgba(255,255,255,.68)", "rgba(255,255,255,.48)", "rgba(255,255,255,.32)", "rgba(255,255,255,.2)"];
+  var shades = ["#6b5cff", "#22c55e", "#f59e0b", "#ef4444", "#06b6d4"];
   var R = 52, C = 2 * Math.PI * R, off = 0;
-  var s = '<svg width="140" height="140" viewBox="0 0 140 140"><circle cx="70" cy="70" r="' + R + '" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="15"/>';
+  var s = '<svg width="140" height="140" viewBox="0 0 140 140"><circle cx="70" cy="70" r="' + R + '" fill="none" stroke="rgba(128,128,128,.3)" stroke-width="15"/>';
   parts.forEach(function (p, i) {
     var frac = total > 0 ? p.value / total : 0;
     if (frac <= 0) return;
@@ -7920,7 +7942,7 @@ function renderWrapped() {
     box.innerHTML = '<p class="libempty">Putar lagu dulu, Wrapped kamu akan muncul di sini.</p>';
     return;
   }
-  var shades = ["#fff", "rgba(255,255,255,.68)", "rgba(255,255,255,.48)", "rgba(255,255,255,.32)", "rgba(255,255,255,.2)"];
+  var shades = ["#6b5cff", "#22c55e", "#f59e0b", "#ef4444", "#06b6d4"];
   var donutVal = agg.topArtists.map(function (a) { return { label: a.name, value: agg.totalMin > 0 ? Math.round(a.min) : a.plays }; });
   var donutTotal = donutVal.reduce(function (s, p) { return s + p.value; }, 0);
   var h = "";
@@ -8297,35 +8319,35 @@ function chordDiagramSVG(frets) {
   var s = "";
   s += '<svg viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">';
   if (start > 1) {
-    s += '<text x="2" y="' + (top + fs / 2 + 4) + '" fill="rgba(23,23,26,.6)" font-size="11" font-weight="700">' + start + "f</text>";
+    s += '<text x="2" y="' + (top + fs / 2 + 4) + '" style="fill:rgba(var(--ink-rgb),.6)" font-size="11" font-weight="700">' + start + "f</text>";
   }
   var j, i, x, y;
   for (j = 0; j <= rows; j++) {
     y = top + j * fs;
-    s += '<line x1="' + (sx - 2) + '" y1="' + y + '" x2="' + (sx + 5 * sw + 2) + '" y2="' + y + '" stroke="rgba(23,23,26,' + (j === 0 && start === 1 ? "0.9" : "0.35") + ')" stroke-width="' + (j === 0 && start === 1 ? 4 : 1) + '"/>';
+    s += '<line x1="' + (sx - 2) + '" y1="' + y + '" x2="' + (sx + 5 * sw + 2) + '" y2="' + y + '" style="stroke:rgba(var(--ink-rgb),' + (j === 0 && start === 1 ? "0.9" : "0.35") + ')" stroke-width="' + (j === 0 && start === 1 ? 4 : 1) + '"/>';
   }
   for (i = 0; i < 6; i++) {
     x = sx + i * sw;
-    s += '<line x1="' + x + '" y1="' + top + '" x2="' + x + '" y2="' + (top + rows * fs) + '" stroke="rgba(23,23,26,.55)" stroke-width="1"/>';
+    s += '<line x1="' + x + '" y1="' + top + '" x2="' + x + '" y2="' + (top + rows * fs) + '" style="stroke:rgba(var(--ink-rgb),.55)" stroke-width="1"/>';
   }
   frets.forEach(function (f, i) {
     x = sx + i * sw;
     if (f === 0) {
-      s += '<circle cx="' + x + '" cy="' + (top - 12) + '" r="4" fill="none" stroke="#17171a" stroke-width="1.5"/>';
+      s += '<circle cx="' + x + '" cy="' + (top - 12) + '" r="4" fill="none" style="stroke:var(--text)" stroke-width="1.5"/>';
     } else if (f === -1) {
-      s += '<path d="M' + (x - 4) + " " + (top - 16) + " l8 8 M" + (x + 4) + " " + (top - 16) + ' l-8 8" stroke="#17171a" stroke-width="1.5"/>';
+      s += '<path d="M' + (x - 4) + " " + (top - 16) + " l8 8 M" + (x + 4) + " " + (top - 16) + ' l-8 8" style="stroke:var(--text)" stroke-width="1.5"/>';
     }
   });
   if (barreF > 0) {
     var by = top + (barreF - start) * fs + fs / 2;
-    s += '<rect x="' + (sx + barreStart * sw - 9) + '" y="' + (by - 9) + '" width="' + ((barreEnd - barreStart) * sw + 18) + '" height="18" rx="9" fill="#17171a"/>';
+    s += '<rect x="' + (sx + barreStart * sw - 9) + '" y="' + (by - 9) + '" width="' + ((barreEnd - barreStart) * sw + 18) + '" height="18" rx="9" style="fill:var(--text)"/>';
   }
   frets.forEach(function (f, i) {
     if (f <= 0) return;
     if (f === barreF && i >= barreStart && i <= barreEnd) return;
     x = sx + i * sw;
     y = top + (f - start) * fs + fs / 2;
-    s += '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#17171a"/>';
+    s += '<circle cx="' + x + '" cy="' + y + '" r="9" style="fill:var(--text)"/>';
   });
   s += "</svg>";
   return s;
