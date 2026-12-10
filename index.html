@@ -37,6 +37,20 @@ try {
     if (_nxF) _nxF.href = "assets/icons/" + _nxI + ".png";
   }
 } catch (e) {}
+/* V42.2: pengaman lapis kedua splash — skrip Firebase di tengah halaman
+   bisa menggantung kalau CDN tak terjangkau, sehingga skrip gerbang login
+   (dan timeout di sana) belum jalan. Timeout ini dipasang sebelum first
+   paint dan jalan di thread utama walau pemuatan skrip luar macet:
+   splash tetap hilang sendiri ~2,6 dtk. Idempotent: kalau hideSplash()
+   di gerbang login sudah jalan duluan, elemen sudah .hide/terhapus. */
+try {
+  setTimeout(function () {
+    var s = document.getElementById("splash");
+    if (!s || s.classList.contains("hide")) return;
+    s.classList.add("hide");
+    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 400);
+  }, 2600);
+} catch (e) {}
 </script>
 <style>
   :root{
@@ -511,13 +525,11 @@ try {
   /* V42: baris aktif JAUH lebih besar dari non-aktif (kontras ukuran, bukan
      cuma warna — kerapian ala referensi, gaya Noctonyx sendiri). Non-aktif
      sedikit lebih terbaca (.38), jarak antar baris lebih lega.
-     V42.1: transisi font-size DIPERTAHANKAN (perubahan ukuran halus .3 dtk)
-     — dan justru itulah yang membuat gulir MULUS: target scroll kini diukur
-     LANGSUNG dari DOM tiap frame (lyrRafTick), jadi ia mengikuti ukuran
-     baris yang sedang membesar/mengecil, bukan melompat. Percobaan
-     menghapus transisi (V42.1 awal) membuat pergantian baris melompat
-     30-78px: baris sebelumnya menciut seketika (2 baris -> 1 baris)
-     sehingga semua baris di bawahnya bergeser seketika. */
+     V42.2: transisi font-size DIPERTAHANKAN (perubahan ukuran halus .3 dtk)
+     — dan TIDAK LAGI menggeser layout: tinggi tiap baris dikunci ke ukuran
+     aktifnya oleh lyrFixLineHeights, jadi teks membesar di dalam kotak yang
+     tingginya tetap; target scroll (interpolasi waypoint) tidak pernah
+     melonjak saat baris berganti. */
   .lyr-line{
     font-size:22px;font-weight:700;line-height:2.05;color:rgba(var(--ink-rgb),.38);
     /* V42.1 (e): padding 20px (dulu 16px) — teks baris sebelumnya punya
@@ -821,6 +833,55 @@ try {
     max-width:calc(100vw - 40px);text-align:center;
   }
   #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- V42.2: splash screen awal ----------
+     Hanya logo + nama "Noctonyx" — tanpa teks lain, spinner, footer,
+     atau tombol. Tampil sejak load, di atas gerbang login (#auth z 120).
+     Logo masuk halus (fade + scale .92→1, .6 dtk); nama menyusul
+     (huruf muncul berurutan, fade + naik sedikit); selama menunggu ada
+     denyut halus pada logo. Hilang lewat .hide (fade .4 dtk) lalu
+     dihapus dari DOM oleh hideSplash() di gerbang login.
+     Mode Lancar (html.nx-smooth, default ON): versi ringan — tanpa
+     denyut/gerakan berulang, fade sederhana saja. */
+  #splash{
+    position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:18px;
+    background:linear-gradient(180deg,#f2f2f4 0%,#ffffff 60%);
+    transition:opacity .4s ease,visibility 0s linear .4s;
+  }
+  html.nx-dark #splash{background:linear-gradient(180deg,#17171b 0%,#0e0e11 55%)}
+  #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+  #splash img{
+    width:84px;height:84px;border-radius:22px;display:block;
+    box-shadow:0 18px 40px rgba(0,0,0,.2), inset 0 0 0 1px rgba(255,255,255,.12);
+    animation:splash-in .6s var(--ease) both, splash-pulse 2.4s ease-in-out .7s infinite;
+  }
+  #splash .splash-name{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;color:var(--text);line-height:1.1}
+  #splash .splash-name span{display:inline-block;animation:splash-up .5s var(--ease) both}
+  #splash .splash-name span:nth-child(1){animation-delay:.15s}
+  #splash .splash-name span:nth-child(2){animation-delay:.2s}
+  #splash .splash-name span:nth-child(3){animation-delay:.25s}
+  #splash .splash-name span:nth-child(4){animation-delay:.3s}
+  #splash .splash-name span:nth-child(5){animation-delay:.35s}
+  #splash .splash-name span:nth-child(6){animation-delay:.4s}
+  #splash .splash-name span:nth-child(7){animation-delay:.45s}
+  #splash .splash-name span:nth-child(8){animation-delay:.5s}
+  @keyframes splash-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+  @keyframes splash-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes splash-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+  /* Mode Lancar ON: tanpa denyut/gerakan berulang — logo + nama hanya
+     fade masuk sekali, lalu fade keluar. */
+  html.nx-smooth #splash img{animation:splash-in .6s var(--ease) both}
+  html.nx-smooth #splash .splash-name{animation:splash-up .55s var(--ease) .18s both}
+  html.nx-smooth #splash .splash-name span{animation:none}
+  @media (prefers-reduced-motion: reduce){
+    #splash{transition:none}
+    /* selektor dibuat setara/spesifik dengan aturan Mode Lancar di atas
+       (html.nx-smooth ...) supaya benar-benar menang saat keduanya aktif */
+    html.nx-smooth #splash img,#splash img,
+    html.nx-smooth #splash .splash-name,#splash .splash-name,
+    html.nx-smooth #splash .splash-name span,#splash .splash-name span{animation:none}
+  }
 
   /* ---------- gerbang login ---------- */
   body.locked{overflow:hidden}
@@ -1681,6 +1742,14 @@ try {
 </style>
 </head>
 <body>
+<!-- V42.2: splash screen awal — HANYA logo + nama "Noctonyx". Hilang
+     begitu status login diketahui (hideSplash() di gerbang login:
+     enterApp / enterGate / jalur cepat fastAuthed), atau maks ~3 detik
+     lewat pengaman timeout di sana. -->
+<div id="splash" aria-hidden="true">
+  <img src="assets/logo.png" alt="Logo Noctonyx" width="84" height="84">
+  <p class="splash-name" aria-label="Noctonyx"><span>N</span><span>o</span><span>c</span><span>t</span><span>o</span><span>n</span><span>y</span><span>x</span></p>
+</div>
 
 <!-- V21: Dynamic Island — pill pemutar di atas layar, terikat pemutaran sungguhan.
      Tampil saat ada lagu aktif dan Sedang Diputar tertutup. Posisi di bawah
@@ -1866,7 +1935,7 @@ try {
     <p class="libempty" id="bg-diag">Belum ada data.</p>
     <div class="sech-row"><h3 class="sech">Statistik</h3></div>
     <div id="kamu-stats"></div>
-    <p class="app-ver">Noctonyx · V42.1</p>
+    <p class="app-ver">Noctonyx · V42.2</p>
   </section>
 </div>
 
@@ -1938,7 +2007,7 @@ try {
         <h1 class="devdash-name">Zxleu</h1>
         <p class="devdash-role">Pembuat &amp; Pengembang Noctonyx</p>
         <div class="devdash-stats">
-          <div><b id="devdash-ver">V42.1</b><span>Versi</span></div>
+          <div><b id="devdash-ver">V42.2</b><span>Versi</span></div>
           <div><b id="devdash-songs">&mdash;</b><span>Lagu</span></div>
           <div><b id="devdash-pl">0</b><span>Playlist</span></div>
         </div>
@@ -2565,7 +2634,7 @@ try {
       <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
     </button>
     <button class="btn ghost" id="acc-check-update" type="button">Periksa pembaruan</button>
-    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V42.1 — versi terbaru saat ini.</p>
+    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V42.2 — versi terbaru saat ini.</p>
     </div>
     <div id="acc-island-page" hidden>
     <button class="acc-back" id="acc-island-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg><span>Umum</span></button>
@@ -7349,7 +7418,6 @@ var lyrOpts = { view: "vinyl", size: "m", scroll: "on" };
 })();
 function applyLyricOpts() {
   lyrScrollCache = null; /* ukuran teks berubah = posisi baris berubah */
-  lyrHOff = null; /* V42.1 (c): ukuran teks berubah = tinggi dasar berubah */
   var v = $("lyr-visual");
   if (v) v.classList.toggle("cover", lyrOpts.view === "cover");
   var body = $("lyr-body");
@@ -7367,6 +7435,9 @@ function applyLyricOpts() {
     });
   }
   store.set("lyrics_opts", lyrOpts);
+  /* V42.2: ukuran teks berubah = tinggi cadangan baris harus diukur ulang
+     (lyrFixLineHeights mengunci tinggi ke ukuran aktif yang baru). */
+  try { lyrFixLineHeights(); } catch (e) {}
   updateLyrJumpBtn(); /* V13: ganti opsi auto-scroll = perbarui tombol lompat */
 }
 $("lyr-opts-btn").addEventListener("click", function () {
@@ -7484,8 +7555,11 @@ function loadLyricsView(track) {
       /* V14: buka lirik = mulai DARI ATAS (scrollTop 0 sudah diatur di atas).
          Tidak ada lompat ke baris aktif. Sorotan baris aktif menyusul dari
          tick 300 ms; gulir halus diurus loop rAF V17. */
+      /* V42.2: kunci tinggi tiap baris ke ukuran aktifnya SEBELUM cache
+         dibangun — supaya posisi baris + waypoint tidak pernah bergeser
+         saat baris aktif berganti (akar bug lag, video "nuts"). */
+      lyrFixLineHeights();
       lyrBuildCache();
-      lyrRebuildHOff(); /* V42.1 (c): ukur tinggi dasar baris (semua masih non-aktif) */
       /* V32 (C): buka lirik saat lagu jalan -> sorotan langsung ke baris
          saat itu; saat dijeda di tengah lagu -> sorotan ke baris saat itu
          (diam, tidak bergerak); saat lagu belum mulai (0:00) -> sorotan
@@ -7563,39 +7637,64 @@ function lyrLineTop(body, el) {
   return er.top - br.top + body.scrollTop;
 }
 function lyrClampTarget(body, top0, elH, raw) {
-  /* V42.1: target gulir WAJIB menampilkan baris aktif PENUH. Jangkar 45%
-     saja tidak cukup: baris aktif 30px yang membungkus 2-3 baris tingginya
-     155-217px sementara viewport lirik cuma ~250px — tanpa clamp, ujung
-     baris terpotong di tepi dan baris berikutnya menempel ke catatan LRCLIB
-     (video HP Zxleu, lagu "nuts"). Clamp: atas baris >= 12px dari tepi atas,
-     bawah baris <= 12px dari tepi bawah; kalau baris lebih tinggi dari
-     viewport, tampilkan dari atasnya. */
+  /* V42.2: clamp WAYPOINT (bukan target yang bergerak). Waypoint = posisi
+     scrollTop saat baris tepat di jangkar 45%, di-clamp supaya baris itu
+     terlihat PENUH (atas >= 6px dari tepi atas, bawah <= 12px dari tepi
+     bawah; kalau baris lebih tinggi dari viewport, tampilkan dari atasnya).
+     V42.1 menerapkan clamp ini ke TARGET YANG BERGERAK (interpolasi f) —
+     itu akar bug lag: target mentok di hi selama ~40% akhir tiap baris
+     (gulir DIAM), lalu melompat saat baris ganti (video HP Zxleu, "nuts").
+     Sekarang clamp hanya dipakai SEKALI per waypoint; target bergerak
+     kontinu antar waypoint (lihat lyrRafTick) dan tidak pernah mentok. */
   if (!(elH > 0)) return raw;
   var vh = body.clientHeight;
-  var lo = top0 + elH - vh + 12; /* bawah baris aktif terlihat penuh */
-  var hi = top0 - 6;             /* atas baris aktif terlihat penuh; 6px (bukan
-    12px) supaya teks baris SEBELUMNYA tidak mengintip di tepi atas saat
-    lerp tertinggal ~5px di belakang target yang terus bergerak */
+  var lo = top0 + elH - vh + 12; /* bawah baris terlihat penuh */
+  var hi = top0 - 6;             /* atas baris terlihat penuh */
   if (lo <= hi) return Math.max(lo, Math.min(hi, raw));
   return hi;
 }
+/* V42.2: waypoint baris ke-idx = scrollTop saat baris itu di jangkar 45%,
+   sudah di-clamp (lyrClampTarget) supaya baris terlihat penuh, lalu
+   dibatasi [0, maxScroll]. Dipakai lyrBuildCache (disimpan di cache) dan
+   tombol "Baris saat ini" (lompat langsung saat dijeda). */
+function lyrWaypointFor(body, idx) {
+  var kids = body.children, el = null, n = -1;
+  for (var i = 0; i < kids.length; i++) {
+    if (kids[i].classList && kids[i].classList.contains("lyr-line")) {
+      n++;
+      if (n === idx) { el = kids[i]; break; }
+    }
+  }
+  if (!el) return null;
+  var top0 = lyrLineTop(body, el);
+  var elH = el.offsetHeight;
+  var maxS = Math.max(0, body.scrollHeight - body.clientHeight);
+  return Math.max(0, Math.min(maxS, lyrClampTarget(body, top0, elH, top0 - body.clientHeight * 0.45)));
+}
+/* V42.2: SATU penggerak scroll saja (loop rAF). Dulu fungsi ini memanggil
+   body.scrollTo({behavior:"smooth"}) — scroll native itu bertarung dengan
+   lerp rAF yang juga menulis scrollTop tiap frame: smooth scroll dibatalkan
+   dan di-restart tiap frame sehingga gerak tersendat (salah satu penyebab
+   lag di video HP). Sekarang fungsi ini TIDAK MENYENTUH scrollTop secara
+   langsung saat lagu jalan — ia hanya memberi tahu loop rAF (lyrJumpTarget)
+   supaya lerp yang mengantar ke waypoint baris aktif dengan cepat.
+   Saat dijeda (tidak ada loop rAF), lompat dilakukan langsung (instant,
+   tanpa animasi native) supaya tombol tetap berfungsi. */
+var lyrJumpTarget = null; /* V42.2: waypoint yang sedang dikejar lerp rAF */
 function scrollToActiveLine(smooth) {
   var body = $("lyr-body"), el = lyrActiveEl();
   if (!body || !el) return;
-  /* V42.1 (b): ukur LANGSUNG (bukan cache) — posisi final setelah
-     transisi ukuran baris aktif selesai. */
-  var top0 = lyrLineTop(body, el);
-  var elH = el.offsetHeight;
-  /* V42.1: jangkar 45% + clamp baris penuh (lyrClampTarget). */
-  var top = lyrClampTarget(body, top0, elH, top0 - body.clientHeight * 0.45);
-  var maxS = Math.max(0, body.scrollHeight - body.clientHeight);
-  lyrAutoScrolling = true;
-  lyrLastProgScroll = Date.now(); /* V42: scrollTo ini programatik */
-  body.scrollTo({ top: Math.max(0, Math.min(maxS, top)), behavior: smooth ? "smooth" : "auto" });
-  setTimeout(function () {
-    if (lyrRafId) return; /* loop rAF jalan: flag dipegang loop, bukan timeout ini */
-    lyrAutoScrolling = false;
-  }, 900);
+  var w = lyrWaypointFor(body, lyrActive);
+  if (w === null || w === undefined) return;
+  lyrLastProgScroll = Date.now(); /* V42: lompat ini programatik */
+  if (lyrIsPlaying() && lyrAutoScrollOn()) {
+    lyrJumpTarget = w;
+    lyrEnsureRaf(); /* lerp rAF mengantar ke sana (cepat, ~0.5 dtk) */
+  } else {
+    /* dijeda / auto-scroll mati: tidak ada loop rAF — lompat langsung. */
+    lyrJumpTarget = null;
+    body.scrollTop = w;
+  }
   updateLyrJumpBtn();
 }
 function updateLyrJumpBtn() {
@@ -7623,22 +7722,45 @@ function updateLyrJumpBtn() {
    Lirik polos (tanpa baris timestamp): tidak ada snap, merayap
    mengikuti progres seperti biasa. */
 var lyrScrollCache = null, lyrRafId = null, lyrRafLast = 0; /* V20: timer 200 ms dihapus — flag dipegang selama loop hidup */
-/* V42.1 (c): tinggi tiap baris saat TIDAK aktif (ukuran dasar) — diukur
-   sekali saat lirik dirender (saat itu belum ada baris aktif, semua di
-   ukuran dasar). Dipakai lyrRafTick untuk menghitung posisi FINAL baris
-   aktif: saat baris berganti, baris lama menciut selama transisi .3 dtk
-   dan menarik semua baris di bawahnya ke atas; tanpa koreksi ini target
-   scroll melonjak lalu berbalik (wobble). Di-invalidasi saat opsi ukuran
-   teks berubah (applyLyricOpts) — dibangun ulang saat lirik dimuat lagi. */
-var lyrHOff = null;
-function lyrRebuildHOff() {
+/* V42.2: KUNCI tinggi tiap baris lirik ke ukuran AKTIF-nya.
+   Akar bug lag (video HP, "nuts"): baris aktif membesar 22->30px dan
+   baris sebelumnya menciut 30->22px selama transisi .3 dtk — tinggi baris
+   berubah 130<->225px, semua baris di bawahnya bergeser, dan target scroll
+   (yang dihitung dari posisi baris) melonjak lalu mentok di clamp.
+   Solusi: tiap baris diukur SEKALI pada ukuran aktif (transisi dimatikan
+   sesaat saat mengukur) lalu dikunci sebagai min-height. Setelah itu
+   pergantian baris aktif TIDAK PERNAH menggeser layout: teks membesar
+   halus di dalam kotak yang tingginya tetap, posisi semua baris dan
+   waypoint scroll stabil selama lagu jalan.
+   Dipanggil: setelah lirik dirender (loadLyricsView), saat opsi ukuran
+   teks berubah (applyLyricOpts), saat lebar viewport berubah (resize),
+   dan saat font selesai dimuat (document.fonts.ready). */
+function lyrFixLineHeights() {
   var body = $("lyr-body");
-  if (!body) { lyrHOff = null; return; }
-  var kids = body.children, arr = [];
+  if (!body) return;
+  var kids = body.children;
   for (var i = 0; i < kids.length; i++) {
-    if (kids[i].classList && kids[i].classList.contains("lyr-line")) arr.push(kids[i].offsetHeight);
+    var el = kids[i];
+    if (!el.classList || !el.classList.contains("lyr-line")) continue;
+    var oldT = el.style.transition;
+    el.style.transition = "none";
+    el.classList.add("on"); /* ukur pada ukuran aktif (font paling besar) */
+    var h = el.offsetHeight; /* reflow sinkron: tinggi final, tanpa transisi */
+    el.classList.remove("on");
+    el.style.transition = oldT;
+    /* offsetHeight = tinggi TOTAL kotak (termasuk padding). Halaman memakai
+       box-sizing:border-box secara global (aturan *), jadi min-height JUGA
+       termasuk padding — JANGAN kurangi padding (kesalahan V42.2 awal:
+       min-height dikurangi 40px sehingga kotak tetap tumbuh 130->163px
+       saat transisi dan cache menangkap geometri tengah-transisi). */
+    var cs = null;
+    try { cs = getComputedStyle(el); } catch (e) {}
+    var borderBox = !cs || cs.boxSizing === "border-box";
+    var pad = 0;
+    if (!borderBox && cs) pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    el.style.minHeight = Math.max(0, h - pad) + "px";
   }
-  lyrHOff = arr.length ? arr : null;
+  lyrScrollCache = null; /* tinggi dikunci ulang = posisi baris berubah */
 }
 function lyrBuildCache() {
   var body = $("lyr-body");
@@ -7650,21 +7772,25 @@ function lyrBuildCache() {
      Akibatnya target snap selalu 0 selama ~35% pertama lagu (video HP:
      lirik tidak pernah bergeser walau highlight berpindah), lalu melompat
      ke bawah saat target akhirnya melewati offset itu. */
-  var tops = [], heights = [];
+  var tops = [], heights = [], wps = [];
   var br = body.getBoundingClientRect();
   var kids = body.children;
   for (var i = 0; i < kids.length; i++) {
     if (kids[i].classList && kids[i].classList.contains("lyr-line")) {
       var er = kids[i].getBoundingClientRect();
-      tops.push(er.top - br.top + body.scrollTop);
+      var tp = er.top - br.top + body.scrollTop;
+      tops.push(tp);
       heights.push(er.height);
+      /* V42.2: waypoint baris ini (jangkar 45% di-clamp supaya baris
+         terlihat penuh). Tinggi baris sudah dikunci (lyrFixLineHeights),
+         jadi waypoint stabil selama lagu jalan. */
+      wps.push(lyrClampTarget(body, tp, er.height, tp - body.clientHeight * 0.45));
     }
   }
-  /* V42.1: simpan juga tinggi tiap baris + tinggi baris aktif — dipakai
-     lyrClampTarget supaya baris aktif selalu terlihat penuh. */
-  lyrScrollCache = { tops: tops, heights: heights, maxScroll: Math.max(0, body.scrollHeight - body.clientHeight),
-    active: lyrActive, activeH: (lyrActive >= 0 && heights[lyrActive] !== undefined) ? heights[lyrActive] : 0,
-    lines: kids.length, vh: body.clientHeight };
+  var maxS = Math.max(0, body.scrollHeight - body.clientHeight);
+  for (var j = 0; j < wps.length; j++) wps[j] = Math.max(0, Math.min(maxS, wps[j]));
+  lyrScrollCache = { tops: tops, heights: heights, wps: wps,
+    maxScroll: maxS, lines: kids.length, vh: body.clientHeight };
 }
 function lyrEnsureRaf() {
   if (lyrRafId) return;
@@ -7690,72 +7816,65 @@ function lyrRafTick(ts) {
   }
   var d = curDur() || 0;
   if (d <= 0) { lyrRafId = requestAnimationFrame(lyrRafTick); return; }
-  /* V42: cache dibangun ulang HANYA kalau benar-benar perlu — baris aktif
-     berganti (ukuran baris aktif membesar -> posisi baris di bawahnya
-     bergeser), jumlah baris berubah, atau tinggi viewport berubah (rotasi).
-     V42.1 (b): cache ini kini hanya pemeliharaan/cadangan — target scroll
-     tiap frame diukur LANGSUNG dari DOM di bawah (bukan dari cache), supaya
-     mengikuti transisi ukuran baris yang sedang berjalan. */
-  if (!lyrScrollCache || lyrScrollCache.active !== lyrActive ||
+  /* V42.2: cache dibangun ulang HANYA kalau benar-benar perlu — jumlah
+     baris berubah atau tinggi viewport berubah (rotasi). Tinggi baris
+     sudah dikunci (lyrFixLineHeights) jadi pergantian baris aktif TIDAK
+     LAGI menggeser posisi baris — cache tidak perlu dibangun ulang saat
+     baris berganti (dulu perlu, karena baris aktif membesar dan menarik
+     semua baris di bawahnya). */
+  if (!lyrScrollCache ||
       lyrScrollCache.lines !== body.children.length ||
       lyrScrollCache.vh !== body.clientHeight) lyrBuildCache();
-  /* V42.1: jaring pengaman — kalau tinggi baris aktif berubah TANPA
-     pergantian baris aktif (sisa layout / font / chord), cache basi dan
-     target scroll salah. Ukur ulang kalau tinggi aktif tidak cocok. */
-  var actEl0 = lyrActiveEl();
-  if (actEl0 && lyrScrollCache && lyrScrollCache.activeH && actEl0.offsetHeight !== lyrScrollCache.activeH) lyrBuildCache();
-  /* V20: target = baris aktif di ~45% dari atas viewport lirik — bukan
-     lagi posisi proporsional yang di-snap ke batas baris (target lama
-     salah karena offsetTop, dan batas 1,5x kecepatan lagu terlalu lambat
-     untuk mengejar ketertinggalan). Lirik polos (tanpa timestamp) tetap
-     merayap proporsional dengan progres lagu. */
+  /* V20: target = baris aktif di ~45% dari atas viewport lirik. Lirik
+     polos (tanpa timestamp) tetap merayap proporsional dengan progres lagu. */
   var target;
   var maxS = Math.max(0, body.scrollHeight - body.clientHeight);
   var actEl = lyrActiveEl();
   if (lyrLines && lyrActive >= 0 && actEl) {
-    /* V42: target MERAYAP KONTINU — interpolasi antara baris aktif dan baris
-       berikutnya sesuai progres di dalam jendela waktu baris aktif. Dulu
-       target hanya pindah saat baris aktif berganti -> gerak dalam semburan
-       ~150 ms lalu diam ~6 dtk (terasa "lag-lag"). Sekarang target bergerak
-       terus selama lagu jalan, tetap menempel di garis baris (tidak ada
-       baris terpotong setengah yang diam di tepi).
-       V42.1 (b): top0/top1/elH diukur LANGSUNG tiap frame (lyrLineTop).
-       Kenapa: saat baris aktif berganti, baris lama menciut (2 baris ->
-       1 baris, -78px) dan baris baru membesar — posisi SEMUA baris di
-       bawahnya bergeser SELAMA transisi .3 dtk. Cache yang dibekukan di
-       satu titik waktu memberi target yang melompat 30-78px; pengukuran
-       langsung membuat target merayap mulus mengikuti pergeseran itu. */
+    /* V42.2: target = interpolasi antar WAYPOINT yang sudah di-clamp.
+       Waypoint A(N) = scrollTop saat baris N di jangkar 45% dan terlihat
+       penuh (lihat lyrBuildCache). Target bergerak dari A(N) ke A(N+1)
+       mengikuti f (progres di dalam jendela waktu baris aktif) — KONTINU,
+       tidak pernah mentok, tidak pernah melompat.
+       Kenapa ini memperbaiki bug V42.1 (terbukti frame-by-frame, "nuts"):
+       dulu clamp diterapkan ke TARGET YANG BERGERAK — target mentok di
+       hi=top0-6 selama ~40% akhir tiap baris (gulir DIAM 3-5 dtk), lalu
+       melompat ~120px saat baris ganti; dan transisi font-size mengubah
+       tinggi baris 130<->225px sehingga clamp ikut melonjak ~60px.
+       Sekarang tinggi baris dikunci + clamp hanya di waypoint: target
+       merayap 18-80px/dtk tanpa henti selama lagu jalan. */
     var t0 = (lyrLines[lyrActive] && lyrLines[lyrActive].t) || 0;
     var hasNext = lyrActive + 1 < lyrLines.length;
     var t1 = hasNext ? ((lyrLines[lyrActive + 1] && lyrLines[lyrActive + 1].t) || 0) : d;
     if (!(t1 > t0)) t1 = t0 + 6;
     var f = Math.min(1, Math.max(0, (curPos() - t0) / (t1 - t0)));
-    var top0 = lyrLineTop(body, actEl);
-    /* V42.1 (c): koreksi ke posisi FINAL baris aktif. Baris SEBELUMNYA
-       sedang menciut (transisi .3 dtk) sehingga top0 live masih terlalu
-       besar sebesar sisa ciutan itu; target yang dihitung dari top0 live
-       melonjak dulu lalu berbalik saat transisi selesai (wobble). Koreksi
-       = sisa ciutan baris sebelumnya (tinggi live - tinggi dasar); hanya
-       dipakai kalau masuk akal (0..120px), kalau tidak, pakai top0 live. */
-    if (lyrHOff && lyrActive > 0 && lyrHOff.length > lyrActive - 1) {
-      var prevEl = body.children[lyrActive - 1];
-      var prevBase = lyrHOff[lyrActive - 1];
-      if (prevEl && prevBase > 0) {
-        var shrinkLeft = prevEl.offsetHeight - prevBase;
-        if (shrinkLeft > 0 && shrinkLeft <= 120) top0 -= shrinkLeft;
-      }
+    var wps = (lyrScrollCache && lyrScrollCache.wps) || null;
+    var aN = (wps && wps[lyrActive] !== undefined) ? wps[lyrActive] : null;
+    var aNext = hasNext ? ((wps && wps[lyrActive + 1] !== undefined) ? wps[lyrActive + 1] : maxS) : maxS;
+    if (aN === null || aN === undefined) {
+      /* fallback (seharusnya tidak terjadi): waypoint dihitung langsung */
+      aN = lyrWaypointFor(body, lyrActive);
+      if (aN === null || aN === undefined) aN = Math.max(0, Math.min(maxS, lyrLineTop(body, actEl) - body.clientHeight * 0.45));
     }
-    var elH = actEl.offsetHeight;
-    var nextEl = hasNext ? body.children[lyrActive + 1] : null;
-    var top1 = nextEl ? lyrLineTop(body, nextEl)
-      : (maxS + body.clientHeight * 0.45);
-    target = (top0 + (top1 - top0) * f) - body.clientHeight * 0.45;
-    /* V42.1: baris aktif harus terlihat PENUH — clamp ke tinggi penuhnya
-       (baris 2-3 baris di 30px tidak muat di jangkar 45% saja). */
-    target = lyrClampTarget(body, top0, elH, target);
+    target = aN + (aNext - aN) * f;
+  } else if (lyrLines && lyrLines.length) {
+    /* V42.2: lirik timestamp TAPI belum ada baris aktif (lagu belum sampai
+       baris pertama, mis. intro "nuts" 0-7.8 dtk): DIAM DI ATAS (waypoint
+       baris pertama, = 0). Dulu cabang ini jatuh ke creep proporsional
+       (p*maxS) sehingga gulir melesat ke ~55px lalu balapan turun saat
+       baris pertama menyala — baris pertama sempat keluar viewport. */
+    var wps0 = (lyrScrollCache && lyrScrollCache.wps) || null;
+    target = (wps0 && wps0[0] !== undefined) ? wps0[0] : 0;
   } else {
+    /* lirik polos (tanpa timestamp): merayap proporsional dengan progres. */
     var p = Math.min(1, Math.max(0, curPos() / d));
     target = p * maxS;
+  }
+  /* V42.2: lompat dari tombol "Baris saat ini" — kejar waypoint-nya dulu
+     (target snapshot), begitu dekat lanjutkan interpolasi normal. */
+  if (lyrJumpTarget !== null && lyrJumpTarget !== undefined) {
+    target = lyrJumpTarget;
+    if (Math.abs(target - body.scrollTop) < 2) lyrJumpTarget = null;
   }
   target = Math.max(0, Math.min(maxS, target));
   var dt = lyrRafLast ? Math.min(0.05, (ts - lyrRafLast) / 1000) : 0.016;
@@ -7826,19 +7945,37 @@ function syncLyrics(c, force) {
   body.addEventListener("scroll", function () {
     if (lyrAutoScrolling) return;
     /* V42: abaikan event scroll yang datang <1 dtk setelah scroll programatik
-       (reset scrollTop=0 saat buka lirik, scrollToActiveLine smooth, lerp
-       rAF) — event-nya datang asinkron, flag saja tidak cukup. Tanpa ini,
-       scroll programatik dibaca sebagai geser manual -> jeda 7 dtk macet ->
-       lagu jalan tapi lirik tidak mengikuti (bug "terbalik"). */
+       (reset scrollTop=0 saat buka lirik, lerp rAF) — event-nya datang
+       asinkron, flag saja tidak cukup. Tanpa ini, scroll programatik dibaca
+       sebagai geser manual -> jeda 7 dtk macet -> lagu jalan tapi lirik
+       tidak mengikuti (bug "terbalik"). */
     if (Date.now() - lyrLastProgScroll < 1000) return;
     lyrManualScroll();
   }, { passive: true });
   var jump = $("lyr-jump");
   if (jump) jump.addEventListener("click", function () {
     lyrPauseUntil = 0; /* kembali mengikuti lagu */
-    lyrStopRaf(); /* hentikan loop rAF sebelum lompat */
+    /* V42.2: JANGAN hentikan loop rAF — biarkan lerp yang mengantar ke
+       baris aktif (satu penggerak saja; dulu loop dihentikan supaya
+       scrollTo smooth native bisa jalan tanpa diganggu lerp, dan justru
+       itulah yang membuat gerak tersendat). scrollToActiveLine memberi
+       tahu loop target lompatnya; saat dijeda ia lompat langsung. */
     scrollToActiveLine(true);
   });
+  /* V42.2: lebar viewport berubah (rotasi) = pembungkusan teks berubah =
+     tinggi cadangan baris harus diukur ulang. Debounce 200 ms. */
+  var lyrRszT = null;
+  window.addEventListener("resize", function () {
+    if (!lyricsModeOn() || !lyrLines) return;
+    clearTimeout(lyrRszT);
+    lyrRszT = setTimeout(function () { try { lyrFixLineHeights(); } catch (e) {} }, 200);
+  });
+  /* V42.2: font selesai dimuat = tinggi cadangan mungkin berubah. */
+  try {
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
+      if (lyricsModeOn() && lyrLines) { try { lyrFixLineHeights(); } catch (e) {} }
+    });
+  } catch (e) {}
 })();
 
 /* ---------------- sheets ---------------- */
@@ -11922,6 +12059,28 @@ function closeIslandPage(fromPop) {
   var authEl = $a("auth");
   document.body.classList.add("locked");
 
+  /* V42.2: splash screen awal — hilang begitu status login diketahui
+     (dipanggil dari enterApp(), enterGate(), dan jalur cepat fastAuthed
+     di bawah). Tampil minimal ~0,6 dtk supaya animasi logo sempat
+     terlihat, lalu fade out .4 dtk dan dihapus dari DOM supaya tidak
+     menghalangi interaksi. PENGAMAN: splash hilang sendiri maks ~3 dtk
+     walau pengecekan sesi macet/gagal (timeout di bawah, tak tergantung
+     Firebase) — pengguna tidak pernah terjebak di splash. */
+  var splashEl = document.getElementById("splash");
+  var splashGone = false;
+  var splashT0 = Date.now();
+  function hideSplash() {
+    if (splashGone) return;
+    splashGone = true;
+    var wait = Math.max(0, 600 - (Date.now() - splashT0));
+    setTimeout(function () {
+      if (!splashEl) return;
+      splashEl.classList.add("hide");
+      setTimeout(function () { if (splashEl && splashEl.parentNode) splashEl.parentNode.removeChild(splashEl); }, 400);
+    }, wait);
+  }
+  setTimeout(hideSplash, 2400);
+
   /* V11: jalur cepat login — kalau flag nx_authed ada (login sebelumnya
      belum log out), UI utama langsung tampil tanpa layar pengecekan sesi.
      Flag hanya jalan pintas tampilan: onAuthStateChanged tetap
@@ -11932,6 +12091,7 @@ function closeIslandPage(fromPop) {
   if (fastAuthed) {
     authEl.classList.add("hide");
     document.body.classList.remove("locked");
+    hideSplash(); /* V42.2: splash hilang — status login sudah diketahui */
     setTimeout(function () { consumeDeepLink(); }, 0);
   }
 
@@ -11944,11 +12104,13 @@ function closeIslandPage(fromPop) {
   function enterApp() {
     authEl.classList.add("hide");
     document.body.classList.remove("locked");
+    hideSplash(); /* V42.2 */
     consumeDeepLink(); /* buka lagu dari tautan ?t=… kalau ada */
   }
   function enterGate(state) {
     authEl.classList.remove("hide");
     document.body.classList.add("locked");
+    hideSplash(); /* V42.2 */
     showState(state);
   }
   $a("auth-retry").addEventListener("click", function () { location.reload(); });
