@@ -118,7 +118,7 @@ try {
     box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
   }
 
-  .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 22px}
 
   header{padding:26px 0 6px}
   .brandrow{display:flex;align-items:center;gap:13px}
@@ -133,17 +133,17 @@ try {
   .viewhead{padding-top:30px}
 
   /* ---------- shelves ---------- */
-  .shelf{margin-top:30px;content-visibility:auto;contain-intrinsic-size:auto 420px}
+  .shelf{margin-top:34px;content-visibility:auto;contain-intrinsic-size:auto 420px}
   .shelf-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:28px}
   .shelf h2{font-size:clamp(21px,4.4vw,27px);font-weight:800;letter-spacing:-.015em}
   .shelf .count{font-size:13px;color:var(--dimmer);font-weight:600;white-space:nowrap}
   .rail{
-    display:flex;gap:12px;overflow-x:auto;padding:16px 20px 8px;margin:0 -20px;
+    display:flex;gap:12px;overflow-x:auto;padding:16px 22px 8px;margin:0 -22px;
     scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;
   }
   .rail::-webkit-scrollbar{display:none}
   .card{
-    flex:0 0 auto;width:140px;text-align:left;scroll-snap-align:start;content-visibility:auto;contain-intrinsic-size:auto 200px;
+    flex:0 0 auto;width:168px;text-align:left;scroll-snap-align:start;content-visibility:auto;contain-intrinsic-size:auto 200px;
     border-radius:16px;padding:6px;margin:-6px;
     transition:transform .35s var(--ease);
     /* V9: kartu rak ikut bernuansa kaca (gradasi + garis tipis, tanpa blur) */
@@ -174,7 +174,7 @@ try {
   .art .ph svg{width:22px;height:22px;opacity:.5}
   .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease}
   .art img.ok{opacity:1}
-  .art.sq{width:140px;height:140px}
+  .art.sq{width:168px;height:168px}
   .eq{display:flex;align-items:flex-end;gap:2.5px;height:13px}
   .eq i{display:block;width:3px;background:var(--solid);border-radius:2px;animation:eqb .9s ease-in-out infinite}
   .eq i:nth-child(2){animation-delay:.25s}
@@ -182,8 +182,8 @@ try {
   @keyframes eqb{0%,100%{height:5px}50%{height:13px}}
   .eq.paused i{animation-play-state:paused;height:5px}
 
-  .skl{flex:0 0 auto;width:140px}
-  .skl .a{width:140px;height:140px;border-radius:14px}
+  .skl{flex:0 0 auto;width:168px}
+  .skl .a{width:168px;height:168px;border-radius:14px}
   .skl .l{height:13px;border-radius:7px;margin-top:12px}
   .skl .l.s{width:62%;margin-top:8px}
   /* V9: placeholder rak malas — blok statis tanpa animasi shimmer */
@@ -411,10 +411,10 @@ try {
      Kartu jadi lebih pendek: video/sampul + 1 baris lirik + progres +
      kontrol saja. Lebar mengikuti kartu (max 302px), slider mengisi
      sisa ruang, tombol output jadi pil ringkas di kanan. */
-  .np-below{display:flex;align-items:center;gap:10px;width:100%;max-width:302px;margin:6px auto 0}
+  .np-below{display:flex;align-items:center;gap:10px;width:100%;max-width:350px;margin:14px auto 0}
   .np-below .npc2-vol{flex:1;min-width:0;margin-top:0}
   .np-below .npc2-out{flex:0 0 auto;margin:0;padding:8px 14px;font-size:13px}
-  .npc2-card{width:100%;max-width:302px;margin:0 auto;padding:12px;border-radius:28px;
+  .npc2-card{width:100%;max-width:350px;margin:0 auto;padding:16px;border-radius:28px;
     background-color:rgba(255,255,255,.55);
     background-image:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.03) 45%,rgba(255,255,255,.08)),rgba(255,255,255,.55);
     border:1px solid rgba(var(--ink-rgb),.22);
@@ -424,7 +424,7 @@ try {
      video (menutupi lirik yang terbakar di dalam video). Di mode Audio
      judul tetap tampil di atas sampul seperti biasa. */
   #np.yt .np-hero-meta{display:none}
-  #np .npc2-visual .bigart{width:100%;height:168px;aspect-ratio:auto;border-radius:14px;box-shadow:none}
+  #np .npc2-visual .bigart{width:100%;height:190px;aspect-ratio:auto;border-radius:14px;box-shadow:none}
   #np .npc2-visual .bigart img{top:0;left:0;width:100%;height:100%;object-fit:cover;transform:rotate(-7deg)}
   .npc2-t{flex:1;min-width:0;text-align:left}
   .npc2-t h2{font-size:21px;font-weight:800;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;word-break:break-word}
@@ -432,7 +432,7 @@ try {
   .npc2-prog{height:5px;border-radius:3px;background:rgba(var(--ink-rgb),.25);margin-top:10px;overflow:hidden;cursor:pointer;touch-action:none}
   .npc2-prog i{display:block;height:100%;width:0;background:var(--solid);border-radius:3px}
   .npc2-times{display:flex;justify-content:space-between;font-size:12px;color:var(--dimmer);margin-top:5px;font-variant-numeric:tabular-nums}
-  .npc2-ctl{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;justify-items:center;gap:12px;margin-top:10px;padding:0 2px}
+  .npc2-ctl{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;justify-items:center;gap:12px;margin-top:12px;padding:0 2px}
   .npc2-ctl .npc2-fav{justify-self:start}
   .npc2-ctl .iconbtn{width:44px;height:44px}
   .npc2-ctl .play{width:56px;height:56px;background:var(--solid);color:var(--solid-text)}
@@ -508,9 +508,13 @@ try {
     padding:14px 16px calc(34px + env(safe-area-inset-bottom));scrollbar-width:none;
   }
   #lyr-body::-webkit-scrollbar{display:none}
+  /* V42: baris aktif JAUH lebih besar dari non-aktif (kontras ukuran, bukan
+     cuma warna — kerapian ala referensi, gaya Noctonyx sendiri). Non-aktif
+     sedikit lebih terbaca (.38), jarak antar baris lebih lega. Transisi
+     font-size halus supaya tidak lompat kasar saat auto-scroll pindah baris. */
   .lyr-line{
-    font-size:22px;font-weight:700;line-height:1.9;color:rgba(var(--ink-rgb),.28);
-    padding:12px 0;cursor:pointer;transition:color .3s ease;text-decoration:none;
+    font-size:22px;font-weight:700;line-height:2.05;color:rgba(var(--ink-rgb),.38);
+    padding:16px 0;cursor:pointer;transition:color .3s ease,font-size .3s ease;text-decoration:none;
   }
   /* V40: chord menempel di atas baris lirik (Auvalys) — tampil hanya di
      baris tempat chord berganti; baris tanpa chord tampil normal. */
@@ -580,6 +584,10 @@ try {
   #lyr-body.sz-s .lyr-line{font-size:17px}
   #lyr-body.sz-m .lyr-line{font-size:22px}
   #lyr-body.sz-l .lyr-line{font-size:26px}
+  /* V42: baris aktif +7-8px dari ukuran dasar (S: 17->24, M: 22->30, L: 26->34) */
+  #lyr-body.sz-s .lyr-line.on{font-size:24px}
+  #lyr-body.sz-m .lyr-line.on{font-size:30px}
+  #lyr-body.sz-l .lyr-line.on{font-size:34px}
   #lyr-body.sz-s .lyr-plain{font-size:16px}
   #lyr-body.sz-m .lyr-plain{font-size:19px}
   #lyr-body.sz-l .lyr-plain{font-size:22px}
@@ -838,14 +846,14 @@ try {
   footer a{color:var(--dim);text-decoration:none;border-bottom:1px solid var(--stroke)}
 
   @media (min-width:760px){
-    .card,.skl{width:160px}
-    .art.sq,.skl .a{width:160px;height:160px}
+    .card,.skl{width:168px}
+    .art.sq,.skl .a{width:168px;height:168px}
     .shelf.featured .card,.shelf.featured .skl{width:170px}
     .shelf.featured .art.sq,.shelf.featured .skl .a{width:170px;height:170px}
   }
   /* V11: rak unggulan (Viral 2026) — kartu persegi BESAR ala Spotify */
-  .shelf.featured .card{width:150px}
-  .shelf.featured .art.sq{width:150px;height:150px}
+  .shelf.featured .card{width:168px}
+  .shelf.featured .art.sq{width:168px;height:168px}
   .shelf.featured .skl{width:150px}
   .shelf.featured .skl .a{width:150px;height:150px}
   @media (prefers-reduced-motion:reduce){
@@ -967,7 +975,7 @@ try {
      dikencangkan supaya tetap muat 100dvh (lihat mock_v28.js). */
   @media (max-height:680px){
     #np .inner{padding-top:8px}
-    #np .npc2-visual .bigart{height:148px}
+    #np .npc2-visual .bigart{height:168px}
     .npc2-card{padding:10px}
     .npc2-prog{margin-top:10px}
     .npc2-ctl{margin-top:8px}
@@ -986,7 +994,7 @@ try {
     #np .inner{padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
     #np .grab{margin:0 auto 4px}
     #np .top .iconbtn{width:30px;height:30px}
-    #np .npc2-visual .bigart{height:128px}
+    #np .npc2-visual .bigart{height:146px}
     .npc2-card{padding:10px}
     .npc2-t h2{font-size:17px}
     .npc2-prog{margin-top:8px}
@@ -1538,10 +1546,11 @@ try {
 .home-moods::-webkit-scrollbar{display:none}
 .home-moods .fchip{flex:0 0 auto}
 .home-sec{margin-top:22px}
-.favgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.favgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+@media(min-width:760px){.favgrid{grid-template-columns:repeat(3,1fr)}}
 .favgrid-card{background:var(--glass);border:1px solid var(--stroke-soft);border-radius:18px;padding:10px;text-align:left;min-width:0;font-family:inherit;cursor:pointer}
 .favgrid-card .art{width:100%;height:auto;aspect-ratio:1/1;border-radius:12px}
-.favgrid-card h3{font-size:13px;font-weight:700;line-height:1.3;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.favgrid-card h3{font-size:14px;font-weight:700;line-height:1.3;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .favgrid-card p{font-size:11.5px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* V34 (C): Now Playing baru — judul di atas sampul, toggle Audio/Video,
@@ -1553,11 +1562,12 @@ try {
 .np-av button.on{background:#fff;color:var(--text)}
 .np-av button:disabled{opacity:.45;cursor:default}
 .np-hero-fav{color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);width:38px;height:38px}
-.np-hero-meta{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:flex-end;gap:10px;padding:36px 14px 12px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.75));border-radius:0 0 14px 14px}
-.np-hero-meta .npc2-t h2{color:#fff}
-.np-hero-meta .npc2-t p{color:rgba(255,255,255,.78)}
-.np-hero-meta #np-artist.has-ch{text-decoration-color:rgba(255,255,255,.6)}
-.np-lyrline{display:block;width:100%;text-align:center;font-size:13px;font-weight:600;color:var(--dim);background:transparent;border:0;padding:9px 4px 0;font-family:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* V42: judul+artis KELUAR dari sampul (dulu overlay di atas sampul, teks putih
+     bertabrakan dengan teks yang terbakar di sampul). Sekarang baris statis di
+     bawah sampul dengan tipografi Noctonyx biasa — sampul jadi bersih. */
+.np-hero-meta{position:static;display:flex;align-items:flex-end;gap:10px;padding:12px 2px 0}
+.np-hero-meta #np-artist.has-ch{text-decoration-color:rgba(var(--ink-rgb),.6)}
+.np-lyrline{display:block;width:100%;text-align:center;font-size:13px;font-weight:600;color:var(--dim);background:transparent;border:0;padding:8px 4px 0;font-family:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .np-lyrline.empty{color:var(--dimmer);font-weight:500}
 .np-src{font-size:11px;font-weight:700;color:var(--dim);background:var(--glass);border:1px solid var(--stroke-soft);border-radius:999px;padding:2px 9px}
 .npc2-ctl{grid-template-columns:repeat(5,1fr)}
@@ -1839,7 +1849,7 @@ try {
     <p class="libempty" id="bg-diag">Belum ada data.</p>
     <div class="sech-row"><h3 class="sech">Statistik</h3></div>
     <div id="kamu-stats"></div>
-    <p class="app-ver">Noctonyx · V41.3</p>
+    <p class="app-ver">Noctonyx · V42</p>
   </section>
 </div>
 
@@ -1911,7 +1921,7 @@ try {
         <h1 class="devdash-name">Zxleu</h1>
         <p class="devdash-role">Pembuat &amp; Pengembang Noctonyx</p>
         <div class="devdash-stats">
-          <div><b id="devdash-ver">V41.3</b><span>Versi</span></div>
+          <div><b id="devdash-ver">V42</b><span>Versi</span></div>
           <div><b id="devdash-songs">&mdash;</b><span>Lagu</span></div>
           <div><b id="devdash-pl">0</b><span>Playlist</span></div>
         </div>
@@ -1974,10 +1984,12 @@ try {
             </div>
             <button class="iconbtn npc2-fav np-hero-fav" id="np2-fav" aria-label="Favorit"></button>
           </div>
-          <div class="np-hero-meta">
-            <div class="npc2-t"><h2 id="np-title">—</h2><p id="np-artist">—</p></div>
-            <div class="cvp-eq" id="np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          </div>
+        </div>
+        <!-- V42: judul+artis di BAWAH sampul (dulu di dalam .npc2-visual menumpuk
+             di atas sampul). Di mode Video tetap disembunyikan (#np.yt .np-hero-meta). -->
+        <div class="np-hero-meta">
+          <div class="npc2-t"><h2 id="np-title">—</h2><p id="np-artist">—</p></div>
+          <div class="cvp-eq" id="np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         </div>
         <button class="np-lyrline" id="np-lyrline" type="button">Lirik belum tersedia</button>
         <div class="npc2-prog" id="np2-prog" role="slider" aria-label="Posisi lagu" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0" tabindex="0"><i id="np2-prog-fill"></i></div>
@@ -2536,7 +2548,7 @@ try {
       <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
     </button>
     <button class="btn ghost" id="acc-check-update" type="button">Periksa pembaruan</button>
-    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V41.3 — versi terbaru saat ini.</p>
+    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V42 — versi terbaru saat ini.</p>
     </div>
     <div id="acc-island-page" hidden>
     <button class="acc-back" id="acc-island-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg><span>Umum</span></button>
@@ -7348,6 +7360,7 @@ $("lyr-prog").addEventListener("click", function (e) {
   var ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
   if (isYT(current)) { if (ytPlayer) { var dy = ytPlayer.getDuration() || current.duration || 0; if (dy > 0) ytPlayer.seekTo(ratio * dy, true); } }
   else { var d = audio.duration || current.duration || 0; if (d > 0) audio.currentTime = ratio * d; }
+  lyrPauseUntil = 0; /* V42: seek via progress bar = ikuti lagi */
   syncLyrics(curPos(), true);
 });
 function onTrackChangeLyrics(t) {
@@ -7388,6 +7401,7 @@ function loadLyricsView(track) {
   body.classList.remove("empty");
   body.innerHTML = '<p class="lyr-msg">Memuat lirik…</p>';
   body.scrollTop = 0;
+  lyrLastProgScroll = Date.now(); /* V42: reset ini programatik, bukan geser manual */
   fetchLyrics(track).then(function (res) {
     if (lyrTrackId !== track.id) return;
     /* V19: instrumental = panel TETAP terbuka dengan pesan jujur (dulu
@@ -7430,6 +7444,7 @@ function loadLyricsView(track) {
         } else if (!chName) { prevCh = null; }
         p.appendChild(document.createTextNode(ln.text || "♪"));
         p.addEventListener("click", function () {
+          lyrPauseUntil = 0; /* V42: ketuk baris = mau mengikuti dari baris itu */
           if (isYT(current)) { if (ytPlayer) { ytPlayer.seekTo(ln.t + 0.01, true); ytPlayer.playVideo(); } }
           else { audio.currentTime = ln.t + 0.01; if (audio.paused) audio.play(); }
         });
@@ -7488,6 +7503,7 @@ function loadLyricsView(track) {
      dipertahankan; lirik polos ikut merayap mengikuti progres. */
 var lyrPauseUntil = 0;        /* auto-scroll dijeda sampai timestamp ini */
 var lyrAutoScrolling = false; /* true saat scrollTo programatik berjalan */
+var lyrLastProgScroll = 0;    /* V42: timestamp scroll programatik terakhir */
 var LYR_PAUSE_MS = 7000;      /* jeda setelah interaksi gulir terakhir */
 function lyrIsPlaying() {
   if (!current) return false;
@@ -7512,7 +7528,7 @@ function scrollToActiveLine(smooth) {
   if (!body || !el) return;
   /* V20: target dari cache (koordinat wadah) — offsetTop lama salah
      karena offsetParent baris adalah #lyrics, bukan #lyr-body. */
-  if (!lyrScrollCache) lyrBuildCache();
+  if (!lyrScrollCache || lyrScrollCache.active !== lyrActive) lyrBuildCache();
   var top;
   if (lyrScrollCache && lyrScrollCache.tops.length > lyrActive && lyrActive >= 0) {
     top = lyrScrollCache.tops[lyrActive] - body.clientHeight * 0.4;
@@ -7521,6 +7537,7 @@ function scrollToActiveLine(smooth) {
   }
   var maxS = lyrScrollCache ? lyrScrollCache.maxScroll : top;
   lyrAutoScrolling = true;
+  lyrLastProgScroll = Date.now(); /* V42: scrollTo ini programatik */
   body.scrollTo({ top: Math.max(0, Math.min(maxS, top)), behavior: smooth ? "smooth" : "auto" });
   setTimeout(function () {
     if (lyrRafId) return; /* loop rAF jalan: flag dipegang loop, bukan timeout ini */
@@ -7572,7 +7589,8 @@ function lyrBuildCache() {
       tops.push(er.top - br.top + body.scrollTop);
     }
   }
-  lyrScrollCache = { tops: tops, maxScroll: Math.max(0, body.scrollHeight - body.clientHeight) };
+  lyrScrollCache = { tops: tops, maxScroll: Math.max(0, body.scrollHeight - body.clientHeight),
+    active: lyrActive, lines: kids.length, vh: body.clientHeight };
 }
 function lyrEnsureRaf() {
   if (lyrRafId) return;
@@ -7598,8 +7616,15 @@ function lyrRafTick(ts) {
   }
   var d = curDur() || 0;
   if (d <= 0) { lyrRafId = requestAnimationFrame(lyrRafTick); return; }
-  /* cache kedaluwarsa kalau tinggi konten berubah (mis. ukuran teks diganti) */
-  if (!lyrScrollCache || lyrScrollCache.maxScroll !== Math.max(0, body.scrollHeight - body.clientHeight)) lyrBuildCache();
+  /* V42: cache dibangun ulang HANYA kalau benar-benar perlu — baris aktif
+     berganti (ukuran baris aktif membesar -> posisi baris di bawahnya
+     bergeser), jumlah baris berubah, atau tinggi viewport berubah (rotasi).
+     DULU: dibangun ulang tiap kali maxScroll berubah -> saat transisi
+     font-size baris aktif, scrollHeight berubah tiap frame -> hitung ulang
+     posisi SEMUA baris di tiap frame (layout thrash) -> lag. */
+  if (!lyrScrollCache || lyrScrollCache.active !== lyrActive ||
+      lyrScrollCache.lines !== body.children.length ||
+      lyrScrollCache.vh !== body.clientHeight) lyrBuildCache();
   /* V20: target = baris aktif di ~40% dari atas viewport lirik — bukan
      lagi posisi proporsional yang di-snap ke batas baris (target lama
      salah karena offsetTop, dan batas 1,5x kecepatan lagu terlalu lambat
@@ -7607,7 +7632,21 @@ function lyrRafTick(ts) {
      merayap proporsional dengan progres lagu. */
   var target;
   if (lyrLines && lyrActive >= 0 && lyrScrollCache && lyrScrollCache.tops.length > lyrActive) {
-    target = lyrScrollCache.tops[lyrActive] - body.clientHeight * 0.4;
+    /* V42: target MERAYAP KONTINU — interpolasi antara baris aktif dan baris
+       berikutnya sesuai progres di dalam jendela waktu baris aktif. Dulu
+       target hanya pindah saat baris aktif berganti -> gerak dalam semburan
+       ~150 ms lalu diam ~6 dtk (terasa "lag-lag"). Sekarang target bergerak
+       terus selama lagu jalan, tetap menempel di garis baris (tidak ada
+       baris terpotong setengah yang diam di tepi). */
+    var t0 = (lyrLines[lyrActive] && lyrLines[lyrActive].t) || 0;
+    var hasNext = lyrActive + 1 < lyrLines.length;
+    var t1 = hasNext ? ((lyrLines[lyrActive + 1] && lyrLines[lyrActive + 1].t) || 0) : d;
+    if (!(t1 > t0)) t1 = t0 + 6;
+    var f = Math.min(1, Math.max(0, (curPos() - t0) / (t1 - t0)));
+    var top0 = lyrScrollCache.tops[lyrActive];
+    var top1 = hasNext ? lyrScrollCache.tops[lyrActive + 1]
+      : (lyrScrollCache.maxScroll + body.clientHeight * 0.4);
+    target = (top0 + (top1 - top0) * f) - body.clientHeight * 0.4;
   } else {
     var p = Math.min(1, Math.max(0, curPos() / d));
     target = p * lyrScrollCache.maxScroll;
@@ -7622,6 +7661,7 @@ function lyrRafTick(ts) {
     if (step > 8) step = 8;
     if (step < -8) step = -8;
     body.scrollTop = body.scrollTop + step;
+    lyrLastProgScroll = Date.now(); /* V42: lerp ini programatik */
   }
   /* loop HIDUP selama lagu jalan + mode lirik terbuka; flag dipegang
      selama loop hidup (V20: flag TIDAK lagi dilepas timer 200 ms di
@@ -7657,6 +7697,9 @@ function syncLyrics(c, force) {
      aktif tetap jalan; gulirnya diurus loop rAF V17 (halus, proporsional
      dengan progres lagu). */
   updateLyrJumpBtn();
+  /* V42: sorotan pindah baris = pastikan loop rAF hidup (kalau sempat mati
+     karena jeda manual / pause, ia hidup lagi begitu lagu jalan). */
+  if (lyrIsPlaying()) lyrEnsureRaf();
 }
 /* Gulir manual di wadah lirik menjeda auto-scroll (V13). scrollTo
    programatik ditandai flag supaya tidak dihitung sebagai manual. */
@@ -7667,6 +7710,12 @@ function syncLyrics(c, force) {
   body.addEventListener("wheel", lyrManualScroll, { passive: true });
   body.addEventListener("scroll", function () {
     if (lyrAutoScrolling) return;
+    /* V42: abaikan event scroll yang datang <1 dtk setelah scroll programatik
+       (reset scrollTop=0 saat buka lirik, scrollToActiveLine smooth, lerp
+       rAF) — event-nya datang asinkron, flag saja tidak cukup. Tanpa ini,
+       scroll programatik dibaca sebagai geser manual -> jeda 7 dtk macet ->
+       lagu jalan tapi lirik tidak mengikuti (bug "terbalik"). */
+    if (Date.now() - lyrLastProgScroll < 1000) return;
     lyrManualScroll();
   }, { passive: true });
   var jump = $("lyr-jump");
