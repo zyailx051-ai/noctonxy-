@@ -399,7 +399,21 @@ try {
   .nx-smooth #moresheet,.nx-smooth .tool-card,.nx-smooth .state-box,.nx-smooth .sugg,.nx-smooth .auth-card,.nx-smooth .searchbar{background:rgba(255,255,255,.88)}
   .nx-smooth .np-bg img{filter:blur(8px) brightness(1.05) saturate(1.3)}
   #np .inner{position:relative;z-index:1}
-  .np-cardwrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px 0 2px}
+  /* V41.3: cardwrap JANGAN menyusut di bawah tinggi kartu (flex:1 0 auto).
+     Dulu flex:1 + min-height:0 membuat wrap mengecil saat panel Chord
+     dibuka, kartu 443px meluber keluar wrap dan MENUTUPI baris header
+     Chord (tombol transpose −/0/+ jadi tidak bisa diketuk di layar 390px).
+     Sekarang wrap tidak menyusut — .inner yang menggulir dan
+     scrollIntoView di openChord jalan. Saat Chord tertutup, wrap tetap
+     tumbuh (flex-grow:1) dan kartu tetap terpusat. */
+  .np-cardwrap{flex:1 0 auto;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px 0 2px}
+  /* V41.3: baris volume + output di bawah kartu (dulu di dalam kartu).
+     Kartu jadi lebih pendek: video/sampul + 1 baris lirik + progres +
+     kontrol saja. Lebar mengikuti kartu (max 302px), slider mengisi
+     sisa ruang, tombol output jadi pil ringkas di kanan. */
+  .np-below{display:flex;align-items:center;gap:10px;width:100%;max-width:302px;margin:6px auto 0}
+  .np-below .npc2-vol{flex:1;min-width:0;margin-top:0}
+  .np-below .npc2-out{flex:0 0 auto;margin:0;padding:8px 14px;font-size:13px}
   .npc2-card{width:100%;max-width:302px;margin:0 auto;padding:12px;border-radius:28px;
     background-color:rgba(255,255,255,.55);
     background-image:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.03) 45%,rgba(255,255,255,.08)),rgba(255,255,255,.55);
@@ -959,8 +973,8 @@ try {
     .npc2-ctl{margin-top:8px}
     .npc2-ctl .play{width:56px;height:56px}
     .npc2-ctl .iconbtn{width:42px;height:42px}
-    .npc2-card .npc2-vol{margin-top:8px}
-    .npc2-card .npc2-out{margin-top:8px}
+    .np-below .npc2-vol{margin-top:0}
+    .np-below .npc2-out{margin-top:0}
     .np-cardwrap{padding:4px 0 2px}
     .np-actions{margin-top:8px}
     .np-lyrline{padding-top:6px}
@@ -979,8 +993,8 @@ try {
     .npc2-ctl{margin-top:6px}
     .npc2-ctl .play{width:48px;height:48px}
     .npc2-ctl .iconbtn{width:40px;height:40px}
-    .npc2-card .npc2-vol{margin-top:6px}
-    .npc2-card .npc2-out{margin-top:8px;padding:7px 20px;font-size:13px}
+    .np-below .npc2-vol{margin-top:0}
+    .np-below .npc2-out{margin-top:0;padding:7px 12px;font-size:13px}
     .np-cardwrap{padding:2px 0}
     .np-actions{margin-top:8px}
     .np-act{padding:6px 2px 5px}
@@ -1002,7 +1016,7 @@ try {
   .np-grid .card .art{width:100%;aspect-ratio:1;height:auto}
   .row .row-dots{margin-left:auto}
   /* mode Lirik di dalam Sedang Diputar (V11): layar yang sama beralih mode */
-  #np.lyr-mode .np-cardwrap,#np.lyr-mode .yt-load,#np.lyr-mode #chord{display:none}
+  #np.lyr-mode .np-cardwrap,#np.lyr-mode .yt-load,#np.lyr-mode #chord,#np.lyr-mode .np-below{display:none}
   #np.lyr-mode #lyrics{display:flex;flex:1;min-height:0}
   /* V32 (C): panel lirik lebih luas — wadah NP melebar di mode lirik */
   #np.lyr-mode .inner{max-width:680px;padding-left:12px;padding-right:12px}
@@ -1825,7 +1839,7 @@ try {
     <p class="libempty" id="bg-diag">Belum ada data.</p>
     <div class="sech-row"><h3 class="sech">Statistik</h3></div>
     <div id="kamu-stats"></div>
-    <p class="app-ver">Noctonyx · V41.1</p>
+    <p class="app-ver">Noctonyx · V41.3</p>
   </section>
 </div>
 
@@ -1897,7 +1911,7 @@ try {
         <h1 class="devdash-name">Zxleu</h1>
         <p class="devdash-role">Pembuat &amp; Pengembang Noctonyx</p>
         <div class="devdash-stats">
-          <div><b id="devdash-ver">V41.1</b><span>Versi</span></div>
+          <div><b id="devdash-ver">V41.3</b><span>Versi</span></div>
           <div><b id="devdash-songs">&mdash;</b><span>Lagu</span></div>
           <div><b id="devdash-pl">0</b><span>Playlist</span></div>
         </div>
@@ -1975,13 +1989,18 @@ try {
           <button class="iconbtn" id="np-next" aria-label="Berikutnya"></button>
           <button class="iconbtn" id="np-repeat" aria-label="Ulang"></button>
         </div>
-        <div class="cvp-vol npc2-vol">
-          <span class="v-ic1" id="np2-vol-ic1"></span>
-          <input type="range" id="np2-vol" min="0" max="100" value="80" aria-label="Volume">
-          <span class="v-ic2" id="np2-vol-ic2"></span>
-        </div>
-        <button class="cvp-out npc2-out" id="np2-out" type="button"><span id="np2-out-ic"></span><span id="np2-out-lbl">iPhone</span></button>
       </div>
+    </div>
+    <!-- V41.3: volume + output KELUAR dari kartu (kartu = video/sampul +
+         1 baris lirik + progres + kontrol saja, sesuai kotak hijau).
+         Tetap bisa dipakai, posisinya di bawah kartu. ID tetap sama. -->
+    <div class="np-below" id="np-below">
+      <div class="cvp-vol npc2-vol">
+        <span class="v-ic1" id="np2-vol-ic1"></span>
+        <input type="range" id="np2-vol" min="0" max="100" value="80" aria-label="Volume">
+        <span class="v-ic2" id="np2-vol-ic2"></span>
+      </div>
+      <button class="cvp-out npc2-out" id="np2-out" type="button"><span id="np2-out-ic"></span><span id="np2-out-lbl">iPhone</span></button>
     </div>
     <div class="np-actions" id="np-actions">
       <button class="np-act" id="np-act-lyrics" type="button"><span class="na-ic"></span><span class="na-lbl">Lirik</span></button>
@@ -2517,7 +2536,7 @@ try {
       <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
     </button>
     <button class="btn ghost" id="acc-check-update" type="button">Periksa pembaruan</button>
-    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V41.1 — versi terbaru saat ini.</p>
+    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V41.3 — versi terbaru saat ini.</p>
     </div>
     <div id="acc-island-page" hidden>
     <button class="acc-back" id="acc-island-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg><span>Umum</span></button>
@@ -4344,7 +4363,7 @@ function renderRows(tracks, isDownloads, opts) {
       row.insertBefore(rx, dots);
     }
     row.appendChild(dots);
-    row.addEventListener("click", function () { dismissKeyboard(); playFromList(tracks, idx, false); });
+    row.addEventListener("click", function () { hideSugg(); dismissKeyboard(); playFromList(tracks, idx, false); });
     box.appendChild(row);
   });
   return box;
@@ -4472,7 +4491,7 @@ input.addEventListener("input", function () {
   if (!input.value.trim()) { searchSeq++; hideSugg(); renderSearchHome(); return; }
   /* V7: saran muncul cepat saat mengetik (250ms), hasil penuh menyusul (600ms) */
   suggTimer = setTimeout(function () { showSuggest(input.value); }, 250);
-  searchTimer = setTimeout(function () { runSearch(input.value); }, 600);
+  searchTimer = setTimeout(function () { runSearch(input.value, true); }, 600);
 });
 input.addEventListener("focus", function () { if (!input.value.trim()) showHistorySugg(); });
 clearBtn.addEventListener("click", function () {
@@ -4692,11 +4711,16 @@ function hintEl(html) {
 /* Hasil pencarian: SATU daftar gabungan polos ala Spotify — tanpa label sumber,
    tanpa status per sumber. Kalau satu jalur gagal, hasilnya diam-diam dari jalur
    yang berhasil saja. */
-function runSearch(q) {
+function runSearch(q, keepSugg) {
   q = (q || "").trim();
   if (q.length < 2) return;
   pushSearch(q);
-  hideSugg();
+  /* V41.3: saat pencarian dipicu TIMER ketikan, saran JANGAN disembunyikan
+     — dulu hideSugg() di sini membuat kotak saran hanya terlihat ~350 ms
+     (saran muncul 250 ms, pencarian jalan 600 ms) sehingga mustahil diketuk
+     di HP. Saran tetap terlihat di atas hasil sampai pengguna memilih saran,
+     submit, memilih hasil, atau mengetuk area kosong. */
+  if (!keepSugg) hideSugg();
   var seq = ++searchSeq;
   var box = $("search-body");
   box.innerHTML = "";
@@ -7370,12 +7394,16 @@ function loadLyricsView(track) {
        panel ditutup diam-diam sehingga Lirik terasa "tidak bisa dibuka"). */
     if (res.instrumental) {
       lyrBankMode = false; setLyrBankUI("lrclib");
+      /* V41.3: tidak ada lirik = tombol Bagikan disembunyikan (dulu tetap
+         tampil di atas pesan kosong). */
+      var _ls0 = $("lyr-share"); if (_ls0) _ls0.style.display = "none";
       body.classList.add("empty");
       body.innerHTML = '<div class="lyr-empty"><div class="lyr-empty-ic">' + I.lyrics + '</div><p class="lyr-msg">Lagu ini instrumental — tidak ada lirik.</p><p class="lyr-empty-hint">Tidak semua lagu punya lirik. Lirik dari komunitas terus bertambah.</p></div>';
       return;
     }
     if (res.lines) {
       lyrBankMode = !!res.bank; setLyrBankUI(res.bank ? (res.estimated ? "bank-est" : "bank") : (res.estimated ? "lrclib-est" : "lrclib"));
+      var _ls1 = $("lyr-share"); if (_ls1) _ls1.style.display = ""; /* V41.3: ada lirik = tombol Bagikan tampil */
       lyrLines = res.lines;
       body.innerHTML = "";
       /* V40: chord menempel di atas baris lirik (Auvalys) — tampil hanya
@@ -7422,6 +7450,7 @@ function loadLyricsView(track) {
       /* V40: cabang ini hampir tidak pernah terpakai lagi (lirik polos
          sudah diberi estimasi waktu di fetchLyricsRemote) — pengaman saja. */
       lyrBankMode = !!res.bank; setLyrBankUI(res.bank ? "bank" : "lrclib");
+      var _ls2 = $("lyr-share"); if (_ls2) _ls2.style.display = ""; /* V41.3: ada lirik = tombol Bagikan tampil */
       var div = document.createElement("div");
       div.className = "lyr-plain";
       div.textContent = res.plain;
@@ -7430,8 +7459,10 @@ function loadLyricsView(track) {
       return;
     }
     /* V19: tidak ada lirik = panel TETAP terbuka dengan pesan jujur.
-       V40: blok ringkas di tengah (bukan satu baris di tengah ruang kosong). */
+       V40: blok ringkas di tengah (bukan satu baris di tengah ruang kosong).
+       V41.3: tombol Bagikan disembunyikan saat tidak ada lirik. */
     lyrBankMode = false; setLyrBankUI("lrclib");
+    var _ls3 = $("lyr-share"); if (_ls3) _ls3.style.display = "none";
     body.classList.add("empty");
     body.innerHTML = '<div class="lyr-empty"><div class="lyr-empty-ic">' + I.lyrics + '</div><p class="lyr-msg">Lirik tidak ditemukan untuk lagu ini</p><p class="lyr-empty-hint">Lirik lagu ini belum ada di bank Noctonyx maupun di LRCLIB. Coba lagu lain, atau dengarkan dulu — lirik dari komunitas terus bertambah.</p></div>';
   });
@@ -10247,7 +10278,19 @@ var YT_V41_SHELVES = [
   { title: "NXGHT", playlistId: "UUgf0KwvCu3kQJPYtPPfTAHQ", q: "nxght phonk", cat: "viral", order: 67 },
   { title: "MXZI", playlistId: "UUAQ2Go2JWMGt60kYXsWy-bQ", q: "mxzi phonk", cat: "viral", order: 68 },
   { title: "H6itam", playlistId: "UUys-PMbpMSLgwBIcAXM3yvQ", q: "h6itam phonk", cat: "viral", order: 69 },
-  { title: "Ogryzek", playlistId: "UUsXGh5GV9HYGpAwtmfQvXYw", q: "ogryzek phonk", cat: "viral", order: 70 }
+  { title: "Ogryzek", playlistId: "UUsXGh5GV9HYGpAwtmfQvXYw", q: "ogryzek phonk", cat: "viral", order: 70 },
+  /* V41.2: 11 rak kreator hasil panen susulan (12 kreator gagal V40, Rilz Sopan belum ter-resolve) */
+  { title: "Haikal FVNK", playlistId: "UU0jXLgrDFn3Mzc-VTFVu5cQ", q: "haikal rmx dj remix", cat: "video", order: 71 },
+  { title: "Feri Sopan", playlistId: "UUw8ZFkGcFYFFvyHjD7d2U0Q", q: "feri sopan dj remix", cat: "video", order: 72 },
+  { title: "Mastay RMX", playlistId: "UU1SGPh_O4ygp_zBSTl3U3-g", q: "mastay remix dj remix", cat: "video", order: 73 },
+  { title: "KyaZar RMX", playlistId: "UUmOkWtumCjchBTrsgd5wv-g", q: "kyazar rmx dj remix", cat: "video", order: 74 },
+  { title: "Happy Team", playlistId: "UUMsspUNuBoLrV3-aB9T-3dw", q: "happy team dj remix", cat: "video", order: 75 },
+  { title: "Nadhif SPN", playlistId: "UUCyQBNYzFISVJWThv2uobgQ", q: "nadhif sopan dj remix", cat: "video", order: 76 },
+  { title: "Candra SPN", playlistId: "UUJawk1VEJ-784a5T0co6yYw", q: "candra sopan dj remix", cat: "video", order: 77 },
+  { title: "Caro FVNK", playlistId: "UU-X2My2jte-pXUxO5TNAE-g", q: "caro fvnky dj remix", cat: "video", order: 78 },
+  { title: "Masgil FVNK", playlistId: "UU4qCjjmdTqYppAPTfJXdUHQ", q: "masgil fvnky dj remix", cat: "video", order: 79 },
+  { title: "Nando SPN", playlistId: "UUmvVLRCzZj1zGxHrUUC0whw", q: "nando rmx dj remix", cat: "video", order: 80 },
+  { title: "INTERWORLD", playlistId: "UUH8FcwNd0ttrTCsdKep4Fyg", q: "interworld phonk", cat: "viral", order: 81 }
 ];
 function loadYTV41Shelves() {
   YT_V41_SHELVES.forEach(function (def) { loadYTShelf(def, "yt-v41"); });
@@ -10271,7 +10314,7 @@ loadYTV13Shelves(); /* V13: 6 rak baru (Remix Indo, Breakbeat & Funkot, Barat Hi
 loadYTV14Shelves(); /* V14: 6 rak baru (Indo Terbaru, Dangdut, Reggae, Rock, Malaysia, Slow Rock Indo) */
 loadYTV17Shelves(); /* V17: 5 rak baru (Akustik, Pop Ballad Barat, R&B, Hip Hop Indo, Sedih Barat) */
 loadYTV23Shelves(); /* V23: 8 rak baru (DJ Party Karnaval, DJ Slow TikTok, Top Hits Barat 2026, Viral Barat 2026, Pop Barat Terbaru, Lagu Indo Viral 2026, DJ Remix Viral, Funkot & Breakbeat) */
-loadYTV41Shelves(); /* V41: 28 rak kreator baru (DJ remix + phonk dari katalog V40) */
+loadYTV41Shelves(); /* V41: 28 rak kreator baru (DJ remix + phonk dari katalog V40) + V41.2: 11 rak susulan (order 71-81) */
 function safeBoot(fn) { try { fn(); } catch (e) {} } /* V24: satu init data gagal tidak boleh membunuh script */
 safeBoot(renderJustHeard);
 safeBoot(renderHomeFavGrid);
