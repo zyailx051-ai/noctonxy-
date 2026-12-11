@@ -26,7 +26,9 @@ try {
 try {
   var _nxT = JSON.parse(window.localStorage.getItem("nx_settings") || "null");
   if (_nxT && _nxT.theme === "dark") document.documentElement.classList.add("nx-dark");
-} catch (e) {}
+  /* V43: gaya bilah navigasi (Liquid Glass default / Default datar) */
+  document.documentElement.classList.add(_nxT && _nxT.bar === "default" ? "bar-default" : "bar-liquid");
+} catch (e) { document.documentElement.classList.add("bar-liquid"); }
 /* V32: terapkan ikon aplikasi yang dipilih (nx_icon) ke favicon sedini
    mungkin — sebelum first paint, supaya tab tidak sempat menampilkan
    ikon default. */
@@ -1739,6 +1741,187 @@ try {
   .sp-detail-head span{font-size:12.5px;color:var(--dim);display:block;line-height:1.45}
   .sp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
   .sp-actions .btn{flex:1;min-width:130px}
+  /* ================= V43: Dynamic Island ditingkatkan =================
+     Kapsul membesar jadi kartu berisi sampul + judul/artis + waveform +
+     baris lirik sinkron + progres (berjalan / sisa) + hati, prev,
+     play/pause, next, nada musik. Tema kapsul Hitam/Putih independen
+     dari Siang/Malam (Pengaturan > Dynamic Island). Slider lama tetap
+     mengatur ukuran/blur/kaca/radius/opasitas/jarak. */
+  #di.expanded{height:262px}
+  .di-lyr{display:flex;align-items:center;gap:7px;margin-top:11px;min-height:22px}
+  .di-lyr-ic{flex:none;display:flex;opacity:.55}
+  .di-lyr-ic svg{width:15px;height:15px}
+  .di-lyr-text{flex:1;min-width:0;font-size:14.5px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .di-lyr-text.empty{font-weight:600;opacity:.5}
+  .di-controls{gap:16px}
+  .di-ctl{min-width:42px;min-height:44px}
+  .di-ctl.side svg{width:22px;height:22px}
+  .di-ctl.fav-on{color:#ffd60a}
+  .di-ctl.fav-on svg{fill:currentColor}
+  /* tema kapsul: warna tinta kapsul dipisah dari tema web */
+  #di.cap-black{background:rgba(13,13,16,var(--di-bg-a-dark,.72));border-color:rgba(255,255,255,.18);color:#f5f5f7}
+  #di.cap-white{background:rgba(255,255,255,var(--di-bg-a,.52));border-color:rgba(23,23,26,.16);color:#17171a}
+  #di.cap-black .di-marquee-inner span,#di.cap-black .di-ftitle,#di.cap-black .di-lyr-text{color:#f5f5f7}
+  #di.cap-white .di-marquee-inner span,#di.cap-white .di-ftitle,#di.cap-white .di-lyr-text{color:#17171a}
+  #di.cap-black .di-fartist,#di.cap-black .di-times{color:rgba(245,245,247,.62)}
+  #di.cap-white .di-fartist,#di.cap-white .di-times{color:rgba(23,23,26,.58)}
+  #di.cap-black .di-ctl{color:#f5f5f7}
+  #di.cap-white .di-ctl{color:#17171a}
+  #di.cap-black .di-ctl.main{background:#f5f5f7;color:#17171a}
+  #di.cap-white .di-ctl.main{background:#17171a;color:#ffffff}
+  #di.cap-black .di-ctl.fav-on,#di.cap-white .di-ctl.fav-on{color:#ffd60a}
+  #di.cap-black .di-eq i{background:#f5f5f7}
+  #di.cap-white .di-eq i{background:#17171a}
+  #di.cap-black .di-x{background:rgba(255,255,255,.14);color:#f5f5f7}
+  #di.cap-white .di-x{background:rgba(23,23,26,.08);color:#17171a}
+  #di.cap-black .di-open-np{color:rgba(245,245,247,.78)}
+  #di.cap-white .di-open-np{color:rgba(23,23,26,.72)}
+  #di.cap-black .di-seek{background:linear-gradient(90deg,#f5f5f7 var(--fill,0%),rgba(245,245,247,.28) var(--fill,0%))}
+  #di.cap-white .di-seek{background:linear-gradient(90deg,#17171a var(--fill,0%),rgba(23,23,26,.2) var(--fill,0%))}
+  #di.cap-black .di-seek::-webkit-slider-thumb{background:#f5f5f7}
+  #di.cap-white .di-seek::-webkit-slider-thumb{background:#17171a}
+  #di.cap-black .di-seek::-moz-range-thumb{background:#f5f5f7}
+  #di.cap-white .di-seek::-moz-range-thumb{background:#17171a}
+  html.nx-dark #di.cap-white{background:rgba(255,255,255,var(--di-bg-a,.52))}
+  html.nx-dark #di.cap-black{background:rgba(13,13,16,var(--di-bg-a-dark,.72))}
+
+  /* ================= V43: lirik per kata =================
+     Di baris aktif, kata yang belum dinyanyikan redup; kata yang sudah
+     lewat terang. Timing kata = estimasi interpolasi durasi baris
+     (bobot panjang kata) — data lirik hanya punya timing per baris.
+     Opacity saja yang berubah: layout + creep scroll tidak tersentuh. */
+  .lyr-line.on .lyr-w{opacity:.32;transition:opacity .18s ease}
+  .lyr-line.on .lyr-w.sung{opacity:1}
+  #lyr-body.no-words .lyr-line.on .lyr-w{opacity:1}
+  .lyr-opts-note{font-size:11.5px;color:var(--dimmer);line-height:1.5;padding:6px 2px 2px;margin:0}
+
+  /* ================= V43: gaya bilah navigasi =================
+     Liquid Glass: kaca cair — blur + saturasi, kilau refleksi di tepi
+     atas, indikator pil yang meluncur dengan gerak jelly saat pindah
+     tab. Default: bilah datar minimalis tanpa efek kaca. Pilihan di
+     Pengaturan > Umum, tersimpan di nx_settings.bar. */
+  nav#tabs{overflow:visible}
+  #tab-ind{position:absolute;top:5px;left:0;height:calc(100% - 10px);border-radius:999px;background:var(--solid);opacity:0;pointer-events:none;z-index:0;will-change:transform,width}
+  nav#tabs button{position:relative;z-index:1}
+  html.bar-liquid nav#tabs{
+    background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.10) 45%,rgba(255,255,255,.20));
+    border:1px solid rgba(var(--ink-rgb),.22);
+    backdrop-filter:blur(28px) saturate(1.7);
+    -webkit-backdrop-filter:blur(28px) saturate(1.7);
+    box-shadow:0 22px 50px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.18);
+  }
+  html.nx-dark.bar-liquid nav#tabs{
+    background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%,rgba(255,255,255,.10));
+    border-color:rgba(255,255,255,.2);
+    box-shadow:0 22px 50px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.08);
+  }
+  html.bar-liquid nav#tabs::after{
+    content:"";position:absolute;inset:1px 1px auto 1px;height:46%;border-radius:999px;pointer-events:none;z-index:0;
+    background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0));
+  }
+  html.nx-dark.bar-liquid nav#tabs::after{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0))}
+  html.bar-liquid #tab-ind{opacity:1;transition:transform .5s cubic-bezier(.34,1.35,.4,1),width .5s cubic-bezier(.34,1.35,.4,1)}
+  html.bar-liquid #tab-ind.jelly{animation:tabJelly .5s cubic-bezier(.34,1.35,.4,1)}
+  @keyframes tabJelly{0%{scale:1 1}35%{scale:1.14 .86}65%{scale:.96 1.05}100%{scale:1 1}}
+  html.bar-liquid nav#tabs button{transition:color .3s ease,transform .25s var(--ease)}
+  html.bar-liquid nav#tabs button.on{background:transparent;color:var(--solid-text)}
+  html.bar-liquid nav#tabs button.on svg{transform:scale(1.12)}
+  nav#tabs button svg{transition:transform .35s cubic-bezier(.34,1.4,.4,1)}
+  /* Mode Lancar: jelly dimatikan, luncuran indikator dipendekkan */
+  html.nx-smooth.bar-liquid #tab-ind{transition:transform .28s ease,width .28s ease}
+  html.nx-smooth.bar-liquid #tab-ind.jelly{animation:none}
+  /* blur Liquid Glass di Mode Lancar dibatasi 8px oleh aturan .nx-smooth .bar-solid yang sudah ada */
+  @media (prefers-reduced-motion:reduce){
+    html.bar-liquid #tab-ind{transition:none}
+    html.bar-liquid #tab-ind.jelly{animation:none}
+  }
+  html.bar-default nav#tabs{
+    background:#ffffff;border:1px solid var(--stroke-soft);
+    /* !important: mengalahkan blur paksa Mode Lancar (.nx-smooth .bar-solid) */
+    backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+    box-shadow:0 6px 20px rgba(0,0,0,.08);
+  }
+  html.nx-dark.bar-default nav#tabs{background:#17171b;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+  html.bar-default #tab-ind{opacity:0}
+  html.bar-default nav#tabs button.on{background:rgba(var(--ink-rgb),.09);color:var(--text)}
+
+  /* ================= V43: kartu pilihan Pengaturan =================
+     Tema Siang/Malam + Gaya Bilah tampil sebagai kartu: ikon/pratinjau,
+     nama, deskripsi singkat, tanda terpilih yang jelas. */
+  .acc-set-col{flex-direction:column;align-items:stretch;gap:10px}
+  .opt-cards{display:flex;gap:10px}
+  .opt-card{
+    flex:1;min-width:0;position:relative;text-align:left;padding:13px 13px 12px;border-radius:16px;
+    background:var(--glass);border:1.5px solid rgba(var(--ink-rgb),.14);color:var(--text);
+    transition:border-color .2s ease,background .2s ease,transform .15s ease;
+  }
+  .opt-card:active{transform:scale(.98)}
+  .opt-card.on{border-color:var(--solid);box-shadow:0 0 0 1px var(--solid)}
+  .opt-card .oc-ic{display:flex;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;background:rgba(var(--ink-rgb),.07);margin-bottom:8px}
+  .opt-card .oc-ic svg{width:19px;height:19px}
+  .opt-card b{display:block;font-size:14.5px;font-weight:800}
+  .opt-card span{display:block;font-size:12px;color:var(--dim);line-height:1.45;margin-top:2px}
+  .opt-card .oc-check{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--solid);color:var(--solid-text);display:none;align-items:center;justify-content:center}
+  .opt-card .oc-check svg{width:13px;height:13px}
+  .opt-card.on .oc-check{display:flex}
+  /* pratinjau mini gaya bilah di dalam kartu */
+  .opt-card .oc-barprev{display:flex;gap:4px;align-items:center;height:34px;padding:4px 6px;border-radius:999px;margin-bottom:8px}
+  .oc-barprev i{flex:1;height:100%;border-radius:999px;background:rgba(var(--ink-rgb),.14)}
+  .oc-barprev i.on{background:var(--solid)}
+  .oc-barprev.liquid{background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,255,255,.14));border:1px solid rgba(var(--ink-rgb),.2);backdrop-filter:blur(6px) saturate(1.6);-webkit-backdrop-filter:blur(6px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+  .oc-barprev.flat{background:#ffffff;border:1px solid var(--stroke-soft)}
+  html.nx-dark .oc-barprev.flat{background:#17171b}
+  .oc-barprev.flat i.on{background:rgba(var(--ink-rgb),.16)}
+
+  /* ================= V43: Video Lirik (Music to Video) =================
+     Editor klip lirik 30 detik: gaya Bunga (16:9), Kaset (16:9),
+     Apple Glass (9:16). Pratinjau canvas hidup; ekspor WebM lewat
+     captureStream + MediaRecorder (sama seperti Poster Lagu). */
+  #vlstudio{position:fixed;inset:0;z-index:65;background:#ffffff;display:none;overflow-y:auto;overscroll-behavior:contain}
+  #vlstudio.open{display:block}
+  html.nx-dark #vlstudio{background:#0d0d10}
+  body.np-test #vlstudio{z-index:90}
+  .vl-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  html.nx-dark .vl-head{background:rgba(13,13,16,.92)}
+  .vl-head h2{flex:1;font-size:18px;margin:0;color:var(--text)}
+  .vl-stage-wrap{padding:12px 16px 2px;display:flex;justify-content:center}
+  #vl-canvas{display:block;border-radius:18px;background:#111;box-shadow:0 10px 34px rgba(0,0,0,.3);max-width:100%}
+  #vl-canvas.r-169{width:min(520px,94vw);aspect-ratio:16/9}
+  #vl-canvas.r-916{width:min(300px,86vw);aspect-ratio:9/16}
+  .vl-sec{padding:14px 16px 0;max-width:640px;margin:0 auto}
+  .vl-sec h3{font-size:14px;margin:0 0 8px;color:var(--text)}
+  .vl-styles{display:flex;gap:10px}
+  .vl-style{flex:1;min-width:0;position:relative;text-align:left;padding:12px;border-radius:16px;background:var(--glass);border:1.5px solid rgba(var(--ink-rgb),.14);color:var(--text);transition:border-color .2s ease,transform .15s ease}
+  .vl-style:active{transform:scale(.98)}
+  .vl-style.on{border-color:var(--solid);box-shadow:0 0 0 1px var(--solid)}
+  .vl-style b{display:block;font-size:14px;font-weight:800}
+  .vl-style span{display:block;font-size:11.5px;color:var(--dim);margin-top:2px;line-height:1.4}
+  .vl-style .oc-check{position:absolute;top:9px;right:9px;width:20px;height:20px;border-radius:50%;background:var(--solid);color:var(--solid-text);display:none;align-items:center;justify-content:center}
+  .vl-style .oc-check svg{width:12px;height:12px}
+  .vl-style.on .oc-check{display:flex}
+  .vl-scrub{display:flex;align-items:center;gap:10px}
+  .vl-scrub input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--solid) var(--fill,0%),rgba(var(--ink-rgb),.2) var(--fill,0%));outline:none;margin:0;cursor:pointer}
+  .vl-scrub input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--solid);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .vl-scrub input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-radius:50%;background:var(--solid);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .vl-times{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;margin-top:6px}
+  .vl-song{display:flex;align-items:center;gap:11px;padding:9px 11px;border:1px solid rgba(var(--ink-rgb),.12);border-radius:14px;background:var(--glass)}
+  .vl-song .art{width:44px;height:44px;border-radius:9px}
+  .vl-song .meta{flex:1;min-width:0}
+  .vl-song .meta b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+  .vl-song .meta span{display:block;font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vl-pick{margin-top:8px;display:none;flex-direction:column;gap:4px;max-height:264px;overflow-y:auto}
+  .vl-pick.show{display:flex}
+  .vl-input{width:100%;border:1px solid rgba(var(--ink-rgb),.2);border-radius:12px;padding:11px 12px;font-size:14px;background:var(--glass);color:var(--text)}
+  .vl-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0}
+  .vl-row>span{font-size:13.5px;font-weight:600;color:var(--dim)}
+  .vl-export{display:flex;gap:8px;padding:16px;max-width:640px;margin:0 auto;flex-wrap:wrap}
+  .vl-export .btn{flex:1;min-width:150px}
+  .vl-export .btn[hidden]{display:none}
+  .vl-note{padding:0 16px 8px;color:var(--dim);font-size:12px;line-height:1.6;margin:0;max-width:640px;margin-left:auto;margin-right:auto}
+  .vl-prog{height:6px;border-radius:99px;background:rgba(var(--ink-rgb),.14);overflow:hidden;margin:0 16px;display:none;max-width:608px}
+  .vl-prog.show{display:block}
+  .vl-prog i{display:block;height:100%;width:0;background:var(--solid);border-radius:99px;transition:width .2s linear}
+  @media (min-width:720px){.vl-prog{margin:0 auto}}
 </style>
 </head>
 <body>
@@ -1767,14 +1950,17 @@ try {
       <div class="di-meta"><div class="di-ftitle" id="di-ftitle">—</div><div class="di-fartist" id="di-fartist">—</div></div>
       <div class="di-eq big" id="di-eq-full" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </div>
+    <div class="di-lyr"><span class="di-lyr-ic" id="di-lyr-ic" aria-hidden="true"></span><span class="di-lyr-text empty" id="di-lyr-text">Lirik belum tersedia</span></div>
     <div class="di-seek-wrap">
       <input class="di-seek" type="range" id="di-seek" min="0" max="100" step="0.1" value="0" aria-label="Posisi lagu">
       <div class="di-times"><span id="di-cur">0:00</span><span id="di-rem">-0:00</span></div>
     </div>
     <div class="di-controls">
+      <button class="di-ctl side" id="di-fav" aria-label="Tambah ke favorit"></button>
       <button class="di-ctl" id="di-prev" aria-label="Lagu sebelumnya"></button>
       <button class="di-ctl main" id="di-play" aria-label="Putar atau jeda"></button>
       <button class="di-ctl" id="di-next" aria-label="Lagu berikutnya"></button>
+      <button class="di-ctl side" id="di-note" aria-label="Buka lirik"></button>
     </div>
     <button class="di-open-np" id="di-open-np" type="button"><span>Buka Pemutar</span><span class="di-chev" id="di-chev"></span></button>
   </div>
@@ -1935,7 +2121,7 @@ try {
     <p class="libempty" id="bg-diag">Belum ada data.</p>
     <div class="sech-row"><h3 class="sech">Statistik</h3></div>
     <div id="kamu-stats"></div>
-    <p class="app-ver">Noctonyx · V42.2</p>
+    <p class="app-ver">Noctonyx · V43</p>
   </section>
 </div>
 
@@ -2007,7 +2193,7 @@ try {
         <h1 class="devdash-name">Zxleu</h1>
         <p class="devdash-role">Pembuat &amp; Pengembang Noctonyx</p>
         <div class="devdash-stats">
-          <div><b id="devdash-ver">V42.2</b><span>Versi</span></div>
+          <div><b id="devdash-ver">V43</b><span>Versi</span></div>
           <div><b id="devdash-songs">&mdash;</b><span>Lagu</span></div>
           <div><b id="devdash-pl">0</b><span>Playlist</span></div>
         </div>
@@ -2036,6 +2222,7 @@ try {
 
 <!-- bottom tabs -->
 <nav id="tabs" class="bar-solid" aria-label="Navigasi utama">
+  <span id="tab-ind" aria-hidden="true"></span>
   <button data-view="home" class="on" aria-label="Beranda"></button>
   <button data-view="search" aria-label="Cari"></button>
     <button data-view="video" aria-label="Video"></button>
@@ -2130,6 +2317,8 @@ try {
           <div class="opt-row"><span>Tampilan</span><div class="opt-seg" data-opt="view"><button data-val="vinyl" class="on">Vinyl</button><button data-val="cover">Sampul</button></div></div>
           <div class="opt-row"><span>Ukuran teks</span><div class="opt-seg" data-opt="size"><button data-val="s">Kecil</button><button data-val="m" class="on">Sedang</button><button data-val="l">Besar</button></div></div>
           <div class="opt-row"><span>Auto-scroll</span><div class="opt-seg" data-opt="scroll"><button data-val="on" class="on">Nyala</button><button data-val="off">Mati</button></div></div>
+          <div class="opt-row"><span>Lirik per kata</span><div class="opt-seg" data-opt="words"><button data-val="on" class="on">Nyala</button><button data-val="off">Mati</button></div></div>
+          <p class="lyr-opts-note">Kata menyala mengikuti lagu. Waktunya perkiraan dari durasi tiap baris, jadi bisa meleset sedikit dari nyanyian aslinya.</p>
         </div>
       </div>
       <div id="lyr-body"><p class="lyr-msg">Memuat lirik…</p></div>
@@ -2546,6 +2735,57 @@ try {
     <p class="ps-note">Poster dibuat dari lagu dan foto kamu. Video diekspor sebagai file WebM dan bisa dibagikan ke TikTok atau status WhatsApp. Lagu di poster hanya tampilan — suara tidak ikut terekam.</p>
   </div>
 
+  <!-- ================= V43: Video Lirik (Music to Video) ================= -->
+  <div id="vlstudio" aria-hidden="true">
+    <div class="vl-head">
+      <button class="iconbtn" id="vl-back" aria-label="Kembali"></button>
+      <h2>Video Lirik</h2>
+      <button class="iconbtn" id="vl-close" aria-label="Tutup"></button>
+    </div>
+    <div class="vl-stage-wrap">
+      <canvas id="vl-canvas" class="r-169" width="1280" height="720"></canvas>
+    </div>
+    <p class="vl-note" id="vl-preview-note">Pratinjau hidup — klip 30 detik diputar berulang di sini, persis seperti hasil ekspornya.</p>
+    <div class="vl-sec">
+      <h3>Gaya</h3>
+      <div class="vl-styles" id="vl-styles">
+        <button type="button" class="vl-style on" data-style="bunga"><b>Bunga</b><span>Latar lembut + bunga beterbangan, 16:9</span><i class="oc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></i></button>
+        <button type="button" class="vl-style" data-style="kaset"><b>Kaset</b><span>Piringan hitam berputar, 16:9</span><i class="oc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></i></button>
+        <button type="button" class="vl-style" data-style="glass"><b>Apple Glass</b><span>Kartu kaca tegak buat story, 9:16</span><i class="oc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></i></button>
+      </div>
+    </div>
+    <div class="vl-sec">
+      <h3>Bagian lagu (30 detik)</h3>
+      <div class="vl-scrub">
+        <input type="range" id="vl-scrub" min="0" max="0" step="0.1" value="0" aria-label="Pilih awal bagian 30 detik">
+      </div>
+      <div class="vl-times"><span id="vl-t-start">0:00</span><span id="vl-t-mid">klip 30 detik</span><span id="vl-t-end">0:30</span></div>
+    </div>
+    <div class="vl-sec">
+      <h3>Lagu</h3>
+      <div class="vl-song">
+        <div class="art" id="vl-song-art"></div>
+        <div class="meta"><b id="vl-song-title">—</b><span id="vl-song-artist">—</span></div>
+        <button class="btn ghost" id="vl-change" type="button">Ganti</button>
+      </div>
+      <div class="vl-pick" id="vl-pick"></div>
+    </div>
+    <div class="vl-sec">
+      <h3>Username (opsional)</h3>
+      <input class="vl-input" id="vl-username" type="text" placeholder="@username kamu" autocomplete="off" maxlength="30">
+    </div>
+    <div class="vl-sec">
+      <div class="vl-row"><span>Posisi Teks</span><div class="opt-seg" id="vl-textpos"><button type="button" data-val="kiri" class="on">Kiri</button><button type="button" data-val="kanan">Kanan</button></div></div>
+      <div class="vl-row"><span>Font Lirik Video</span><div class="opt-seg" id="vl-font"><button type="button" data-val="bold" class="on">Tebal</button><button type="button" data-val="mid">Sedang</button><button type="button" data-val="serif">Serif</button><button type="button" data-val="mono">Mono</button></div></div>
+    </div>
+    <div class="vl-export">
+      <button class="btn" id="vl-export" type="button">Simpan ke Galeri</button>
+      <button class="btn ghost" id="vl-cancel" type="button" hidden>Batalkan Ekspor</button>
+    </div>
+    <div class="vl-prog" id="vl-prog"><i id="vl-prog-fill"></i></div>
+    <p class="vl-note" id="vl-note">Klip diekspor sebagai file <b>WebM</b> (bukan MP4 — batasan browser) dan bisa dibagikan ke TikTok atau status WhatsApp. Ekspor berjalan 30 detik mengikuti klipnya. Lagu Audius ikut terekam suaranya; lagu YouTube tidak bisa direkam audionya dari pemutar YouTube, jadi videonya tanpa suara lagu.</p>
+  </div>
+
   <!-- V41: Impor Playlist Spotify -->
   <div id="spsheet" class="sheet glass" aria-hidden="true">
     <p class="stitle">Impor Playlist Spotify</p>
@@ -2603,9 +2843,19 @@ try {
       <div class="acc-set-meta"><b>Mode Lancar</b><p>Bikin web terasa ringan dan cepat di HP kamu — tanpa lag. Efek kaca dan animasi tetap ada, tapi dipakai versi ringannya.</p></div>
       <button class="nx-switch" id="acc-smooth-sw" type="button" role="switch" aria-checked="true" aria-label="Mode Lancar"></button>
     </div>
-    <div class="acc-set-row">
-      <div class="acc-set-meta"><b>Tema</b><p>Siang (terang) atau Malam (gelap). Berlaku di semua halaman — Beranda, Cari, Pemutar, Pustaka, dan Kamu.</p></div>
-      <div class="opt-seg" id="acc-theme-seg"><button type="button" data-val="light" class="on">Siang</button><button type="button" data-val="dark">Malam</button></div>
+    <div class="acc-set-row acc-set-col">
+      <div class="acc-set-meta"><b>Tema</b><p>Berlaku di semua halaman — Beranda, Cari, Pemutar, Pustaka, dan Kamu.</p></div>
+      <div class="opt-cards" id="acc-theme-seg">
+        <button type="button" class="opt-card on" data-val="light"><span class="oc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></svg></span><b>Siang</b><span>Terang dan bersih, enak dilihat di siang hari.</span><i class="oc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></i></button>
+        <button type="button" class="opt-card" data-val="dark"><span class="oc-ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 13.6A8.5 8.5 0 0 1 10.4 4 8.5 8.5 0 1 0 20 13.6Z"/></svg></span><b>Malam</b><span>Gelap dan tenang, nyaman di mata saat malam.</span><i class="oc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></i></button>
+      </div>
+    </div>
+    <div class="acc-set-row acc-set-col">
+      <div class="acc-set-meta"><b>Gaya Bilah</b><p>Tampilan bilah navigasi di bawah layar.</p></div>
+      <div class="opt-cards" id="acc-bar-seg">
+        <button type="button" class="opt-card on" data-val="liquid"><span class="oc-barprev liquid" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span><b>Liquid Glass</b><span>Kaca cair dengan kilau refleksi dan gerak jelly saat pindah tab.</span><i class="oc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></i></button>
+        <button type="button" class="opt-card" data-val="default"><span class="oc-barprev flat" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span><b>Default</b><span>Bilah datar minimalis tanpa efek kaca, ringan dan sederhana.</span><i class="oc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></i></button>
+      </div>
     </div>
     <div class="acc-set-row">
       <div class="acc-set-meta"><b>Pemutaran Latar</b><p>Lagu tetap jalan saat kamu keluar dari web atau mengunci layar. Matikan kalau kamu mau musik berhenti begitu keluar.</p></div>
@@ -2627,14 +2877,14 @@ try {
     <div class="acc-sec">Tentang Noctonyx</div>
     <div class="about-card">
       <img class="about-logo" src="assets/logo.png" alt="Logo Noctonyx">
-      <div class="about-meta"><b>Noctonyx Music</b><span>Versi 41.1</span><span>Pengembang: Zxleu</span></div>
+      <div class="about-meta"><b>Noctonyx Music</b><span>Versi 43</span><span>Pengembang: Zxleu</span></div>
     </div>
     <button class="acc-nav-row" id="acc-dev-row" type="button">
       <span class="acc-nav-meta"><b>Pembuat</b><span>Zxleu &mdash; pembuat &amp; pengembang Noctonyx. Lihat dashboard pembuat.</span></span>
       <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
     </button>
     <button class="btn ghost" id="acc-check-update" type="button">Periksa pembaruan</button>
-    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V42.2 — versi terbaru saat ini.</p>
+    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V43 — versi terbaru saat ini.</p>
     </div>
     <div id="acc-island-page" hidden>
     <button class="acc-back" id="acc-island-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg><span>Umum</span></button>
@@ -2642,6 +2892,13 @@ try {
     <div class="acc-set-row">
       <div class="acc-set-meta"><b>Dynamic Island</b><p>Pill pemutar kecil di atas layar saat ada lagu yang diputar. Ketuk untuk membesar jadi kartu pemutar. Mati secara default — nyalakan kalau kamu mau pakai.</p></div>
       <button class="nx-switch" id="acc-island-sw" type="button" role="switch" aria-checked="false" aria-label="Dynamic Island"></button>
+    </div>
+    <div class="acc-set-row acc-set-col">
+      <div class="acc-set-meta"><b>Tema kapsul</b><p>Warna kapsul Dynamic Island, berdiri sendiri dari tema Siang/Malam web.</p></div>
+      <div class="opt-cards" id="acc-di-theme-seg">
+        <button type="button" class="opt-card on" data-val="black"><b>Hitam</b><span>Kapsul gelap seperti pil iPhone, teks terang.</span><i class="oc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></i></button>
+        <button type="button" class="opt-card" data-val="white"><b>Putih</b><span>Kapsul terang menyatu dengan tema Siang, teks gelap.</span><i class="oc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></i></button>
+      </div>
     </div>
     <div class="acc-sec">Sesuaikan tampilan</div>
     <div class="di-set-row">
@@ -3697,11 +3954,29 @@ tabBtns.forEach(function (b, i) {
     showView(b.getAttribute("data-view"));
   });
 });
+/* V43: indikator pil Liquid Glass — meluncur ke tab aktif dengan gerak
+   jelly (squash) saat pindah tab. Di gaya Default indikator disembunyikan
+   CSS; fungsi ini tetap aman dipanggil. Mode Lancar: tanpa jelly. */
+function moveTabInd(animate) {
+  var ind = $("tab-ind"), nav = $("tabs");
+  if (!ind || !nav) return;
+  var on = nav.querySelector("button.on");
+  if (!on) return;
+  ind.style.width = on.offsetWidth + "px";
+  ind.style.transform = "translateX(" + on.offsetLeft + "px)";
+  if (animate && document.documentElement.classList.contains("bar-liquid")) {
+    ind.classList.remove("jelly");
+    void ind.offsetWidth;
+    ind.classList.add("jelly");
+  }
+}
+window.addEventListener("resize", function () { moveTabInd(false); });
 function showView(name) {
   VIEWS.forEach(function (v) {
     $("view-" + v).classList.toggle("active", v === name);
   });
   tabBtns.forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-view") === name); });
+  moveTabInd(true); /* V43 */
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (name === "account") renderAccount();
   if (name === "downloads") renderDownloads();
@@ -6166,7 +6441,8 @@ function buildMoreList() {
     { id: "more-sleep", ic: "clock", lbl: "Waktu tidur", sub: "Mati" },
     { id: "more-fx", ic: "fx", lbl: "FX", sub: "Normal" },
     { id: "more-win", ic: "window", lbl: "Jendela", sub: "Mati" },
-    { id: "more-poster", ic: "card", lbl: "Buat Poster/Kartu", sub: "" }
+    { id: "more-poster", ic: "card", lbl: "Buat Poster/Kartu", sub: "" },
+    { id: "more-vl", ic: "video", lbl: "Buat Video Lirik", sub: "" }
   ];
   defs.forEach(function (d) {
     var b = document.createElement("button");
@@ -6182,6 +6458,14 @@ function buildMoreList() {
   $("more-fx").addEventListener("click", function () { closeMore(); buildFxList(); showSheetEl($("fxsheet")); });
   $("more-win").addEventListener("click", function () { closeMore(); setWinMode(!winMode); });
   $("more-poster").addEventListener("click", function () { closeMore(); openPosterStudio(); });
+  $("more-vl").addEventListener("click", function () {
+    /* JANGAN closeMore(): history.back()-nya membuat popstate async yang
+       langsung menutup studio + entri history jadi tidak seimbang (tutup
+       studio bisa keluar dari web). Entri {more} dipakai ulang untuk studio. */
+    hideSheets();
+    if (morePushed) { morePushed = false; vlPushed = true; }
+    openVlStudio();
+  }); /* V43 */
 }
 function refreshMoreUI() {
   buildMoreList();
@@ -6681,6 +6965,17 @@ function syncIsland() {
     });
   }
   var playing = isYT(current) ? ytIsPlaying() : !audio.paused;
+  /* V43: hati favorit + baris lirik sinkron di dalam kapsul */
+  try {
+    var fav = isFav(current.id);
+    var fb = $("di-fav");
+    if (fb) {
+      fb.innerHTML = fav ? I.heartFill : I.heart;
+      fb.classList.toggle("fav-on", fav);
+      fb.setAttribute("aria-label", fav ? "Hapus dari favorit" : "Tambah ke favorit");
+    }
+    syncDiLyric();
+  } catch (e) {}
   $("di-play").innerHTML = playing ? I.pause : I.play;
   $("di-play").setAttribute("aria-label", playing ? "Jeda" : "Putar");
   $("di-eq").classList.toggle("playing", playing);
@@ -6689,6 +6984,19 @@ function syncIsland() {
   el.setAttribute("aria-expanded", diExpanded ? "true" : "false");
   syncIslandProg(curPos(), curDur());
   } catch (e) {}
+}
+/* V43: baris lirik yang sedang jalan di kapsul besar — sumber sama
+   dengan baris lirik di Now Playing (npLyrLineText dari cache lirik). */
+var diLyrShown = null;
+function syncDiLyric() {
+  var el = $("di-lyr-text"); if (!el) return;
+  var txt = "";
+  try { txt = npLyrLineText() || ""; } catch (e) {}
+  var shown = txt || "Lirik belum tersedia";
+  if (diLyrShown === shown) return;
+  diLyrShown = shown;
+  el.textContent = shown;
+  el.classList.toggle("empty", !txt);
 }
 function syncIslandProg(c, d) {
   if (diSeeking) return;
@@ -6699,6 +7007,7 @@ function syncIslandProg(c, d) {
   seek.style.setProperty("--fill", pct + "%");
   $("di-cur").textContent = fmt(c);
   $("di-rem").textContent = "-" + fmt(Math.max(0, (d || 0) - c));
+  if (diExpanded) syncDiLyric(); /* V43: lirik kapsul ikut tick progres */
 }
 function diSetExpanded(e) {
   diExpanded = !!e;
@@ -6718,6 +7027,23 @@ function diPulse() {
   $("di-next").innerHTML = I.next;
   $("di-close").innerHTML = I.x;
   $("di-chev").innerHTML = I.chevD;
+  /* V43: hati, nada musik, ikon baris lirik */
+  if ($("di-fav")) $("di-fav").innerHTML = I.heart;
+  if ($("di-note")) $("di-note").innerHTML = I.note;
+  if ($("di-lyr-ic")) $("di-lyr-ic").innerHTML = I.lyrics || I.note;
+  if ($("di-fav")) $("di-fav").addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (!current) return;
+    toggleFav(current);
+    syncIsland();
+  });
+  if ($("di-note")) $("di-note").addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (!current) return;
+    diSetExpanded(false);
+    openNP();
+    openLyrics();
+  });
   $("di").addEventListener("click", function () { if (!diExpanded) diSetExpanded(true); });
   $("di").addEventListener("keydown", function (e) {
     if (!diExpanded && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); diSetExpanded(true); }
@@ -7362,6 +7688,7 @@ function openLyrics() {
   $("lyrics").setAttribute("aria-hidden", "false");
   loadLyricsView(current);
   startLyrTimer();
+  lyrWordEnsure(); /* V43 */
   try { if (!lyrPushed) { history.pushState({ nxPane: "lyr" }, ""); lyrPushed = true; } } catch (e) {}
 }
 function closeLyrics(fromPop) {
@@ -7371,10 +7698,12 @@ function closeLyrics(fromPop) {
   $("lyrics").setAttribute("aria-hidden", "true");
   stopLyrTimer();
   lyrStopRaf();
+  lyrWordStop(); /* V43 */
   if (lyrPushed && !fromPop) { lyrPushed = false; try { history.back(); } catch (e) {} }
   else lyrPushed = false;
 }
 window.addEventListener("popstate", function () {
+  if (typeof vlOpen === "function" && vlOpen()) { closeVlStudio(true); return; } /* V43 */
   if (accIslandClosing) { accIslandClosing = false; return; } /* V28 (D): back dari tombol "< Umum" — sudah ditutup */
   if (accIslandPageOpen()) { closeIslandPage(true); return; } /* V28 (D): back HP dari sub-page island */
   if (accIconClosing) { accIconClosing = false; return; } /* V32: back dari tombol "< Umum" sub-page ikon — sudah ditutup */
@@ -7407,13 +7736,14 @@ function updateLyricVisual() {
 }
 /* V9: opsi tampilan lirik (Vinyl/Sampul, ukuran teks, auto-scroll) —
    tersimpan di localStorage (nx_lyrics_opts) supaya tetap saat dibuka lagi. */
-var lyrOpts = { view: "vinyl", size: "m", scroll: "on" };
+var lyrOpts = { view: "vinyl", size: "m", scroll: "on", words: "on" }; /* V43: lirik per kata default Nyala */
 (function () {
   var saved = store.get("lyrics_opts", null);
   if (saved) {
     if (saved.view === "cover") lyrOpts.view = "cover";
     if (saved.size === "s" || saved.size === "m" || saved.size === "l") lyrOpts.size = saved.size;
     if (saved.scroll === "off") lyrOpts.scroll = "off";
+    if (saved.words === "off") lyrOpts.words = "off"; /* V43 */
   }
 })();
 function applyLyricOpts() {
@@ -7424,7 +7754,9 @@ function applyLyricOpts() {
   if (body) {
     body.classList.remove("sz-s", "sz-m", "sz-l");
     body.classList.add("sz-" + lyrOpts.size);
+    body.classList.toggle("no-words", lyrOpts.words !== "on"); /* V43 */
   }
+  if (lyrOpts.words === "on") lyrWordEnsure(); else lyrWordReset(); /* V43 */
   var panel = $("lyr-opts-panel");
   if (panel) {
     Array.prototype.forEach.call(panel.querySelectorAll(".opt-seg"), function (seg) {
@@ -7468,6 +7800,7 @@ $("lyr-prog").addEventListener("click", function (e) {
 function onTrackChangeLyrics(t) {
   lyrActive = -2;
   lyrLines = null;
+  lyrWordReset(); /* V43 */
   try { updateNpLyrLine(); } catch (e) {}
   refreshLyricsBtn(t);
   if (lyricsModeOn()) loadLyricsView(t);
@@ -7544,7 +7877,20 @@ function loadLyricsView(track) {
           p.appendChild(cs);
           prevCh = chName;
         } else if (!chName) { prevCh = null; }
-        p.appendChild(document.createTextNode(ln.text || "♪"));
+        /* V43: kata dibungkus span untuk sorotan per kata; spasi tetap
+           text node supaya pembungkusan baris + tinggi terkunci sama. */
+        (function () {
+          var txt = ln.text || "♪";
+          var parts = txt.split(/(\s+)/);
+          parts.forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { p.appendChild(document.createTextNode(part)); return; }
+            var ws = document.createElement("span");
+            ws.className = "lyr-w";
+            ws.textContent = part;
+            p.appendChild(ws);
+          });
+        })();
         p.addEventListener("click", function () {
           lyrPauseUntil = 0; /* V42: ketuk baris = mau mengikuti dari baris itu */
           if (isYT(current)) { if (ytPlayer) { ytPlayer.seekTo(ln.t + 0.01, true); ytPlayer.playVideo(); } }
@@ -7903,6 +8249,60 @@ function lyrManualScroll() {
   if (!lyricsModeOn()) return;
   lyrPauseUntil = Date.now() + LYR_PAUSE_MS;
   updateLyrJumpBtn();
+}
+/* ================= V43: lirik per kata =================
+   Kata di baris aktif menyala progresif mengikuti lagu. Data lirik
+   (bank/LRCLIB) hanya punya timing PER BARIS, jadi timing kata
+   diestimasi: durasi baris dibagi ke kata-kata dengan bobot panjang
+   kata (+1 untuk spasi/jeda). Loop rAF terpisah dari creep scroll —
+   hanya mengubah opacity kata, tidak menyentuh layout/scroll sama
+   sekali, jadi gulir V42.2 tidak bisa rusak oleh fitur ini. */
+var lyrWordRaf = null, lyrWordLine = -1, lyrWordEls = null, lyrWordFracs = null, lyrWordSung = -1;
+function lyrWordReset() {
+  lyrWordLine = -1; lyrWordEls = null; lyrWordFracs = null; lyrWordSung = -1;
+  var body = $("lyr-body");
+  if (body) Array.prototype.forEach.call(body.querySelectorAll(".lyr-w.sung"), function (w) { w.classList.remove("sung"); });
+}
+function lyrWordPrepare(idx) {
+  lyrWordLine = idx; lyrWordSung = -1; lyrWordEls = null; lyrWordFracs = null;
+  if (idx < 0 || !lyrLines || !lyrLines[idx]) return;
+  var body = $("lyr-body"); if (!body) return;
+  var el = body.children[idx]; if (!el) return;
+  var els = el.querySelectorAll(".lyr-w");
+  if (!els.length) return;
+  var weights = [], total = 0;
+  Array.prototype.forEach.call(els, function (w) {
+    var wt = (w.textContent || "").length + 1;
+    weights.push(wt); total += wt;
+  });
+  var fracs = [], acc = 0;
+  weights.forEach(function (wt) { fracs.push(acc / total); acc += wt; });
+  lyrWordEls = els; lyrWordFracs = fracs;
+}
+function lyrWordTick() {
+  lyrWordRaf = null;
+  if (!lyricsModeOn() || lyrOpts.words !== "on") return;
+  lyrWordRaf = requestAnimationFrame(lyrWordTick);
+  if (!lyrLines || lyrActive < 0) return;
+  if (lyrWordLine !== lyrActive) lyrWordPrepare(lyrActive);
+  if (!lyrWordEls || !lyrWordFracs) return;
+  var t0 = (lyrLines[lyrActive] && lyrLines[lyrActive].t) || 0;
+  var hasNext = lyrActive + 1 < lyrLines.length;
+  var t1 = hasNext ? ((lyrLines[lyrActive + 1] && lyrLines[lyrActive + 1].t) || 0) : (curDur() || 0);
+  if (!(t1 > t0)) t1 = t0 + 6;
+  var f = Math.min(1, Math.max(0, (curPos() - t0) / (t1 - t0)));
+  var sung = 0;
+  for (var i = 0; i < lyrWordFracs.length; i++) { if (f >= lyrWordFracs[i]) sung = i + 1; else break; }
+  if (sung === lyrWordSung) return;
+  lyrWordSung = sung;
+  for (var j = 0; j < lyrWordEls.length; j++) lyrWordEls[j].classList.toggle("sung", j < sung);
+}
+function lyrWordEnsure() {
+  if (lyrWordRaf || !lyricsModeOn() || lyrOpts.words !== "on") return;
+  lyrWordRaf = requestAnimationFrame(lyrWordTick);
+}
+function lyrWordStop() {
+  if (lyrWordRaf) { cancelAnimationFrame(lyrWordRaf); lyrWordRaf = null; }
 }
 function syncLyrics(c, force) {
   if (!lyrLines || !lyricsModeOn()) return;
@@ -10057,6 +10457,7 @@ function psExportVideo(animated) {
     catch (e) { toast("Perangkat ini tidak bisa merekam video. Coba Simpan Foto saja."); return; }
     var chunks = [];
     rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onerror = function () { vlExportDone(null, resumeMain); toast("Ekspor gagal di perangkat ini. Coba lagi ya."); };
     rec.onstop = function () {
       try {
         var blob = new Blob(chunks, { type: "video/webm" });
@@ -11715,7 +12116,7 @@ function csUploadFile(file) {
    Class nx-smooth di <html>: content-visibility di baris/kartu rak,
    lazy-load gambar, animasi dekoratif dijeda saat tab disembunyikan,
    smooth-scroll dimatikan. Tampilan visual TETAP SAMA. */
-var nxSettings = { smooth: true, island: false, bg: true, theme: "light" }; /* V23 (E): island default OFF; V28: pemutaran latar default ON; V40: tema default Siang */
+var nxSettings = { smooth: true, island: false, bg: true, theme: "light", bar: "liquid", diTheme: "black" }; /* V23 (E): island default OFF; V28: pemutaran latar default ON; V40: tema default Siang; V43: bilah Liquid Glass + kapsul island Hitam */
 var accSetPushed = false;
 function nxSmoothOn() { return document.documentElement.classList.contains("nx-smooth"); }
 function nxLoadSettings() {
@@ -11725,6 +12126,8 @@ function nxLoadSettings() {
   nxSettings.bg = !(s && s.bg === false); /* V28: pemutaran latar default ON */
   nxSettings.theme = (s && s.theme === "dark") ? "dark" : "light"; /* V40: default Siang */
   nxSettings.di = (s && s.di && typeof s.di === "object") ? s.di : {}; /* V41.1: kustomisasi island */
+  nxSettings.bar = (s && s.bar === "default") ? "default" : "liquid"; /* V43: gaya bilah */
+  nxSettings.diTheme = (s && s.diTheme === "white") ? "white" : "black"; /* V43: tema kapsul island */
 }
 /* V40: ganti tema Siang/Malam. Berlaku langsung tanpa reload; pilihan
    tersimpan di nx_settings dan dipakai lagi sebelum first paint. */
@@ -11741,6 +12144,23 @@ function nxApplySettings() {
   if (tseg) Array.prototype.forEach.call(tseg.children, function (b) {
     b.classList.toggle("on", b.getAttribute("data-val") === nxSettings.theme);
   });
+  /* V43: gaya bilah navigasi + tema kapsul island + samakan kartu pilihan */
+  document.documentElement.classList.toggle("bar-liquid", nxSettings.bar !== "default");
+  document.documentElement.classList.toggle("bar-default", nxSettings.bar === "default");
+  var diEl = $("di");
+  if (diEl) {
+    diEl.classList.toggle("cap-black", nxSettings.diTheme !== "white");
+    diEl.classList.toggle("cap-white", nxSettings.diTheme === "white");
+  }
+  var bseg = $("acc-bar-seg");
+  if (bseg) Array.prototype.forEach.call(bseg.children, function (b) {
+    b.classList.toggle("on", b.getAttribute("data-val") === nxSettings.bar);
+  });
+  var dseg = $("acc-di-theme-seg");
+  if (dseg) Array.prototype.forEach.call(dseg.children, function (b) {
+    b.classList.toggle("on", b.getAttribute("data-val") === nxSettings.diTheme);
+  });
+  try { moveTabInd(false); } catch (e) {}
   var tq = $("theme-quick");
   if (tq) { tq.innerHTML = nxSettings.theme === "dark" ? I.sun : I.moon; tq.setAttribute("aria-label", nxSettings.theme === "dark" ? "Ganti ke tema Siang" : "Ganti ke tema Malam"); }
   var sw = $("acc-smooth-sw");
@@ -11843,8 +12263,10 @@ function syncDiSliders() {
 }
 function syncDiPreview() {
   var d = diSettings();
-  var dark = !!(typeof nxSettings !== "undefined" && nxSettings && nxSettings.theme === "dark");
-  var bg = dark ? "rgba(22,22,26," + diBgAlpha(d.glass, .72) + ")" : "rgba(255,255,255," + diBgAlpha(d.glass, .52) + ")";
+  /* V43: pratinjau mengikuti tema kapsul (Hitam/Putih), bukan tema web */
+  var capBlack = !(typeof nxSettings !== "undefined" && nxSettings && nxSettings.diTheme === "white");
+  var bg = capBlack ? "rgba(13,13,16," + diBgAlpha(d.glass, .72) + ")" : "rgba(255,255,255," + diBgAlpha(d.glass, .52) + ")";
+  var fg = capBlack ? "#f5f5f7" : "#17171a";
   Array.prototype.forEach.call(document.querySelectorAll(".di-demo-pill"), function (p) {
     p.style.width = d.w + "px";
     p.style.height = d.h + "px";
@@ -11853,6 +12275,7 @@ function syncDiPreview() {
     p.style.background = bg;
     p.style.borderRadius = d.radius + "px";
     p.style.opacity = (d.op / 100).toFixed(2);
+    p.style.color = fg;
     if (p.parentElement && p.parentElement.classList && p.parentElement.classList.contains("di-demo")) p.style.marginLeft = (-d.w / 2) + "px";
   });
 }
@@ -12016,6 +12439,24 @@ function closeIslandPage(fromPop) {
   if (tseg2) Array.prototype.forEach.call(tseg2.children, function (b) {
     b.addEventListener("click", function () { nxSetTheme(b.getAttribute("data-val")); });
   });
+  /* V43: kartu Gaya Bilah + kartu Tema kapsul */
+  var bseg2 = $("acc-bar-seg");
+  if (bseg2) Array.prototype.forEach.call(bseg2.children, function (b) {
+    b.addEventListener("click", function () {
+      nxSettings.bar = b.getAttribute("data-val") === "default" ? "default" : "liquid";
+      store.set("settings", nxSettings);
+      nxApplySettings();
+    });
+  });
+  var dseg2 = $("acc-di-theme-seg");
+  if (dseg2) Array.prototype.forEach.call(dseg2.children, function (b) {
+    b.addEventListener("click", function () {
+      nxSettings.diTheme = b.getAttribute("data-val") === "white" ? "white" : "black";
+      store.set("settings", nxSettings);
+      nxApplySettings();
+      syncDiPreview();
+    });
+  });
   var tq2 = $("theme-quick");
   if (tq2) tq2.addEventListener("click", function () { nxSetTheme(nxSettings.theme === "dark" ? "light" : "dark"); });
   var cu = $("acc-check-update");
@@ -12031,6 +12472,682 @@ function closeIslandPage(fromPop) {
   buildIconGrid(); applyAppIcon(); /* V32 (D): grid ikon + terapkan pilihan tersimpan */
   nxLoadSettings();
   nxApplySettings();
+})();
+
+
+/* ================= V43: Video Lirik (Music to Video) =================
+   Editor klip lirik 30 detik dari lagu yang sedang diputar (atau lagu
+   lain dari antrean/favorit/riwayat). Tiga gaya tampilan Noctonyx:
+   Bunga (16:9 terang + bunga beterbangan), Kaset (16:9 gelap +
+   piringan berputar), Apple Glass (9:16 kartu kaca). Pratinjau canvas
+   hidup sinkron posisi lagu; ekspor WebM lewat captureStream +
+   MediaRecorder (pola sama seperti Poster Lagu).
+   Batasan jujur (ditulis juga di UI):
+   - Format ekspor WebM, bukan MP4 (batasan browser).
+   - Audio lagu YouTube TIDAK bisa direkam dari pemutar YouTube
+     (iframe cross-origin) — klip YouTube tanpa suara lagu.
+   - Audio Audius direkam dengan mengambil stream-nya lalu decode
+     (fetch + decodeAudioData); kalau server menolak CORS, klip
+     diekspor tanpa suara dan pengguna diberi tahu. */
+var vl = null, vlPushed = false;
+function vlOpen() { var el = $("vlstudio"); return !!(el && el.classList.contains("open")); }
+function vlNewState(track) {
+  return {
+    track: track, lines: null, plain: false, noLyrics: false,
+    style: "bunga", start: 0, winLen: 30, username: "",
+    textPos: "kiri", font: "bold",
+    coverImg: null, previewT: 0, raf: null, lastTs: 0,
+    exporting: false, cancelExport: false,
+    audioBuf: null, audioFor: null, actx: null
+  };
+}
+function vlDur() {
+  if (!vl || !vl.track) return 0;
+  var d = vl.track.duration || 0;
+  if (!d && current && vl.track.id === current.id) d = curDur() || 0;
+  return d || 0;
+}
+function vlMaxStart() { return Math.max(0, vlDur() - vl.winLen); }
+function vlClampStart() {
+  vl.start = Math.max(0, Math.min(vlMaxStart(), vl.start || 0));
+  if (vl.previewT < vl.start || vl.previewT > vl.start + vl.winLen) vl.previewT = vl.start;
+}
+function vlFont(font, size) {
+  if (font === "mono") return "700 " + size + "px 'SF Mono', Consolas, 'Courier New', monospace";
+  return lyrFontDef(font, size);
+}
+function vlCoverUrl(track) {
+  try {
+    var cands = artCandidates(track, "480x480").filter(function (u) { return !!u; });
+    if (cands.length) return cands[0];
+  } catch (e) {}
+  return track.thumb || null;
+}
+function vlLoadTrack(track, keepStart) {
+  vl.track = track;
+  vl.lines = null; vl.plain = false; vl.noLyrics = false; vl.coverImg = null;
+  if (!keepStart) {
+    vl.start = (current && track.id === current.id) ? Math.min(curPos() || 0, vlMaxStart()) : 0;
+  }
+  vlClampStart();
+  vl.previewT = vl.start;
+  /* baris lagu */
+  var t = $("vl-song-title"); if (t) t.textContent = track.title || "—";
+  var a = $("vl-song-artist"); if (a) a.textContent = (track.user && track.user.name) || "YouTube";
+  try { fillArt($("vl-song-art"), track, "150x150"); } catch (e) {}
+  vlSyncScrub();
+  /* sampul untuk canvas (CORS; gagal = placeholder inisial, canvas aman) */
+  loadCoverImg(vlCoverUrl(track)).then(function (im) {
+    if (vl && vl.track && vl.track.id === track.id) vl.coverImg = im;
+  });
+  /* lirik */
+  fetchLyrics(track).then(function (res) {
+    if (!vl || !vl.track || vl.track.id !== track.id) return;
+    if (res && res.lines && res.lines.length) {
+      vl.lines = res.lines; vl.plain = false; vl.noLyrics = false;
+    } else if (res && res.plain) {
+      /* lirik polos: estimasi waktu merata sepanjang lagu */
+      var ls = res.plain.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+      var d = vlDur() || 180;
+      vl.lines = ls.map(function (text, i) { return { t: (i / Math.max(1, ls.length)) * d, text: text }; });
+      vl.plain = true; vl.noLyrics = !ls.length;
+    } else {
+      vl.lines = null; vl.noLyrics = true;
+    }
+    vlSyncNote();
+  }).catch(function () {
+    if (vl && vl.track && vl.track.id === track.id) { vl.noLyrics = true; vlSyncNote(); }
+  });
+  vlSyncNote();
+}
+function vlSyncNote() {
+  var n = $("vl-preview-note"); if (!n || !vl) return;
+  if (vl.noLyrics) n.textContent = "Lirik lagu ini belum tersedia — video tetap bisa dibuat, isinya judul + sampul lagu. Pratinjau di bawah ini hasil akhirnya.";
+  else if (vl.plain) n.textContent = "Lirik lagu ini tanpa penanda waktu, jadi kemunculannya diperkirakan merata. Pratinjau klip 30 detik diputar berulang di sini.";
+  else n.textContent = "Pratinjau hidup — klip 30 detik diputar berulang di sini, persis seperti hasil ekspornya.";
+}
+function vlSyncScrub() {
+  if (!vl) return;
+  var sc = $("vl-scrub");
+  var max = vlMaxStart();
+  if (sc) {
+    sc.max = max;
+    sc.value = vl.start;
+    sc.style.setProperty("--fill", (max > 0 ? (vl.start / max) * 100 : 0) + "%");
+  }
+  var ts = $("vl-t-start"), te = $("vl-t-end"), tm = $("vl-t-mid");
+  if (ts) ts.textContent = fmt(vl.start);
+  if (te) te.textContent = fmt(Math.min(vlDur(), vl.start + vl.winLen));
+  if (tm) tm.textContent = "klip " + Math.round(Math.min(vl.winLen, Math.max(0, vlDur() - vl.start))) + " detik";
+}
+function vlLineAt(t) {
+  /* {idx, frac} baris aktif pada waktu lagu t + progres di dalam baris */
+  if (!vl || !vl.lines || !vl.lines.length) return { idx: -1, frac: 0 };
+  var idx = -1;
+  for (var i = 0; i < vl.lines.length; i++) { if (vl.lines[i].t <= t) idx = i; else break; }
+  if (idx < 0) return { idx: -1, frac: 0 };
+  var t0 = vl.lines[idx].t || 0;
+  var t1 = idx + 1 < vl.lines.length ? (vl.lines[idx + 1].t || 0) : (vlDur() || t0 + 6);
+  if (!(t1 > t0)) t1 = t0 + 6;
+  return { idx: idx, frac: Math.min(1, Math.max(0, (t - t0) / (t1 - t0))) };
+}
+function vlWordFracs(text) {
+  var words = String(text || "").split(/\s+/).filter(Boolean);
+  var total = 0, weights = words.map(function (w) { var x = w.length + 1; total += x; return x; });
+  var acc = 0;
+  return words.map(function (w, i) { var f = acc / total; acc += weights[i]; return { w: w, f: f }; });
+}
+/* Gambar satu baris lirik (boleh membungkus maks 2 baris visual).
+   frac >= 0: kata menyala progresif (estimasi timing kata).
+   Mengembalikan tinggi yang dipakai. */
+function vlDrawLyric(ctx, text, x, y, maxW, align, font, size, color, dimAlpha, frac) {
+  ctx.font = vlFont(font, size);
+  var words = vlWordFracs(text);
+  if (!words.length) return 0;
+  var spaceW = ctx.measureText(" ").width;
+  var rows = [[]], rowW = [0];
+  words.forEach(function (wd) {
+    var w = ctx.measureText(wd.w).width;
+    var r = rows.length - 1;
+    var add = (rows[r].length ? spaceW : 0) + w;
+    if (rowW[r] + add > maxW && rows[r].length && rows.length < 2) { rows.push([]); rowW.push(0); r++; add = w; }
+    rows[r].push({ w: wd.w, f: wd.f, px: w });
+    rowW[r] += add;
+  });
+  var lh = Math.round(size * 1.32);
+  rows.forEach(function (row, ri) {
+    var totalW = rowW[ri];
+    var cx = align === "right" ? x + maxW - totalW : (align === "center" ? x + (maxW - totalW) / 2 : x);
+    row.forEach(function (wd) {
+      var sung = frac < 0 || frac >= wd.f;
+      ctx.globalAlpha = sung ? 1 : dimAlpha;
+      ctx.fillStyle = color;
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      ctx.fillText(wd.w, cx, y + ri * lh);
+      cx += wd.px + spaceW;
+    });
+  });
+  ctx.globalAlpha = 1;
+  return rows.length * lh;
+}
+function vlTrunc(ctx, text, maxW) {
+  var t = String(text || "");
+  if (ctx.measureText(t).width <= maxW) return t;
+  while (t.length > 1 && ctx.measureText(t + "…").width > maxW) t = t.slice(0, -1);
+  return t + "…";
+}
+function vlDrawCoverBox(ctx, x, y, s, radius) {
+  if (vl.coverImg) {
+    try {
+      ctx.save();
+      rr(ctx, x, y, s, s, radius); ctx.clip();
+      var iw = vl.coverImg.naturalWidth || s, ih = vl.coverImg.naturalHeight || s;
+      var sc = Math.max(s / iw, s / ih);
+      ctx.drawImage(vl.coverImg, x + (s - iw * sc) / 2, y + (s - ih * sc) / 2, iw * sc, ih * sc);
+      ctx.restore();
+      return;
+    } catch (e) {}
+  }
+  ctx.save();
+  rr(ctx, x, y, s, s, radius);
+  ctx.fillStyle = "rgba(127,127,140,.35)"; ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.font = "800 " + Math.round(s * 0.34) + "px -apple-system, 'SF Pro Display', 'Segoe UI', Arial, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(initials((vl.track && vl.track.title) || "Noctonyx"), x + s / 2, y + s / 2 + 4);
+  ctx.restore();
+}
+function vlDrawLyricsBlock(ctx, x, y, maxW, align, t, color, size) {
+  /* baris sebelum / aktif (per kata) / sesudah, mulai dari y (baseline baris aktif di tengah) */
+  var at = vlLineAt(t);
+  var lh = Math.round(size * 1.32);
+  if (!vl.lines || !vl.lines.length || at.idx < 0) {
+    var msg = vl.noLyrics ? "Lirik belum tersedia" : (vl.lines && vl.lines[0] ? vl.lines[0].text : "");
+    if (msg) vlDrawLyric(ctx, msg, x, y, maxW, align, vl.font, size, color, 0.45, vl.noLyrics ? -1 : 0);
+    return;
+  }
+  if (at.idx > 0) {
+    ctx.font = vlFont(vl.font, Math.round(size * 0.72));
+    ctx.globalAlpha = 0.42; ctx.fillStyle = color;
+    ctx.textAlign = align === "right" ? "right" : (align === "center" ? "center" : "left");
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(vlTrunc(ctx, vl.lines[at.idx - 1].text || "", maxW), align === "right" ? x + maxW : (align === "center" ? x + maxW / 2 : x), y - lh - 14);
+    ctx.globalAlpha = 1;
+  }
+  var used = vlDrawLyric(ctx, vl.lines[at.idx].text || "♪", x, y, maxW, align, vl.font, size, color, 0.32, at.frac);
+  if (at.idx + 1 < vl.lines.length) {
+    ctx.font = vlFont(vl.font, Math.round(size * 0.72));
+    ctx.globalAlpha = 0.42; ctx.fillStyle = color;
+    ctx.textAlign = align === "right" ? "right" : (align === "center" ? "center" : "left");
+    ctx.fillText(vlTrunc(ctx, vl.lines[at.idx + 1].text || "", maxW), align === "right" ? x + maxW : (align === "center" ? x + maxW / 2 : x), y + used + 6);
+    ctx.globalAlpha = 1;
+  }
+}
+function vlDrawMeta(ctx, x, y, maxW, align, color, dimColor, titleSize) {
+  ctx.textAlign = align === "right" ? "right" : (align === "center" ? "center" : "left");
+  ctx.textBaseline = "alphabetic";
+  var ax = align === "right" ? x + maxW : (align === "center" ? x + maxW / 2 : x);
+  ctx.fillStyle = color;
+  ctx.font = "800 " + titleSize + "px -apple-system, 'SF Pro Display', 'Segoe UI', Arial, sans-serif";
+  ctx.fillText(vlTrunc(ctx, (vl.track && vl.track.title) || "—", maxW), ax, y);
+  ctx.fillStyle = dimColor;
+  ctx.font = "600 " + Math.round(titleSize * 0.58) + "px -apple-system, 'SF Pro Display', 'Segoe UI', Arial, sans-serif";
+  ctx.fillText(vlTrunc(ctx, (vl.track && vl.track.user && vl.track.user.name) || "YouTube", maxW), ax, y + Math.round(titleSize * 0.85));
+}
+function vlDrawFooter(ctx, W, H, t, color, dimColor) {
+  /* username + watermark + progres klip */
+  ctx.textBaseline = "alphabetic";
+  if (vl.username) {
+    ctx.textAlign = "left";
+    ctx.fillStyle = dimColor;
+    ctx.font = "700 30px -apple-system, 'SF Pro Display', 'Segoe UI', Arial, sans-serif";
+    ctx.fillText("@" + vl.username.replace(/^@+/, ""), 44, H - 52);
+  }
+  ctx.textAlign = "right";
+  ctx.fillStyle = dimColor;
+  ctx.font = "800 28px -apple-system, 'SF Pro Display', 'Segoe UI', Arial, sans-serif";
+  ctx.fillText("Noctonyx", W - 44, H - 52);
+  var p = Math.min(1, Math.max(0, (t - vl.start) / vl.winLen));
+  ctx.fillStyle = dimColor;
+  ctx.globalAlpha = 0.35;
+  rr(ctx, 44, H - 34, W - 88, 6, 3); ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = color;
+  if (p > 0) { rr(ctx, 44, H - 34, Math.max(6, (W - 88) * p), 6, 3); ctx.fill(); }
+}
+function vlFlower(ctx, cx, cy, r, rot, petal, center) {
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(rot);
+  ctx.fillStyle = petal;
+  for (var i = 0; i < 5; i++) {
+    ctx.save();
+    ctx.rotate((i / 5) * Math.PI * 2);
+    ctx.beginPath();
+    ctx.ellipse(0, -r * 0.62, r * 0.42, r * 0.68, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2);
+  ctx.fillStyle = center; ctx.fill();
+  ctx.restore();
+}
+function vlDrawBunga(ctx, W, H, t) {
+  var g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "#f7f7fa"); g.addColorStop(0.55, "#eef0f4"); g.addColorStop(1, "#e6e9f0");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  var wash = ctx.createRadialGradient(W * 0.85, -60, 60, W * 0.85, -60, 560);
+  wash.addColorStop(0, "rgba(148,163,184,.35)"); wash.addColorStop(1, "rgba(148,163,184,0)");
+  ctx.fillStyle = wash; ctx.fillRect(0, 0, W, H);
+  /* bunga dekoratif + kelopak beterbangan (deterministik dari indeks) */
+  var sway = Math.sin(t * 0.7) * 0.06;
+  vlFlower(ctx, 96, 92, 54, sway, "rgba(244,180,196,.85)", "#f6c453");
+  vlFlower(ctx, W - 110, 84, 42, -sway, "rgba(196,181,253,.8)", "#f6c453");
+  vlFlower(ctx, W - 76, H - 150, 60, sway * 1.4, "rgba(253,205,211,.85)", "#f59e0b");
+  vlFlower(ctx, 70, H - 120, 36, -sway, "rgba(186,230,253,.85)", "#f6c453");
+  for (var i = 0; i < 16; i++) {
+    var seed = i * 137.5;
+    var px = ((seed * 7.3) % W) + Math.sin(t * 0.9 + i) * 26;
+    var py = ((seed + t * (26 + (i % 5) * 7)) % (H + 60)) - 30;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(t * 0.8 + i * 1.7);
+    ctx.fillStyle = i % 3 === 0 ? "rgba(244,180,196,.75)" : (i % 3 === 1 ? "rgba(196,181,253,.7)" : "rgba(253,224,171,.8)");
+    ctx.beginPath(); ctx.ellipse(0, 0, 9, 15, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  var right = vl.textPos === "kanan";
+  var coverS = 340, coverY = (H - coverS) / 2 - 16;
+  var coverX = right ? 84 : W - 84 - coverS;
+  ctx.save();
+  ctx.shadowColor = "rgba(23,23,26,.28)"; ctx.shadowBlur = 44; ctx.shadowOffsetY = 18;
+  rr(ctx, coverX, coverY, coverS, coverS, 30); ctx.fillStyle = "#fff"; ctx.fill();
+  ctx.restore();
+  vlDrawCoverBox(ctx, coverX, coverY, coverS, 30);
+  var tx = right ? 84 + coverS + 56 : 84;
+  var tw = W - 84 * 2 - coverS - 56;
+  var align = right ? "right" : "left";
+  vlDrawMeta(ctx, tx, 196, tw, align, "#17171a", "rgba(23,23,26,.58)", 46);
+  vlDrawLyricsBlock(ctx, tx, 392, tw, align, t, "#17171a", 47);
+  vlDrawFooter(ctx, W, H, t, "#17171a", "rgba(23,23,26,.55)");
+}
+function vlDrawKaset(ctx, W, H, t) {
+  var g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#1b1b20"); g.addColorStop(0.6, "#101013"); g.addColorStop(1, "#0a0a0c");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  var glow = ctx.createRadialGradient(W * 0.28, H * 0.5, 40, W * 0.28, H * 0.5, 520);
+  glow.addColorStop(0, "rgba(255,255,255,.10)"); glow.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  var right = vl.textPos === "kanan";
+  var cx = right ? 330 : W - 330, cy = H / 2 - 14, R = 252;
+  /* piringan hitam berputar */
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.65)"; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = "#0c0c0e"; ctx.fill();
+  ctx.restore();
+  for (var r = R - 14; r > 96; r -= 13) {
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = r % 26 < 13 ? "rgba(255,255,255,.055)" : "rgba(255,255,255,.028)";
+    ctx.lineWidth = 5; ctx.stroke();
+  }
+  /* kilau piringan */
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+  var sheen = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+  sheen.addColorStop(0.32, "rgba(255,255,255,0)");
+  sheen.addColorStop(0.5, "rgba(255,255,255,.09)");
+  sheen.addColorStop(0.68, "rgba(255,255,255,0)");
+  ctx.fillStyle = sheen; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+  ctx.restore();
+  /* label tengah = sampul, ikut berputar */
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(t * 0.55);
+  ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI * 2); ctx.clip();
+  if (vl.coverImg) {
+    try { ctx.drawImage(vl.coverImg, -92, -92, 184, 184); } catch (e) { ctx.fillStyle = "#26262b"; ctx.fillRect(-92, -92, 184, 184); }
+  } else {
+    ctx.fillStyle = "#26262b"; ctx.fillRect(-92, -92, 184, 184);
+    ctx.fillStyle = "#fff";
+    ctx.font = "800 56px -apple-system, 'SF Pro Display', 'Segoe UI', Arial, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(initials((vl.track && vl.track.title) || "Noctonyx"), 0, 3);
+  }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(cx, cy, 92, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.fillStyle = "#d8d8de"; ctx.fill();
+  /* tonearm */
+  var ax = cx + (right ? R * 0.92 : -R * 0.92), ay = cy - R * 0.86;
+  ctx.strokeStyle = "rgba(216,216,222,.85)"; ctx.lineWidth = 9; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(ax, ay);
+  ctx.lineTo(cx + (right ? R * 0.52 : -R * 0.52), cy - R * 0.34); ctx.stroke();
+  ctx.beginPath(); ctx.arc(ax, ay, 26, 0, Math.PI * 2); ctx.fillStyle = "#3a3a40"; ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 2; ctx.stroke();
+  var tx = right ? 660 : 84;
+  var tw = W - 660 - 84;
+  var align = right ? "right" : "left";
+  vlDrawMeta(ctx, tx, 196, tw, align, "#f5f5f7", "rgba(245,245,247,.6)", 46);
+  vlDrawLyricsBlock(ctx, tx, 392, tw, align, t, "#f5f5f7", 47);
+  vlDrawFooter(ctx, W, H, t, "#f5f5f7", "rgba(245,245,247,.55)");
+}
+function vlDrawGlass(ctx, W, H, t) {
+  /* latar: sampul blur + gelap */
+  ctx.fillStyle = "#141416"; ctx.fillRect(0, 0, W, H);
+  if (vl.coverImg) {
+    try {
+      ctx.save();
+      if ("filter" in ctx) ctx.filter = "blur(46px) saturate(1.5)";
+      var iw = vl.coverImg.naturalWidth || W, ih = vl.coverImg.naturalHeight || H;
+      var sc = Math.max((W + 160) / iw, (H + 160) / ih);
+      ctx.drawImage(vl.coverImg, (W - iw * sc) / 2, (H - ih * sc) / 2, iw * sc, ih * sc);
+      ctx.restore();
+    } catch (e) {}
+  }
+  ctx.fillStyle = "rgba(8,8,10,.42)"; ctx.fillRect(0, 0, W, H);
+  /* kartu kaca */
+  var cardX = 56, cardY = 120, cardW = W - 112, cardH = H - 240;
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 50; ctx.shadowOffsetY = 22;
+  rr(ctx, cardX, cardY, cardW, cardH, 48);
+  ctx.fillStyle = "rgba(255,255,255,.13)"; ctx.fill();
+  ctx.restore();
+  rr(ctx, cardX, cardY, cardW, cardH, 48);
+  ctx.strokeStyle = "rgba(255,255,255,.38)"; ctx.lineWidth = 2; ctx.stroke();
+  var sheen = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardH * 0.5);
+  sheen.addColorStop(0, "rgba(255,255,255,.20)"); sheen.addColorStop(1, "rgba(255,255,255,0)");
+  rr(ctx, cardX, cardY, cardW, cardH, 48); ctx.fillStyle = sheen; ctx.fill();
+  var right = vl.textPos === "kanan";
+  var align = right ? "right" : "left";
+  var innerX = cardX + 44, innerW = cardW - 88;
+  var coverS = 300;
+  var coverX = right ? cardX + cardW - 44 - coverS : innerX;
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 34; ctx.shadowOffsetY = 14;
+  rr(ctx, coverX, cardY + 48, coverS, coverS, 28); ctx.fillStyle = "#fff"; ctx.fill();
+  ctx.restore();
+  vlDrawCoverBox(ctx, coverX, cardY + 48, coverS, 28);
+  vlDrawMeta(ctx, innerX, cardY + 48 + coverS + 76, innerW, align, "#ffffff", "rgba(255,255,255,.68)", 48);
+  vlDrawLyricsBlock(ctx, innerX, cardY + 48 + coverS + 268, innerW, align, t, "#ffffff", 46);
+  vlDrawFooter(ctx, W, H, t, "#ffffff", "rgba(255,255,255,.65)");
+}
+function vlDraw(t) {
+  var cv = $("vl-canvas"); if (!cv || !vl) return;
+  var ctx = cv.getContext("2d");
+  if (vl.style === "glass") vlDrawGlass(ctx, cv.width, cv.height, t);
+  else if (vl.style === "kaset") vlDrawKaset(ctx, cv.width, cv.height, t);
+  else vlDrawBunga(ctx, cv.width, cv.height, t);
+}
+function vlPreviewTick(ts) {
+  if (!vl || !vlOpen()) { if (vl) vl.raf = null; return; }
+  vl.raf = requestAnimationFrame(vlPreviewTick);
+  if (vl.exporting) return; /* ekspor menggambar framenya sendiri */
+  var dt = vl.lastTs ? Math.min(0.05, (ts - vl.lastTs) / 1000) : 0.016;
+  vl.lastTs = ts;
+  /* sinkron posisi lagu: kalau lagu ini sedang jalan dan posisinya di
+     dalam jendela klip, pratinjau mengikuti posisi lagu persis. */
+  var synced = false;
+  if (current && vl.track && vl.track.id === current.id) {
+    var playing = isYT(current) ? ytIsPlaying() : !!(audio && !audio.paused);
+    var pos = curPos();
+    if (playing && pos >= vl.start && pos <= vl.start + vl.winLen) { vl.previewT = pos; synced = true; }
+  }
+  if (!synced) {
+    vl.previewT += dt;
+    if (vl.previewT > vl.start + vl.winLen) vl.previewT = vl.start;
+  }
+  vlDraw(vl.previewT);
+}
+function vlSetStyle(style) {
+  if (!vl) return;
+  vl.style = style;
+  var cv = $("vl-canvas");
+  if (cv) {
+    if (style === "glass") { cv.width = 720; cv.height = 1280; cv.className = "r-916"; }
+    else { cv.width = 1280; cv.height = 720; cv.className = "r-169"; }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#vl-styles .vl-style"), function (b) {
+    b.classList.toggle("on", b.getAttribute("data-style") === style);
+  });
+  vlDraw(vl.previewT);
+}
+function vlPickList() {
+  var seen = {}, out = [];
+  function add(t) {
+    if (!t || !t.id || seen[t.id]) return;
+    seen[t.id] = true; out.push(t);
+  }
+  (queue || []).forEach(add);
+  (favorites || []).forEach(add);
+  try { (store.get("recent", []) || []).forEach(add); } catch (e) {}
+  if (current) add(current);
+  return out.slice(0, 15);
+}
+function vlRenderPick() {
+  var box = $("vl-pick"); if (!box) return;
+  box.innerHTML = "";
+  var list = vlPickList();
+  if (!list.length) {
+    box.innerHTML = '<p class="vl-note" style="padding:4px 2px">Belum ada lagu lain. Putar lagu dulu, lalu kembali ke sini.</p>';
+    return;
+  }
+  list.forEach(function (t) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "ps-res";
+    var art = document.createElement("div"); art.className = "art";
+    var meta = document.createElement("div"); meta.className = "rs-meta";
+    var bt = document.createElement("b"); bt.textContent = t.title || "—";
+    var bs = document.createElement("span"); bs.textContent = (t.user && t.user.name) || "YouTube";
+    meta.appendChild(bt); meta.appendChild(bs);
+    b.appendChild(art); b.appendChild(meta);
+    if (vl.track && t.id === vl.track.id) {
+      var ck = document.createElement("span"); ck.className = "add"; ck.innerHTML = I.check || "";
+      b.appendChild(ck);
+    }
+    b.addEventListener("click", function () {
+      box.classList.remove("show");
+      vlLoadTrack(t, false);
+      toast("Lagu klip diganti: " + (t.title || ""));
+    });
+    box.appendChild(b);
+    try { fillArt(art, t, "150x150"); } catch (e) {}
+  });
+}
+function openVlStudio() {
+  if (!current) { toast("Putar lagu dulu, lalu buat video liriknya."); return; }
+  if (!vl) vl = vlNewState(current);
+  var st = $("vlstudio"); if (!st) return;
+  st.classList.add("open");
+  st.setAttribute("aria-hidden", "false");
+  vlLoadTrack(current, false);
+  vlSetStyle(vl.style || "bunga");
+  var un = $("vl-username"); if (un) un.value = vl.username || "";
+  vl.lastTs = 0;
+  if (!vl.raf) vl.raf = requestAnimationFrame(vlPreviewTick);
+  try { if (!vlPushed) { history.pushState({ nxPane: "vl" }, ""); vlPushed = true; } } catch (e) {}
+  st.scrollTop = 0;
+}
+function closeVlStudio(fromPop) {
+  var st = $("vlstudio"); if (!st) return;
+  if (vl && vl.exporting) vl.cancelExport = true;
+  st.classList.remove("open");
+  st.setAttribute("aria-hidden", "true");
+  if (vl && vl.raf) { cancelAnimationFrame(vl.raf); vl.raf = null; }
+  if (vlPushed && !fromPop) { vlPushed = false; try { history.back(); } catch (e) {} }
+  else vlPushed = false;
+}
+/* ---------- ekspor Video Lirik ---------- */
+function vlFetchAudioBuf(track) {
+  if (!track || isYT(track)) return Promise.resolve(null);
+  if (vl.audioBuf && vl.audioFor === track.id) return Promise.resolve(vl.audioBuf);
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return Promise.resolve(null);
+  return fetch(streamUrl(track)).then(function (r) {
+    if (!r.ok) throw new Error("stream");
+    return r.arrayBuffer();
+  }).then(function (buf) {
+    if (!vl.actx) vl.actx = new AC();
+    return vl.actx.decodeAudioData(buf);
+  }).then(function (decoded) {
+    vl.audioBuf = decoded; vl.audioFor = track.id;
+    return decoded;
+  }).catch(function () { return null; });
+}
+function vlExport() {
+  if (!vl || vl.exporting) return;
+  if (!("MediaRecorder" in window) || !document.createElement("canvas").captureStream) {
+    toast("Perangkat ini tidak bisa merekam video.");
+    return;
+  }
+  var track = vl.track;
+  var isYTtrack = isYT(track);
+  vl.exporting = true; vl.cancelExport = false;
+  var btn = $("vl-export"), cancelBtn = $("vl-cancel"), prog = $("vl-prog"), fill = $("vl-prog-fill");
+  if (btn) { btn.disabled = true; btn.textContent = "Menyiapkan…"; }
+  if (cancelBtn) cancelBtn.hidden = false;
+  if (prog) prog.classList.add("show");
+  if (fill) fill.style.width = "0%";
+  toast(isYTtrack ? "Merekam klip 30 detik (tanpa suara lagu YouTube)…" : "Menyiapkan audio + merekam klip 30 detik…");
+  vlFetchAudioBuf(track).then(function (buf) {
+    if (vl.cancelExport) { vlExportDone(null, null); return; }
+    var cv = $("vl-canvas");
+    var stream = cv.captureStream(30);
+    var srcNode = null, gainNode = null, destNode = null;
+    var resumeMain = null;
+    if (buf && vl.actx) {
+      try {
+        if (vl.actx.state === "suspended") vl.actx.resume();
+        destNode = vl.actx.createMediaStreamDestination();
+        gainNode = vl.actx.createGain(); gainNode.gain.value = 1;
+        srcNode = vl.actx.createBufferSource();
+        srcNode.buffer = buf;
+        srcNode.connect(gainNode);
+        gainNode.connect(destNode);
+        gainNode.connect(vl.actx.destination); /* pengguna ikut mendengar */
+        destNode.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
+        /* jeda pemutar utama supaya tidak dobel suara */
+        if (current && !isYT(current) && audio && !audio.paused) {
+          resumeMain = { pos: audio.currentTime };
+          audio.pause();
+        }
+      } catch (e) { srcNode = null; }
+    }
+    var mime = "";
+    var candidates = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+    for (var i = 0; i < candidates.length; i++) {
+      try { if (MediaRecorder.isTypeSupported(candidates[i])) { mime = candidates[i]; break; } } catch (e) {}
+    }
+    var rec;
+    try {
+      rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 });
+    } catch (e) {
+      vlExportDone(null, resumeMain);
+      toast("Perangkat ini tidak bisa merekam video.");
+      return;
+    }
+    var chunks = [];
+    rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = function () {
+      var type = (rec.mimeType || mime || "video/webm").split(";")[0];
+      var blob = chunks.length ? new Blob(chunks, { type: type }) : null;
+      vlExportDone(vl.cancelExport ? null : blob, resumeMain, type, !!srcNode);
+    };
+    var win = Math.min(vl.winLen, Math.max(1, vlDur() - vl.start));
+    var t0 = performance.now();
+    if (btn) btn.textContent = "Merekam… 0%";
+    rec.start(250);
+    if (srcNode) { try { srcNode.start(0, vl.start, win + 0.1); } catch (e) {} }
+    (function frame() {
+      if (!vl.exporting) return;
+      var el = (performance.now() - t0) / 1000;
+      if (vl.cancelExport || el >= win) {
+        try { if (srcNode) srcNode.stop(); } catch (e) {}
+        try { rec.stop(); } catch (e) {}
+        return;
+      }
+      vlDraw(vl.start + el);
+      var pct = Math.round((el / win) * 100);
+      if (fill) fill.style.width = pct + "%";
+      if (btn) btn.textContent = "Merekam… " + pct + "%";
+      requestAnimationFrame(frame);
+    })();
+  }).catch(function () {
+    vlExportDone(null, null);
+    toast("Gagal menyiapkan ekspor. Coba lagi ya.");
+  });
+}
+function vlExportDone(blob, resumeMain, type, hadAudio) {
+  if (!vl) return;
+  vl.exporting = false;
+  var btn = $("vl-export"), cancelBtn = $("vl-cancel"), prog = $("vl-prog"), fill = $("vl-prog-fill");
+  if (btn) { btn.disabled = false; btn.textContent = "Simpan ke Galeri"; }
+  if (cancelBtn) cancelBtn.hidden = true;
+  if (prog) prog.classList.remove("show");
+  if (fill) fill.style.width = "0%";
+  if (resumeMain && audio) {
+    try { audio.currentTime = resumeMain.pos; audio.play(); } catch (e) {}
+  }
+  vl.lastTs = 0;
+  if (vlOpen() && !vl.raf) vl.raf = requestAnimationFrame(vlPreviewTick);
+  if (!blob) {
+    if (vl.cancelExport) toast("Ekspor dibatalkan.");
+    else toast("Ekspor gagal menghasilkan video. Coba lagi ya.");
+    return;
+  }
+  var ext = type === "video/mp4" ? "mp4" : "webm";
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "noctonyx-video-lirik." + ext;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 6000);
+  toast(hadAudio ? "Video lirik tersimpan (WebM, ada suaranya)." : "Video lirik tersimpan (WebM, tanpa suara lagu).");
+}
+(function vlInit() {
+  var b = $("vl-back"), c = $("vl-close");
+  if (b) { b.innerHTML = I.chevL || ""; b.addEventListener("click", function () { closeVlStudio(false); }); }
+  if (c) { c.innerHTML = I.x || ""; c.addEventListener("click", function () { closeVlStudio(false); }); }
+  Array.prototype.forEach.call(document.querySelectorAll("#vl-styles .vl-style"), function (btn) {
+    btn.addEventListener("click", function () { vlSetStyle(btn.getAttribute("data-style")); });
+  });
+  var sc = $("vl-scrub");
+  if (sc) sc.addEventListener("input", function () {
+    if (!vl) return;
+    vl.start = Number(sc.value) || 0;
+    vlClampStart();
+    vl.previewT = vl.start;
+    vlSyncScrub();
+    vlDraw(vl.previewT);
+  });
+  var ch = $("vl-change");
+  if (ch) ch.addEventListener("click", function () {
+    var box = $("vl-pick");
+    if (!box) return;
+    if (box.classList.contains("show")) box.classList.remove("show");
+    else { vlRenderPick(); box.classList.add("show"); }
+  });
+  var un = $("vl-username");
+  if (un) un.addEventListener("input", function () {
+    if (!vl) return;
+    vl.username = un.value.trim().slice(0, 30);
+    vlDraw(vl.previewT);
+  });
+  function segWire(id, apply) {
+    var seg = $(id); if (!seg) return;
+    Array.prototype.forEach.call(seg.children, function (btn) {
+      btn.addEventListener("click", function () {
+        Array.prototype.forEach.call(seg.children, function (x) { x.classList.toggle("on", x === btn); });
+        apply(btn.getAttribute("data-val"));
+      });
+    });
+  }
+  segWire("vl-textpos", function (v) { if (vl) { vl.textPos = v; vlDraw(vl.previewT); } });
+  segWire("vl-font", function (v) { if (vl) { vl.font = v; vlDraw(vl.previewT); } });
+  var ex = $("vl-export");
+  if (ex) ex.addEventListener("click", vlExport);
+  var cx = $("vl-cancel");
+  if (cx) cx.addEventListener("click", function () { if (vl) vl.cancelExport = true; });
+  /* posisi awal indikator bilah setelah layout siap */
+  moveTabInd(false);
+  window.addEventListener("load", function () { moveTabInd(false); });
 })();
 
 </script>
