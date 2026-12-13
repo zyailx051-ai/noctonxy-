@@ -1741,6 +1741,13 @@ try {
   .sp-detail-head span{font-size:12.5px;color:var(--dim);display:block;line-height:1.45}
   .sp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
   .sp-actions .btn{flex:1;min-width:130px}
+  /* ================= V44: Impor Playlist YouTube =================
+     Gaya sama persis dengan impor Spotify (kelas .sp-* dipakai ulang);
+     tambahan hanya baris dua tombol impor + form ganti nama. */
+  .pl-impbtns{display:flex;gap:8px;margin-bottom:12px}
+  .pl-impbtns .btn{flex:1;min-width:0;padding-left:8px;padding-right:8px}
+  .ytpl-rename{margin-bottom:12px}
+  .ytpl-rename .sp-form{margin-bottom:0}
   /* ================= V43: Dynamic Island ditingkatkan =================
      Kapsul membesar jadi kartu berisi sampul + judul/artis + waveform +
      baris lirik sinkron + progres (berjalan / sisa) + hati, prev,
@@ -2082,7 +2089,7 @@ try {
       </button>
       <button class="lib-menu-row" type="button" data-lib="sp">
         <span class="lib-menu-ic" data-ic="note"></span>
-        <span class="acc-nav-meta"><b>Playlist</b><span>Playlist Spotify yang diimpor</span></span>
+        <span class="acc-nav-meta"><b>Playlist</b><span>Playlist Spotify &amp; YouTube yang diimpor</span></span>
         <span class="lib-menu-count" id="lib-cnt-sp">0 playlist</span>
         <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
       </button>
@@ -2121,7 +2128,7 @@ try {
     <p class="libempty" id="bg-diag">Belum ada data.</p>
     <div class="sech-row"><h3 class="sech">Statistik</h3></div>
     <div id="kamu-stats"></div>
-    <p class="app-ver">Noctonyx · V43</p>
+    <p class="app-ver">Noctonyx · V44</p>
   </section>
 </div>
 
@@ -2193,7 +2200,7 @@ try {
         <h1 class="devdash-name">Zxleu</h1>
         <p class="devdash-role">Pembuat &amp; Pengembang Noctonyx</p>
         <div class="devdash-stats">
-          <div><b id="devdash-ver">V43</b><span>Versi</span></div>
+          <div><b id="devdash-ver">V44</b><span>Versi</span></div>
           <div><b id="devdash-songs">&mdash;</b><span>Lagu</span></div>
           <div><b id="devdash-pl">0</b><span>Playlist</span></div>
         </div>
@@ -2799,6 +2806,19 @@ try {
     <button class="act cancel" id="sp-cancel">Tutup</button>
   </div>
 
+  <!-- V44: Impor Playlist YouTube -->
+  <div id="ytsheet" class="sheet glass" aria-hidden="true">
+    <p class="stitle">Impor Playlist YouTube</p>
+    <p class="sp-note">Tempel tautan playlist YouTube atau YouTube Music — semua lagunya masuk sekaligus jadi playlist di Pustaka, yang dobel otomatis dilewati. <b>Lagu diputar dari YouTube.</b> Hanya playlist <b>Publik</b> atau <b>Tidak publik</b> yang bisa diimpor; playlist <b>Pribadi</b> (termasuk &ldquo;Musik yang Disukai&rdquo;) tidak bisa dibaca tanpa login YouTube.</p>
+    <div class="sp-form">
+      <input id="ytpl-input" type="text" inputmode="url" placeholder="https://www.youtube.com/playlist?list=…" autocomplete="off">
+      <button class="btn" id="ytpl-go" type="button">Impor</button>
+    </div>
+    <p class="sp-err" id="ytpl-err" role="alert" hidden></p>
+    <div id="ytpl-result"></div>
+    <button class="act cancel" id="ytpl-cancel">Tutup</button>
+  </div>
+
   <!-- Pengaturan Canvas (V15) -->
   <div id="cssettings" class="sheet glass" aria-hidden="true">
     <button class="iconbtn cs-x" id="cs-set-close" aria-label="Tutup pengaturan"></button>
@@ -2877,14 +2897,14 @@ try {
     <div class="acc-sec">Tentang Noctonyx</div>
     <div class="about-card">
       <img class="about-logo" src="assets/logo.png" alt="Logo Noctonyx">
-      <div class="about-meta"><b>Noctonyx Music</b><span>Versi 43</span><span>Pengembang: Zxleu</span></div>
+      <div class="about-meta"><b>Noctonyx Music</b><span>Versi 44</span><span>Pengembang: Zxleu</span></div>
     </div>
     <button class="acc-nav-row" id="acc-dev-row" type="button">
       <span class="acc-nav-meta"><b>Pembuat</b><span>Zxleu &mdash; pembuat &amp; pengembang Noctonyx. Lihat dashboard pembuat.</span></span>
       <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
     </button>
     <button class="btn ghost" id="acc-check-update" type="button">Periksa pembaruan</button>
-    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V43 — versi terbaru saat ini.</p>
+    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V44 — versi terbaru saat ini.</p>
     </div>
     <div id="acc-island-page" hidden>
     <button class="acc-back" id="acc-island-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg><span>Umum</span></button>
@@ -6015,6 +6035,7 @@ function devDashOpen() { var el = $("devdash"); return !!(el && el.classList.con
 function devDashCounts() {
   var songs = (typeof CATALOG !== "undefined" && CATALOG && CATALOG.length) ? CATALOG.length : 0;
   var pls = (typeof spPlaylists !== "undefined" && spPlaylists) ? spPlaylists.length : 0;
+  pls += (typeof ytPlaylists !== "undefined" && ytPlaylists) ? ytPlaylists.length : 0; /* V44 */
   return { songs: songs, playlists: pls };
 }
 function devFmtNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
@@ -6222,7 +6243,8 @@ function libMenuCounts() {
     dl: downloads.length,
     artist: favArtists().length,
     fol: followed.length,
-    sp: (typeof spPlaylists !== "undefined" && spPlaylists) ? spPlaylists.length : 0
+    sp: ((typeof spPlaylists !== "undefined" && spPlaylists) ? spPlaylists.length : 0) +
+        ((typeof ytPlaylists !== "undefined" && ytPlaylists) ? ytPlaylists.length : 0) /* V44 */
   };
 }
 function libCountLabel(tab, n) {
@@ -6243,6 +6265,10 @@ function libDetailCountText() {
     var pl = spFindPlaylist(spDetailId);
     return pl ? (spMatchedCount(pl) + " dari " + pl.tracks.length + " lagu ketemu") : "";
   }
+  if (libTab === "sp" && typeof ytDetailId !== "undefined" && ytDetailId) { /* V44 */
+    var ypl = (typeof ytplFindPlaylist === "function") ? ytplFindPlaylist(ytDetailId) : null;
+    return ypl ? (ypl.tracks.length + " lagu") : "";
+  }
   return libCountLabel(libTab, c[libTab] || 0);
 }
 function openLibSection(tab) {
@@ -6255,6 +6281,7 @@ function closeLibDetail() {
   /* kalau sedang di dalam detail satu playlist Spotify, kembali dulu ke
      daftar playlist (bukan langsung ke menu utama) */
   if (libTab === "sp" && typeof spDetailId !== "undefined" && spDetailId) { spDetailId = null; renderDownloads(); return; }
+  if (libTab === "sp" && typeof ytDetailId !== "undefined" && ytDetailId) { ytDetailId = null; renderDownloads(); return; } /* V44 */
   libDetailOpen = false;
   renderDownloads();
   window.scrollTo({ top: 0 });
@@ -10855,25 +10882,44 @@ function spDeletePlaylist(id) {
 /* ---------- Pustaka > tab Playlist ---------- */
 function renderSpotifyTab(box) {
   box.innerHTML = "";
+  /* V44: dua tombol impor berdampingan, gaya sama persis */
+  var btns = document.createElement("div"); btns.className = "pl-impbtns";
   var imp = document.createElement("button"); imp.className = "btn"; imp.type = "button";
   imp.textContent = "Impor Playlist Spotify";
-  imp.style.marginBottom = "12px";
   imp.addEventListener("click", function () {
     var r = $("sp-result"); if (r) r.innerHTML = "";
     var e = $("sp-err"); if (e) e.hidden = true;
     showSheetEl($("spsheet"));
   });
-  box.appendChild(imp);
+  btns.appendChild(imp);
+  var impYt = document.createElement("button"); impYt.className = "btn"; impYt.type = "button";
+  impYt.textContent = "Impor Playlist YouTube";
+  impYt.addEventListener("click", function () {
+    var r = $("ytpl-result"); if (r) r.innerHTML = "";
+    var e = $("ytpl-err"); if (e) e.hidden = true;
+    showSheetEl($("ytsheet"));
+  });
+  btns.appendChild(impYt);
+  box.appendChild(btns);
   var note = document.createElement("p"); note.className = "libempty";
-  note.textContent = "Playlist Spotify diimpor sebagai daftar lagu — lagunya diputar dari YouTube, bukan dari Spotify.";
+  note.textContent = "Playlist Spotify diimpor sebagai daftar lagu — lagunya diputar dari YouTube, bukan dari Spotify. Playlist YouTube diimpor utuh, lagu yang dobel otomatis dilewati.";
   box.appendChild(note);
   if (spDetailId) { renderSpotifyDetail(box, spFindPlaylist(spDetailId)); return; }
-  if (!spPlaylists.length) {
+  if (ytDetailId) { renderYtDetail(box, ytplFindPlaylist(ytDetailId)); return; } /* V44 */
+  if (!spPlaylists.length && !ytPlaylists.length) {
     var em = document.createElement("p"); em.className = "libempty";
-    em.textContent = "Belum ada playlist Spotify yang diimpor. Tempel tautan playlist Spotify untuk mulai.";
+    em.textContent = "Belum ada playlist yang diimpor. Tempel tautan playlist Spotify atau YouTube untuk mulai.";
     box.appendChild(em);
     return;
   }
+  /* V44: playlist YouTube (terbaru dulu) tampil bareng playlist Spotify */
+  ytPlaylists.forEach(function (pl) {
+    var card = document.createElement("button"); card.className = "sp-plcard"; card.type = "button";
+    card.innerHTML = spArtHtml(pl.cover) +
+      "<div><b>" + esc(pl.name) + "</b><span>YouTube · " + pl.tracks.length + " lagu</span></div><span class=\"go\">›</span>";
+    card.addEventListener("click", function () { ytDetailId = pl.id; renderDownloads(); });
+    box.appendChild(card);
+  });
   spPlaylists.forEach(function (pl) {
     var card = document.createElement("button"); card.className = "sp-plcard"; card.type = "button";
     card.innerHTML = spArtHtml(pl.cover) +
@@ -10942,6 +10988,317 @@ function renderSpotifyDetail(box, pl) {
   var inp = $("sp-input");
   if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); spImport(); } });
   var cx = $("sp-cancel");
+  if (cx) cx.addEventListener("click", hideSheets);
+})();
+
+/* ============================================================
+   V44: Impor Playlist YouTube — tempel tautan playlist YouTube /
+   YouTube Music, semua lagunya masuk sekaligus jadi playlist di
+   Pustaka > Playlist (bareng playlist Spotify), tanpa dobel.
+   Isi playlist diambil lewat endpoint yang SUDAH ada
+   /api/yt-playlist (playlistItems.list, 1 unit per 50 lagu,
+   pagination nextPageToken, item {id,title,author,duration,
+   channelId}) — dipanggil mentah (bukan ytPlaylist()) supaya
+   lagu terhapus/pribadi bisa dihitung dan dilaporkan jujur.
+   Durasi yang kosong dilengkapi lewat /api/yt-videos per batch
+   50 ID; kalau tetap tidak ada, tampil "–" (tidak dikarang).
+   Tersimpan lokal nx_ytPlaylists, maks 20 playlist (sama kayak
+   Spotify), maks 500 lagu per playlist. Hanya playlist Publik /
+   Tidak publik yang bisa dibaca; Pribadi (termasuk "Musik yang
+   Disukai") butuh login YouTube dan tidak bisa diimpor.
+   Impor ulang playlist yang sama = timpa yang lama (nama hasil
+   ganti nama pengguna dipertahankan), tidak pernah dobel.
+   ============================================================ */
+var YTPL_MAX_TRACKS = 500; /* maks lagu per playlist impor */
+var YTPL_MAX_LISTS = 20;   /* maks playlist tersimpan, sama kayak Spotify */
+var ytPlaylists = store.get("ytPlaylists", []);
+if (!Array.isArray(ytPlaylists)) ytPlaylists = [];
+var ytDetailId = null; /* playlist YouTube yang sedang dibuka di Pustaka */
+var ytplImporting = false;
+var YTPL_MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+function ytplDateLabel(ts) {
+  var d = new Date(ts || Date.now());
+  return d.getDate() + " " + YTPL_MONTHS[d.getMonth()] + " " + d.getFullYear();
+}
+function ytplDefaultName() { return "Playlist YouTube " + ytplDateLabel(Date.now()); }
+/* Parse tautan/ID playlist. Menerima youtube.com/playlist?list=…,
+   music.youtube.com/playlist?list=…, youtube.com/watch?v=…&list=…,
+   youtu.be/…?list=…, atau ID mentah (PL…/UU…/OLAK…/RD…). Daftar
+   pribadi bawaan YouTube (LL=disukai, WL=tonton nanti, LM=musik
+   yang disukai) ditandai priv supaya pesannya jelas. */
+function ytplParseId(input) {
+  var s = String(input || "").trim();
+  if (!s) return null;
+  var m = s.match(/[?&]list=([A-Za-z0-9_-]+)/);
+  var id = null;
+  if (m) id = m[1];
+  else if (/^[A-Za-z0-9_-]{13,}$/.test(s)) id = s; /* ID mentah; ID video (11) tidak diterima */
+  else return null;
+  if (id === "LL" || id === "WL" || id === "LM") return { id: id, priv: true };
+  if (id.length < 10) return null;
+  return { id: id, priv: false };
+}
+function ytplFindPlaylist(id) {
+  for (var i = 0; i < ytPlaylists.length; i++) if (ytPlaylists[i].id === id) return ytPlaylists[i];
+  return null;
+}
+function ytplSavePlaylists() { store.set("ytPlaylists", ytPlaylists); }
+function ytplTracks(pl) {
+  return (pl.tracks || []).map(function (t) { return ytTrack(t.v, t.t, t.a, t.d, t.c); });
+}
+/* Ambil semua halaman playlist. Lagu terhapus/pribadi (judul
+   "Deleted video"/"Private video" atau ID tidak valid) dilewati
+   dan dihitung; dobel per video ID dilewati dan dihitung. */
+function ytplCollect(id, onProgress) {
+  var tracks = [], seen = {}, skipped = 0, dupes = 0, name = "";
+  var truncated = false, partial = false, pages = 0;
+  function page(token, first) {
+    pages++;
+    var url = "/api/yt-playlist?id=" + encodeURIComponent(id) +
+      (token ? "&pageToken=" + encodeURIComponent(token) : "");
+    return fetchJSON(url, 15000).then(function (res) {
+      if (first && res && (res.title || res.name || res.playlistTitle)) {
+        name = String(res.title || res.name || res.playlistTitle).trim();
+      }
+      var items = (res && res.items) || [];
+      for (var i = 0; i < items.length; i++) {
+        var v = items[i];
+        var vid = v && v.id ? String(v.id) : "";
+        var title = v && v.title ? String(v.title).trim() : "";
+        if (!/^[A-Za-z0-9_-]{11}$/.test(vid) || /^deleted video$/i.test(title) || /^private video$/i.test(title)) { skipped++; continue; }
+        if (seen[vid]) { dupes++; continue; }
+        if (tracks.length >= YTPL_MAX_TRACKS) { truncated = true; continue; }
+        seen[vid] = 1;
+        tracks.push({
+          v: vid, t: title || "Video YouTube",
+          a: v.author ? String(v.author) : "YouTube",
+          c: v.channelId || null,
+          d: v.duration > 0 ? Math.round(v.duration) : 0
+        });
+      }
+      if (onProgress) onProgress(tracks.length);
+      var next = (res && res.nextPageToken) || null;
+      if (next && tracks.length < YTPL_MAX_TRACKS && pages < 40) return page(next, false);
+      if (next) truncated = true;
+      return null;
+    }, function (err) {
+      if (first) throw err;
+      partial = true; /* halaman tengah gagal: simpan yang terkumpul, laporkan jujur */
+      return null;
+    });
+  }
+  return page(null, true).then(function () {
+    return { tracks: tracks, skipped: skipped, dupes: dupes, truncated: truncated, partial: partial, name: name };
+  });
+}
+/* Lengkapi durasi yang kosong lewat /api/yt-videos (batch 50 ID).
+   Gagal = durasi tetap 0 dan UI menampilkan "–", tidak dikarang. */
+function ytplFillDurations(tracks) {
+  var need = tracks.filter(function (t) { return !t.d; });
+  if (!need.length) return Promise.resolve();
+  var batches = [];
+  for (var i = 0; i < need.length; i += 50) batches.push(need.slice(i, i + 50));
+  var chain = Promise.resolve();
+  batches.forEach(function (b) {
+    chain = chain.then(function () {
+      return ytVideos(b.map(function (t) { return t.v; })).then(function (list) {
+        var byId = {};
+        (list || []).forEach(function (x) { if (x && x.videoId) byId[x.videoId] = x.duration || 0; });
+        b.forEach(function (t) { if (byId[t.v] > 0) t.d = Math.round(byId[t.v]); });
+      }).catch(function () {});
+    });
+  });
+  return chain;
+}
+function ytplImport() {
+  var input = $("ytpl-input"), err = $("ytpl-err"), res = $("ytpl-result");
+  var parsed = ytplParseId(input ? input.value : "");
+  function fail(msg) { if (err) { err.hidden = false; err.textContent = msg; } }
+  if (!parsed) {
+    fail("Tautan playlist tidak dikenali. Tempel tautan playlist YouTube atau YouTube Music, misalnya https://www.youtube.com/playlist?list=PL… atau ID playlistnya.");
+    return;
+  }
+  if (parsed.priv) {
+    fail("Itu daftar pribadi (\"Musik yang Disukai\" / \"Tonton Nanti\") — tidak bisa dibaca tanpa login YouTube. Buat playlist biasa, atur jadi Publik atau Tidak publik, lalu tempel tautannya.");
+    return;
+  }
+  if (err) err.hidden = true;
+  if (ytplImporting) return;
+  ytplImporting = true;
+  var go = $("ytpl-go"); if (go) go.disabled = true;
+  if (res) res.innerHTML = '<p class="sp-note">Mengambil daftar lagu dari YouTube…</p>';
+  ytplCollect(parsed.id, function (n) {
+    if (res) res.innerHTML = '<p class="sp-note">Mengambil daftar lagu dari YouTube… ' + n + ' lagu</p>';
+  }).then(function (info) {
+    if (!info.tracks.length) throw new Error("kosong");
+    return ytplFillDurations(info.tracks).then(function () { return info; });
+  }).then(function (info) {
+    ytplImporting = false;
+    if (go) go.disabled = false;
+    var old = ytplFindPlaylist(parsed.id);
+    var pl = {
+      id: parsed.id,
+      name: (old && old.customName && old.name) ? old.name : (info.name || ytplDefaultName()),
+      customName: !!(old && old.customName),
+      cover: "https://i.ytimg.com/vi/" + info.tracks[0].v + "/hqdefault.jpg",
+      tracks: info.tracks,
+      importedAt: Date.now(),
+      truncated: info.truncated, partial: info.partial,
+      skipped: info.skipped, dupes: info.dupes
+    };
+    ytPlaylists = ytPlaylists.filter(function (p) { return p.id !== parsed.id; });
+    ytPlaylists.unshift(pl);
+    ytPlaylists = ytPlaylists.slice(0, YTPL_MAX_LISTS);
+    ytplSavePlaylists();
+    ytplRenderResult(pl, info, !!old);
+    try { renderDownloads(); } catch (e) {}
+    toast((old ? "Playlist diperbarui: " : "Playlist diimpor: ") + pl.tracks.length + " lagu.");
+  }).catch(function (e) {
+    ytplImporting = false;
+    if (go) go.disabled = false;
+    if (res) res.innerHTML = "";
+    if (e && e.message === "kosong") {
+      fail("Playlist ini kosong, atau semua lagunya terhapus/pribadi. Yang bisa diimpor hanya playlist Publik atau Tidak publik.");
+    } else {
+      fail("Gagal mengambil playlist" + (e && e.message ? " (" + e.message + ")" : "") + ". Pastikan tautannya benar dan playlist-nya Publik atau Tidak publik — playlist Pribadi tidak bisa dibaca tanpa login YouTube.");
+    }
+  });
+}
+function ytplInfoNotes(pl) {
+  var notes = [];
+  if (pl.skipped) notes.push(pl.skipped + " lagu dilewati karena terhapus atau pribadi.");
+  if (pl.dupes) notes.push(pl.dupes + " lagu dobel dilewati.");
+  if (pl.truncated) notes.push("Playlist ini lebih dari " + YTPL_MAX_TRACKS + " lagu — yang diimpor " + YTPL_MAX_TRACKS + " lagu pertama.");
+  if (pl.partial) notes.push("Sebagian lagu gagal diambil di tengah jalan — yang tersimpan " + pl.tracks.length + " lagu pertama. Impor ulang untuk mencoba lagi.");
+  return notes;
+}
+function ytplRenderResult(pl, info, updated) {
+  var res = $("ytpl-result");
+  if (!res || !pl) return;
+  res.innerHTML = "";
+  var sum = document.createElement("div"); sum.className = "sp-sum";
+  sum.innerHTML = spArtHtml(pl.cover) +
+    "<div><b>" + esc(pl.name) + "</b><span>" + pl.tracks.length + " lagu masuk" +
+    (updated ? " · playlist lama diperbarui, tidak dobel" : "") + "</span></div>";
+  res.appendChild(sum);
+  ytplInfoNotes(pl).forEach(function (n) {
+    var p = document.createElement("p"); p.className = "sp-note"; p.textContent = n;
+    res.appendChild(p);
+  });
+  var list = ytplTracks(pl);
+  list.slice(0, 100).forEach(function (t, idx) {
+    var row = document.createElement("div"); row.className = "sp-row";
+    row.innerHTML = spArtHtml(t.thumb) +
+      "<div class=\"sr-meta\"><b>" + esc(t.title) + "</b><span>" + esc(t.user.name) +
+      (t.duration > 0 ? " · " + fmtDur(t.duration) : "") + "</span></div>";
+    row.addEventListener("click", function () { playFromList(list, idx, false); });
+    res.appendChild(row);
+  });
+  if (list.length > 100) {
+    var more = document.createElement("p"); more.className = "sp-note";
+    more.textContent = "…dan " + (list.length - 100) + " lagu lainnya. Semua lagunya ada di Pustaka.";
+    res.appendChild(more);
+  }
+  var go = document.createElement("button"); go.className = "btn"; go.type = "button"; go.textContent = "Lihat di Pustaka";
+  go.style.marginTop = "10px";
+  go.addEventListener("click", function () {
+    hideSheets();
+    ytDetailId = pl.id;
+    openLibSection("sp");
+    showView("downloads");
+  });
+  res.appendChild(go);
+}
+function ytplDeletePlaylist(id) {
+  ytPlaylists = ytPlaylists.filter(function (p) { return p.id !== id; });
+  if (ytDetailId === id) ytDetailId = null;
+  ytplSavePlaylists();
+  renderDownloads();
+  toast("Playlist dihapus dari Pustaka.");
+}
+function renderYtDetail(box, pl) {
+  box.innerHTML = "";
+  if (!pl) { ytDetailId = null; renderSpotifyTab(box); return; }
+  var back = document.createElement("button"); back.className = "btn ghost"; back.type = "button";
+  back.textContent = "‹ Semua Playlist";
+  back.style.marginBottom = "12px";
+  back.addEventListener("click", function () { ytDetailId = null; renderDownloads(); });
+  box.appendChild(back);
+  var head = document.createElement("div"); head.className = "sp-detail-head";
+  head.innerHTML = spArtHtml(pl.cover) +
+    "<div><b>" + esc(pl.name) + "</b><span>" + pl.tracks.length + " lagu · Diimpor " +
+    ytplDateLabel(pl.importedAt) + "<br>Lagu diputar dari YouTube.</span></div>";
+  box.appendChild(head);
+  ytplInfoNotes(pl).forEach(function (n) {
+    var p = document.createElement("p"); p.className = "sp-note"; p.textContent = n;
+    box.appendChild(p);
+  });
+  var list = ytplTracks(pl);
+  var acts = document.createElement("div"); acts.className = "sp-actions";
+  var play = document.createElement("button"); play.className = "btn"; play.type = "button";
+  play.textContent = "Putar Semua";
+  play.disabled = !list.length;
+  play.addEventListener("click", function () { playFromList(list, 0, false); });
+  acts.appendChild(play);
+  var shuf = document.createElement("button"); shuf.className = "btn ghost"; shuf.type = "button";
+  shuf.textContent = "Acak";
+  shuf.disabled = list.length < 2;
+  shuf.addEventListener("click", function () {
+    var mix = list.slice();
+    for (var i = mix.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = mix[i]; mix[i] = mix[j]; mix[j] = tmp;
+    }
+    playFromList(mix, 0, false);
+    toast("Memutar acak: " + pl.name);
+  });
+  acts.appendChild(shuf);
+  var ren = document.createElement("button"); ren.className = "btn ghost"; ren.type = "button";
+  ren.textContent = "Ganti Nama";
+  acts.appendChild(ren);
+  var del = document.createElement("button"); del.className = "btn ghost"; del.type = "button";
+  del.textContent = "Hapus Playlist";
+  del.addEventListener("click", function () { ytplDeletePlaylist(pl.id); });
+  acts.appendChild(del);
+  box.appendChild(acts);
+  /* form ganti nama (inline, tanpa prompt) */
+  var renBox = document.createElement("div"); renBox.className = "ytpl-rename"; renBox.hidden = true;
+  var renForm = document.createElement("div"); renForm.className = "sp-form";
+  var renInp = document.createElement("input");
+  renInp.type = "text"; renInp.maxLength = 80; renInp.value = pl.name;
+  renInp.setAttribute("aria-label", "Nama playlist baru");
+  var renGo = document.createElement("button"); renGo.className = "btn"; renGo.type = "button";
+  renGo.textContent = "Simpan";
+  renForm.appendChild(renInp); renForm.appendChild(renGo);
+  renBox.appendChild(renForm);
+  box.appendChild(renBox);
+  ren.addEventListener("click", function () {
+    renBox.hidden = !renBox.hidden;
+    if (!renBox.hidden) { renInp.value = pl.name; try { renInp.focus(); renInp.select(); } catch (e) {} }
+  });
+  function doRename() {
+    var nm = String(renInp.value || "").trim().slice(0, 80);
+    if (!nm) { toast("Nama playlist tidak boleh kosong."); return; }
+    pl.name = nm;
+    pl.customName = true;
+    ytplSavePlaylists();
+    renderDownloads();
+    toast("Nama playlist diganti.");
+  }
+  renGo.addEventListener("click", doRename);
+  renInp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doRename(); } });
+  if (list.length) box.appendChild(renderRows(list, false));
+  else {
+    var em = document.createElement("p"); em.className = "libempty"; em.textContent = "Playlist ini kosong.";
+    box.appendChild(em);
+  }
+}
+(function ytplInit() {
+  var go = $("ytpl-go");
+  if (go) go.addEventListener("click", ytplImport);
+  var inp = $("ytpl-input");
+  if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); ytplImport(); } });
+  var cx = $("ytpl-cancel");
   if (cx) cx.addEventListener("click", hideSheets);
 })();
 
