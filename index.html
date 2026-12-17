@@ -1929,6 +1929,881 @@ try {
   .vl-prog.show{display:block}
   .vl-prog i{display:block;height:100%;width:0;background:var(--solid);border-radius:99px;transition:width .2s linear}
   @media (min-width:720px){.vl-prog{margin:0 auto}}
+
+/* ===== V45 chord+lirik ===== */
+/* ============================================================
+   Noctonyx V45 — MODUL MODE "CHORD + LIRIK" (nx45cl) — CSS
+   ------------------------------------------------------------
+   Tempel di akhir tag style utama V44 (sebelum penutupnya).
+   Semua warna memakai CSS variables tema V44, jadi terang
+   (default) dan gelap (html.nx-dark) sama-sama benar tanpa
+   aturan khusus tema di file ini:
+     --text        teks utama / baris aktif / lingkaran chord
+     --dim         teks sekunder / chord baris tidak aktif
+     --dimmer      catatan kecil
+     --glass       latar pill + tombol transpose
+     --stroke-soft garis tepi halus pill/tombol/segment
+     --solid       latar segment aktif
+     --solid-text  teks di atas --solid
+     --ink-rgb     tinta tembus pandang (baris tidak aktif,
+                   latar segment), ikut tema otomatis
+     --ease        kurva transisi bawaan Noctonyx
+   Tidak ada warna/font/ikon dari aplikasi referensi; gaya
+   mengikuti lirik + chord Noctonyx yang sudah ada.
+   ============================================================ */
+
+/* toggle segment "Lirik | Chord + Lirik" di bawah header lirik */
+.nx45cl-bar{
+  display:flex;justify-content:center;
+  max-width:640px;width:100%;margin:0 auto;padding:8px 16px 2px;
+}
+.nx45cl-seg{
+  display:flex;background:rgba(var(--ink-rgb),.07);
+  border:1px solid var(--stroke-soft);border-radius:999px;padding:2px;
+}
+.nx45cl-tab{
+  min-height:34px;padding:0 18px;border-radius:999px;border:none;
+  background:transparent;color:var(--dim);
+  font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;
+  transition:background .2s ease,color .2s ease;
+}
+.nx45cl-tab.on{background:var(--solid);color:var(--solid-text)}
+.nx45cl-tab:active{transform:scale(.96)}
+.nx45cl-tab:focus-visible,.nx45cl-trans-btn:focus-visible,.nx45cl-jump:focus-visible{
+  outline:2px solid var(--text);outline-offset:2px;
+}
+
+/* baris pill capo/kunci + transpose */
+.nx45cl-info{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  max-width:640px;width:100%;margin:0 auto;padding:8px 16px 0;
+}
+.nx45cl-info[hidden]{display:none}
+.nx45cl-pill{
+  display:inline-flex;align-items:center;min-height:32px;
+  padding:5px 14px;border-radius:999px;
+  background:var(--glass);border:1px solid var(--stroke-soft);
+  color:var(--text);font-size:13px;font-weight:700;line-height:1.35;
+}
+.nx45cl-pill[hidden]{display:none}
+.nx45cl-trans{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}
+.nx45cl-trans-btn{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--glass);border:1px solid var(--stroke-soft);
+  color:var(--text);font-size:18px;font-weight:700;font-family:inherit;
+  cursor:pointer;
+}
+.nx45cl-trans-btn:active{transform:scale(.92)}
+.nx45cl-trans-btn:disabled{opacity:.35;cursor:default}
+.nx45cl-trans-val{
+  min-width:26px;text-align:center;
+  font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;
+  color:var(--text);
+}
+
+/* label jujur kecil di bawah pill */
+.nx45cl-note{
+  max-width:640px;width:100%;margin:0 auto;padding:6px 16px 0;
+  text-align:center;font-size:11.5px;line-height:1.5;color:var(--dimmer);
+}
+.nx45cl-note[hidden]{display:none}
+
+/* saat mode aktif: vinyl/judul + lirik biasa + tombol lompat
+   lama disembunyikan, panel chord+lirik mengambil tempatnya.
+   Isi #lyr-body tidak diubah, hanya tidak ditampilkan. */
+#lyrics.nx45cl-on .lyr-side,
+#lyrics.nx45cl-on #lyr-body,
+#lyrics.nx45cl-on #lyr-jump{display:none}
+
+.nx45cl-panel{
+  flex:1;min-height:0;min-width:0;position:relative;display:flex;
+}
+.nx45cl-panel[hidden]{display:none}
+.nx45cl-scroll{
+  flex:1;min-height:0;overflow-y:auto;
+  max-width:640px;width:100%;margin:0 auto;
+  padding:10px 22px calc(44px + env(safe-area-inset-bottom));
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.nx45cl-scroll::-webkit-scrollbar{display:none}
+
+/* baris lirik + chord di atas kata.
+   Ukuran mengikuti opsi teks lirik V44 (Kecil/Sedang/Besar).
+   Baris aktif TIDAK membesar (hanya terang + tebal) supaya
+   posisi scroll tidak melonjak saat baris berganti. */
+.nx45cl-line{
+  font-size:24px;font-weight:700;line-height:1.35;
+  color:rgba(var(--ink-rgb),.38);
+  padding:11px 0;cursor:pointer;
+  transition:color .3s ease;
+}
+.nx45cl-panel.nx45cl-sz-s .nx45cl-line{font-size:20px}
+.nx45cl-panel.nx45cl-sz-l .nx45cl-line{font-size:28px}
+.nx45cl-line.on{color:var(--text);font-weight:800}
+.nx45cl-w{
+  display:inline-flex;flex-direction:column;align-items:flex-start;
+  vertical-align:top;margin-right:.26em;
+}
+.nx45cl-w:last-child{margin-right:0}
+/* chord di atas kata: tinggi baris chord selalu dicadangkan
+   (28px) dan border selalu ada tapi transparan, jadi saat
+   chord aktif dilingkari layout tidak bergeser sama sekali. */
+.nx45cl-ch{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:27px;min-height:26px;padding:1px 7px;margin-bottom:1px;
+  border:2px solid transparent;border-radius:999px;
+  font-size:15px;font-weight:800;letter-spacing:.02em;line-height:1.2;
+  color:var(--dim);white-space:nowrap;
+  transition:border-color .2s ease,background .2s ease,color .2s ease;
+}
+.nx45cl-panel.nx45cl-sz-s .nx45cl-ch{font-size:14px}
+.nx45cl-panel.nx45cl-sz-l .nx45cl-ch{font-size:16px}
+.nx45cl-line.on .nx45cl-ch{color:var(--text)}
+/* chord yang sedang bunyi: dilingkari */
+.nx45cl-ch.on{
+  border-color:var(--text);
+  background:var(--glass);
+  color:var(--text);
+}
+
+/* pesan jujur (chord/lirik belum tersedia, memuat, dll.) */
+.nx45cl-msg{
+  max-width:340px;margin:44px auto 0;text-align:center;padding:0 8px;
+}
+.nx45cl-msg-main{
+  color:var(--dim);font-size:15.5px;font-weight:700;line-height:1.65;
+}
+.nx45cl-msg-hint{
+  color:var(--dimmer);font-size:13px;line-height:1.6;margin-top:8px;
+}
+
+/* tombol melayang "Baris saat ini" (auto-scroll dijeda manual) */
+.nx45cl-jump{
+  position:absolute;left:50%;bottom:18px;z-index:5;
+  transform:translateX(-50%);
+  padding:9px 16px;border-radius:999px;
+  background:rgba(var(--ink-rgb),.94);color:var(--solid-text);
+  border:1px solid rgba(var(--ink-rgb),.4);
+  box-shadow:0 8px 24px rgba(0,0,0,.19);
+  font-size:13.5px;font-weight:800;font-family:inherit;cursor:pointer;
+}
+.nx45cl-jump[hidden]{display:none}
+.nx45cl-jump:active{transform:translateX(-50%) scale(.95)}
+
+/* HP sempit: rapatkan sedikit, tetap terbaca */
+@media (max-width:380px){
+  .nx45cl-scroll{padding-left:16px;padding-right:16px}
+  .nx45cl-line{font-size:22px}
+  .nx45cl-panel.nx45cl-sz-l .nx45cl-line{font-size:25px}
+  .nx45cl-pill{font-size:12.5px;padding:5px 11px}
+  .nx45cl-tab{padding:0 14px}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .nx45cl-tab,.nx45cl-line,.nx45cl-ch{transition:none}
+}
+
+/* ===== V45 dengar bersama ===== */
+/* ============================================================
+   Noctonyx V45 — Modul Dengar Bersama (CSS siap tempel)
+   Tempel di akhir <style> utama V44 (sebelum <\/style>).
+   Semua warna memakai CSS variables tema V44 (--bg, --glass,
+   --glass-strong, --stroke, --stroke-soft, --text, --dim,
+   --dimmer, --solid, --solid-text, --ink-rgb, --radius, --ease)
+   jadi Mode Siang/Malam (html.nx-dark) ikut otomatis.
+   Prefix semua class/id: nx45db. Tanpa emoji.
+   ============================================================ */
+
+/* Panel di atas sheet V44 (z 71), di bawah toast (z 130) dan
+   gerbang login (z 120 tidak tertutup karena panel hanya dibuka
+   setelah login; scrim 74, panel 75). */
+.nx45db-scrim{
+  position:fixed;inset:0;z-index:74;background:rgba(0,0,0,.5);
+}
+.nx45db-scrim[hidden],.nx45db-panel[hidden],.nx45db-pill[hidden],
+#nx45db-lobby[hidden],#nx45db-room[hidden]{display:none !important}
+.nx45db-panel{
+  position:fixed;left:12px;right:12px;
+  bottom:calc(12px + env(safe-area-inset-bottom));
+  z-index:75;max-width:560px;margin:0 auto;
+  max-height:min(88vh,88dvh);display:flex;flex-direction:column;
+  background:var(--glass-strong);color:var(--text);
+  border:1px solid rgba(var(--ink-rgb),.28);border-radius:26px;
+  box-shadow:0 22px 54px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35);
+  backdrop-filter:blur(26px) saturate(1.4);
+  -webkit-backdrop-filter:blur(26px) saturate(1.4);
+  font-family:inherit;overflow:hidden;
+}
+html.nx-dark .nx45db-panel{
+  box-shadow:0 22px 54px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.nx45db-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding:18px 18px 10px;flex:0 0 auto;
+}
+.nx45db-head h2{font-size:21px;font-weight:800;letter-spacing:-.015em;line-height:1.15}
+.nx45db-head p{font-size:13.5px;color:var(--dim);line-height:1.45;margin-top:4px}
+.nx45db-x{
+  flex:0 0 auto;width:38px;height:38px;border-radius:999px;display:grid;place-items:center;
+  background:rgba(var(--ink-rgb),.08);color:var(--text);cursor:pointer;border:none;
+}
+.nx45db-x svg{width:18px;height:18px}
+.nx45db-x:active{transform:scale(.94)}
+.nx45db-body{
+  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:4px 14px calc(16px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:12px;scrollbar-width:none;
+}
+.nx45db-body::-webkit-scrollbar{display:none}
+.nx45db-card{
+  background:rgba(var(--ink-rgb),.05);
+  border:1px solid var(--stroke-soft);border-radius:18px;padding:15px;
+}
+.nx45db-card h3{font-size:15.5px;font-weight:800;letter-spacing:-.01em}
+.nx45db-card p{font-size:13.5px;color:var(--dim);line-height:1.55;margin-top:5px}
+.nx45db-count{color:var(--dimmer);font-weight:700;font-size:13px}
+.nx45db-note{font-size:13px;color:var(--dim);line-height:1.55}
+.nx45db-honest{padding:2px 4px 0}
+.nx45db-now{color:var(--text) !important;font-weight:700;font-size:14.5px !important;overflow-wrap:anywhere}
+.nx45db-row{display:flex;gap:9px;margin-top:12px;align-items:stretch}
+.nx45db-row-wrap{flex-wrap:wrap}
+.nx45db-row input{
+  flex:1;min-width:0;min-height:46px;padding:0 14px;border-radius:14px;
+  background:var(--glass);border:1px solid var(--stroke-soft);
+  color:var(--text);font:inherit;font-size:16px;outline:none;
+  appearance:none;-webkit-appearance:none;
+}
+.nx45db-row input:focus{border-color:var(--stroke)}
+.nx45db-row input::placeholder{color:var(--dimmer)}
+#nx45db-code-input{text-transform:uppercase;letter-spacing:.18em;font-weight:800;text-align:center}
+.nx45db-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:46px;padding:0 17px;border-radius:999px;cursor:pointer;
+  background:rgba(var(--ink-rgb),.09);color:var(--text);
+  border:1px solid var(--stroke-soft);
+  font:inherit;font-size:14.5px;font-weight:700;white-space:nowrap;
+  transition:transform .2s var(--ease, ease);
+}
+.nx45db-btn:active{transform:scale(.96)}
+.nx45db-btn:disabled{opacity:.5;pointer-events:none}
+.nx45db-btn-solid{background:var(--solid);color:var(--solid-text);border-color:transparent}
+.nx45db-btn-danger{background:transparent;color:#d92d20;border-color:rgba(217,45,32,.4)}
+html.nx-dark .nx45db-btn-danger{color:#ff7a6e;border-color:rgba(255,122,110,.45)}
+.nx45db-codecard{display:flex;flex-direction:column;gap:4px}
+.nx45db-label{
+  display:block;font-size:11.5px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--dimmer);
+}
+.nx45db-codecard strong{
+  display:block;font-size:34px;font-weight:800;letter-spacing:.22em;line-height:1.15;margin-top:2px;
+}
+.nx45db-role{font-size:13px;color:var(--dim);font-weight:600}
+.nx45db-members,.nx45db-queue{list-style:none;margin-top:10px;display:flex;flex-direction:column}
+.nx45db-members li,.nx45db-queue li{
+  display:flex;align-items:center;gap:9px;min-height:44px;padding:7px 2px;
+  border-top:1px solid var(--stroke-soft);font-size:14.5px;font-weight:600;
+}
+.nx45db-members li:first-child,.nx45db-queue li:first-child{border-top:none}
+.nx45db-queue li>span{flex:1;min-width:0}
+.nx45db-queue li b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx45db-queue li small{display:block;font-size:12.5px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx45db-badge{
+  flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.04em;
+  padding:4px 9px;border-radius:999px;background:var(--solid);color:var(--solid-text);
+}
+.nx45db-badge-soft{background:rgba(var(--ink-rgb),.1);color:var(--text)}
+.nx45db-mini-btn{
+  flex:0 0 auto;min-height:36px;padding:0 13px;border-radius:999px;cursor:pointer;
+  background:rgba(var(--ink-rgb),.08);color:var(--text);border:none;
+  font:inherit;font-size:13px;font-weight:700;
+}
+.nx45db-mini-btn:active{transform:scale(.95)}
+.nx45db-suggest-row{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;
+  min-height:52px;padding:8px 10px;margin-top:7px;border-radius:14px;
+  background:rgba(var(--ink-rgb),.05);border:1px solid var(--stroke-soft);
+  color:var(--text);font:inherit;
+}
+.nx45db-suggest-row>span:first-child{flex:1;min-width:0}
+.nx45db-suggest-row b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx45db-suggest-row small{display:block;font-size:12.5px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx45db-plus{flex:0 0 auto;font-size:13px;font-weight:800;color:var(--text)}
+.nx45db-suggest-row:active{transform:scale(.985)}
+.nx45db-chat{
+  margin-top:11px;max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  display:flex;flex-direction:column;gap:9px;padding:2px;scrollbar-width:none;
+}
+.nx45db-chat::-webkit-scrollbar{display:none}
+.nx45db-msg{max-width:86%;align-self:flex-start}
+.nx45db-msg-mine{align-self:flex-end;text-align:right}
+.nx45db-msg-name{display:block;font-size:11.5px;font-weight:800;color:var(--dimmer);margin:0 4px 3px}
+.nx45db-msg p{
+  display:inline-block;text-align:left;font-size:14.5px;line-height:1.45;color:var(--text);
+  background:rgba(var(--ink-rgb),.08);border-radius:16px;border-bottom-left-radius:5px;
+  padding:9px 13px;overflow-wrap:anywhere;white-space:pre-wrap;
+}
+.nx45db-msg-mine p{
+  background:var(--solid);color:var(--solid-text);
+  border-bottom-left-radius:16px;border-bottom-right-radius:5px;
+}
+/* Pil penanda room aktif: di atas bilah tab, di kiri supaya tidak
+   menutupi mini player di tengah. Ketuk = buka panel room. */
+.nx45db-pill{
+  position:fixed;left:12px;bottom:calc(158px + env(safe-area-inset-bottom));z-index:45;
+  min-height:38px;padding:0 15px;border-radius:999px;cursor:pointer;
+  background:var(--solid);color:var(--solid-text);border:none;
+  font:inherit;font-size:13px;font-weight:800;letter-spacing:.03em;
+  box-shadow:0 12px 28px rgba(0,0,0,.25);
+}
+.nx45db-pill:active{transform:scale(.95)}
+body.nx45db-open{overflow:hidden}
+@media (max-width:420px){
+  .nx45db-panel{left:8px;right:8px;border-radius:23px}
+  .nx45db-codecard strong{font-size:30px}
+  .nx45db-btn{padding:0 14px;font-size:14px}
+  .nx45db-chat{max-height:200px}
+}
+@media (prefers-reduced-motion:reduce){
+  .nx45db-btn,.nx45db-x,.nx45db-pill,.nx45db-suggest-row{transition:none}
+}
+
+/* ===== V45 suara ===== */
+/* ============================================================
+   Noctonyx V45 — Modul Suara (nx45fx): Equalizer + Crossfade +
+   Skip Diam. Tempel di akhir <style> V44 (sebelum <\/style>).
+   Semua warna memakai CSS variables tema V44, jadi tema Siang
+   dan Malam (html.nx-dark) ikut otomatis. Tanpa emoji.
+   ============================================================ */
+
+.nx45fx{padding:2px 14px 12px;color:var(--text)}
+.nx45fx-sec{font-size:14px;font-weight:800;margin:16px 0 4px;color:var(--text)}
+.nx45fx-sec:first-child{margin-top:6px}
+.nx45fx-note{font-size:13px;color:var(--dim);line-height:1.55;margin:2px 0 10px}
+.nx45fx-status{font-size:13px;color:var(--dim);line-height:1.55;margin:8px 0 0;min-height:20px}
+.nx45fx-manual{font-size:13px;font-weight:700;color:var(--dim);margin:8px 0 0}
+
+/* preset: pola opt-seg V44, boleh membungkus di HP sempit */
+.nx45fx .opt-seg{display:flex;flex-wrap:wrap;background:rgba(var(--ink-rgb),.07);border:1px solid var(--stroke-soft);border-radius:999px;padding:2px}
+.nx45fx .opt-seg button{flex:1 1 auto;min-height:36px;padding:0 12px;border:0;background:none;border-radius:999px;font:inherit;font-size:13.5px;font-weight:700;color:var(--dim);cursor:pointer}
+.nx45fx .opt-seg button.on{background:var(--solid);color:var(--solid-text)}
+
+/* baris slider: pola di-set-row V44 (label + slider + nilai) */
+.nx45fx-band{display:flex;align-items:center;gap:12px;padding:6px 0}
+.nx45fx-band-lbl{flex:0 0 64px;font-size:13.5px;font-weight:700;color:var(--text)}
+.nx45fx-band-val{flex:0 0 58px;text-align:right;font-size:13px;font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums}
+.nx45fx-band input[type=range]{flex:1;min-width:0;height:32px;margin:0;background:transparent;cursor:pointer;accent-color:var(--solid);-webkit-appearance:none;appearance:none}
+.nx45fx-band input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:rgba(var(--ink-rgb),.18)}
+.nx45fx-band input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--solid);margin-top:-8px;border:2px solid var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.nx45fx-band input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(var(--ink-rgb),.18)}
+.nx45fx-band input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(--bg);border-radius:50%;background:var(--solid)}
+.nx45fx-band input[type=range]:focus-visible{outline:2px solid var(--solid);outline-offset:2px;border-radius:8px}
+
+/* baris toggle: pola acc-set-row V44 */
+.nx45fx-row{display:flex;align-items:flex-start;gap:14px;padding:8px 0}
+.nx45fx-meta{flex:1;min-width:0}
+.nx45fx-meta b{display:block;font-size:15px;font-weight:800;color:var(--text)}
+.nx45fx-meta p{font-size:13px;color:var(--dim);line-height:1.55;margin-top:4px}
+
+/* switch: sama persis nx-switch V44 (didefinisikan ulang scoped
+   supaya panel tetap benar kalau dirender di luar sheet) */
+.nx45fx .nx-switch{position:relative;width:52px;height:32px;border-radius:999px;background:rgba(var(--ink-rgb),.22);border:1px solid rgba(var(--ink-rgb),.25);flex:0 0 auto;padding:0;cursor:pointer;transition:background .25s ease}
+.nx45fx .nx-switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--solid);box-shadow:0 2px 6px rgba(0,0,0,.14);transition:transform .25s var(--ease)}
+.nx45fx .nx-switch[aria-checked="true"]{background:var(--solid)}
+.nx45fx .nx-switch[aria-checked="true"]::after{transform:translateX(20px);background:#ffffff}
+html.nx-dark .nx45fx .nx-switch[aria-checked="true"]::after{background:#17171a}
+.nx45fx .nx-switch:focus-visible{outline:2px solid var(--solid);outline-offset:2px}
+
+.nx45fx-reset{width:100%;justify-content:center;margin-top:14px;min-height:48px}
+
+@media (max-width:380px){
+  .nx45fx{padding:2px 8px 10px}
+  .nx45fx-band-lbl{flex-basis:56px;font-size:13px}
+  .nx45fx-band-val{flex-basis:50px}
+  .nx45fx .opt-seg button{padding:0 8px;font-size:13px}
+}
+
+/* ===== V45 tampilan + tombol (terakhir) ===== */
+/* ============================================================
+   Noctonyx V45 — MODUL PERAPIHAN TAMPILAN + TOMBOL
+   CSS override saja. Tempel sebagai <style> TERAKHIR sebelum
+   </head>, sesudah <style> utama V44 dan sesudah modul fitur
+   lain, supaya aturan di sini menang karena urutan (spesifisitas
+   sengaja dibuat setara atau satu tingkat di atas aturan lama).
+
+   Arah: rapi seperti aplikasi iPhone (target sentuh 44px, jarak
+   kelipatan 4/8, ikon+label sejajar, satu skala radius, satu
+   skala bayangan), tapi tetap gaya Noctonyx sendiri: tema
+   default terang, kaca lembut, hitam-putih dari variabel lama.
+   Tidak ada warna/font/ikon baru yang meniru referensi.
+
+   Yang SENGAJA tidak disentuh:
+   - Ukuran/posisi pemutar YouTube (#yt-wrap tetap 200px,
+     iframe tetap pointer-events:none dari aturan lama).
+   - Blur kaca dan Mode Lancar (.nx-smooth) — bayangan
+     .tool-card/.sugg/.auth-card/#moresheet di Mode Lancar tetap
+     memakai aturan important lama, itu memang disengaja.
+   - Geometri kartu rak (.card 140px + margin -6px): sampul
+     140px di dalam kartu 140px adalah trik lama yang sudah
+     teruji di HP; mengubah lebarnya berisiko menggeser semua
+     rak dan grid. Di sini hanya radius/jarak teksnya dirapikan.
+   - Tinggi tetap Dynamic Island (#di.expanded 262px): slider
+     di dalamnya hanya diperlebar area sentuhnya sebatas yang
+     muat, bukan ditinggikan sampai meluber.
+
+   important: TIDAK dipakai sama sekali di file ini. Semua
+   kemenangan dicapai lewat urutan tempel terakhir + selektor
+   yang sama/lebih spesifik dari aturan V44.
+   ============================================================ */
+
+/* ---------- 1. Token: jarak, radius, bayangan, fokus ----------
+   Skala jarak kelipatan 4: 4/8/12/16/20/24/32.
+   Skala radius: 12 (kecil) / 16 (sedang) / 20 (besar) /
+   28 (kartu pemutar & sheet) / 999 (pil & tombol bulat).
+   Variabel warna lama (--bg, --text, --dim, --solid, --glass,
+   --stroke, --ink-rgb, --ease) tetap dipakai apa adanya. */
+:root{
+  --nx-s1:4px; --nx-s2:8px; --nx-s3:12px; --nx-s4:16px;
+  --nx-s5:20px; --nx-s6:24px; --nx-s8:32px;
+  --nx-r-s:12px; --nx-r-m:16px; --nx-r-l:20px; --nx-r-xl:28px;
+  --nx-touch:44px;
+  --radius:20px;
+  --nx-shadow-card:0 8px 24px rgba(23,23,26,.08);
+  --nx-shadow-float:0 16px 40px rgba(23,23,26,.16),inset 0 1px 0 rgba(255,255,255,.35);
+  --nx-shadow-btn:0 8px 20px rgba(23,23,26,.18);
+  --nx-press:rgba(var(--ink-rgb),.07);
+  --nx-focus:rgba(23,23,26,.75);
+}
+html.nx-dark{
+  --nx-shadow-card:0 8px 24px rgba(0,0,0,.35);
+  --nx-shadow-float:0 16px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14);
+  --nx-shadow-btn:0 8px 20px rgba(0,0,0,.45);
+  --nx-press:rgba(245,245,247,.10);
+  --nx-focus:rgba(245,245,247,.85);
+}
+
+/* ---------- 2. Fokus keyboard + keadaan tertekan/nonaktif ----------
+   V44 tidak punya :focus-visible sama sekali dan beberapa input
+   memakai outline:none, jadi navigasi keyboard tidak terlihat.
+   Sekarang semua elemen interaktif punya cincin fokus yang sama.
+   Skala tekan diseragamkan: tombol .97, baris/kartu .98-.99
+   (dulu .90 sampai .99 campur aduk). */
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible,
+input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--nx-focus);outline-offset:2px;
+}
+button:disabled,.btn[disabled]{opacity:.45;pointer-events:none}
+.btn:active,.gbtn:active,.qchip:active,.fchip:active,
+.artistchip:active,.cvp-out:active,.np-act:active{transform:scale(.97)}
+.iconbtn:active{transform:scale(.94)}
+.card:active{transform:scale(.98)}
+.row:active,.lib-menu-row:active,.kamu-row:active,
+.tool-card:active,.opt-card:active,.favgrid-card:active{transform:scale(.99)}
+
+/* ---------- 3. Tipografi: hierarki jelas, ukuran bulat ----------
+   Dulu 12.5/13.5/14.5/15.5/16.5px campur di mana-mana.
+   Sekarang: judul layar 30, judul seksi 22/20, judul kartu 14-15,
+   isi 15, subjudul 13, label kecil 12. Input tetap 16px supaya
+   iPhone tidak zoom otomatis saat kolom diketuk. */
+body{line-height:1.45}
+h1{font-size:clamp(30px,7vw,40px);line-height:1.12;margin-top:var(--nx-s3)}
+.greeting{font-size:13px;line-height:1.3}
+.brandname{font-size:18px;line-height:1.2}
+.shelf h2{font-size:22px;line-height:1.2}
+.sech{font-size:20px;line-height:1.25;margin-top:var(--nx-s8)}
+.hint,.libempty{font-size:14px;line-height:1.6;margin-top:var(--nx-s4)}
+.lyr-hint{font-size:13px;margin-top:var(--nx-s2)}
+
+/* ---------- 4. Kerangka layar: gutter & jarak seksi konsisten ----------
+   Gutter halaman tetap 16px. Jarak antar-seksi diseragamkan
+   (dulu rak 34, seksi 30, tools 26, home-sec 22).
+   padding-bottom body dihitung ulang mengikuti tinggi nav +
+   mini player baru di bagian 9 (dulu 196px, sekarang cukup
+   176px dan tetap aman dari tumpang tindih). */
+body{padding-bottom:176px}
+header{padding:var(--nx-s6) 0 var(--nx-s2)}
+.viewhead{padding-top:var(--nx-s6)}
+.shelf{margin-top:var(--nx-s8)}
+.home-sec,.tools-sec{margin-top:var(--nx-s6)}
+.sech-row{align-items:center;gap:var(--nx-s3);margin-top:var(--nx-s8)}
+.shelf-head{align-items:center;gap:var(--nx-s3);min-height:var(--nx-touch)}
+.shelf .count,.sech-row .count{font-size:13px}
+footer{margin-top:48px;padding-top:var(--nx-s5)}
+
+/* Kepala Beranda: avatar, logo, pil streak, tombol tema dulu
+   38/47/38/38px — sekarang semua 44px sejajar satu garis. */
+.brandrow{gap:var(--nx-s3)}
+.brandlogo{width:44px;height:44px;border-radius:var(--nx-r-s)}
+.pf-ava-mini{width:var(--nx-touch);height:var(--nx-touch);font-size:16px}
+.head-right{gap:var(--nx-s2)}
+.streak-pill{min-height:var(--nx-touch);padding:0 14px;gap:6px;font-size:13px}
+.theme-quick{width:var(--nx-touch);height:var(--nx-touch)}
+.theme-quick svg{width:20px;height:20px}
+
+/* ---------- 5. Tombol primer / sekunder / ikon ----------
+   Primer: pekat --solid + bayangan lembut, tinggi 48.
+   Sekunder (.ghost): kaca + garis tepi, tinggi sama 48.
+   margin-top bawaan .btn dipertahankan (16px) karena banyak
+   layar lama mengandalkannya; baris flex lama sudah menimpanya
+   dengan margin-top:0 di tempat yang perlu. */
+.btn{
+  min-height:48px;padding:0 var(--nx-s6);margin-top:var(--nx-s4);
+  justify-content:center;gap:var(--nx-s2);font-size:15px;line-height:1.2;
+  box-shadow:var(--nx-shadow-btn);
+}
+.btn.ghost{box-shadow:none;border-color:var(--stroke)}
+.btn svg{width:18px;height:18px;flex:0 0 auto}
+.formrow{gap:var(--nx-s3);margin-top:var(--nx-s6)}
+.formrow .btn{min-height:52px}
+.gbtn{min-height:52px;border-radius:var(--nx-r-m);gap:var(--nx-s3);font-size:16px;margin-top:var(--nx-s5)}
+.auth-submit{min-height:52px;font-size:16px;margin-top:var(--nx-s5)}
+.iconbtn{width:var(--nx-touch);height:var(--nx-touch)}
+.iconbtn svg{width:22px;height:22px}
+.iconbtn.solid{box-shadow:var(--nx-shadow-btn)}
+.iconbtn.solid svg{width:20px;height:20px}
+.iconbtn.on{background:rgba(var(--ink-rgb),.12);box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.18)}
+
+/* Tautan teks kecil ("Lihat semua", "Hapus", "Kembali", dll):
+   dulu tinggi sentuh cuma ~24-32px. Sekarang 44px, dengan
+   margin negatif seperlunya supaya teksnya tetap rata tepi
+   dengan judul seksi di sebelahnya. */
+.linkbtn,.shelf-head .ytlink,.jh-clear,.bg-clear{
+  display:inline-flex;align-items:center;gap:6px;
+  min-height:var(--nx-touch);padding:0 var(--nx-s2);margin-right:calc(-1 * var(--nx-s2));
+  font-size:14px;line-height:1.2;border-radius:999px;
+}
+.linkbtn:active,.shelf-head .ytlink:active,.jh-clear:active,.bg-clear:active{background:var(--nx-press)}
+.acc-back{min-height:var(--nx-touch);padding:0 var(--nx-s2) 0 0;gap:2px;font-size:15px}
+.auth-switch button{display:inline-flex;align-items:center;min-height:var(--nx-touch);padding:0 var(--nx-s2)}
+
+/* ---------- 6. Chip & filter ----------
+   Chip filter Beranda dulu ~36px, chip pencarian 40px,
+   segmented control ~34px. Sekarang chip 44px; segmented
+   tombolnya 36px di dalam wadah padding 4px sehingga total
+   barisnya tepat 44px (bentuk pil iPhone tetap dipertahankan).
+   .home-chips dulu margin -20px padahal gutter halaman 16px,
+   jadi latar sticky-nya bocor 4px keluar tepi layar; sekarang
+   -16px dan warnanya memakai var(--bg) (terang/gelap otomatis,
+   tidak lagi dua aturan hardcode). */
+.home-chips{
+  gap:var(--nx-s2);padding:var(--nx-s3) var(--nx-s4) var(--nx-s2);
+  margin:0 calc(-1 * var(--nx-s4));background:var(--bg);
+  scroll-padding-inline:var(--nx-s4);
+}
+.home-moods{gap:var(--nx-s2);margin-top:var(--nx-s3);padding-bottom:var(--nx-s1);scroll-padding-inline:var(--nx-s4)}
+.fchip{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:var(--nx-touch);padding:0 var(--nx-s4);
+  font-size:14px;line-height:1.2;
+}
+.fchip.on{border-color:var(--solid);font-weight:800}
+.chips-wrap{gap:var(--nx-s2);margin-top:var(--nx-s3)}
+.qchip{min-height:var(--nx-touch);padding:0 var(--nx-s4);gap:var(--nx-s2);font-size:14px}
+.qchip svg{width:16px;height:16px;flex:0 0 auto}
+.artistrow{gap:var(--nx-s2);margin-top:var(--nx-s3)}
+.artistchip{min-height:48px;padding:6px var(--nx-s4) 6px 6px;gap:var(--nx-s2);font-size:14px}
+.artistchip .av{width:36px;height:36px;font-size:13px}
+.opt-seg{padding:4px;gap:2px}
+.opt-seg button{min-height:36px;padding:0 14px;font-size:13px;line-height:1.2;white-space:nowrap}
+.opt-seg button.on{font-weight:800}
+.lib-tabs{margin-top:var(--nx-s3)}
+.lib-tabs button{font-size:13px;padding:0 var(--nx-s3);overflow:hidden;text-overflow:ellipsis}
+.wrap-period{margin-top:var(--nx-s3)}
+.chord-tabs{gap:var(--nx-s2);padding:var(--nx-s2) var(--nx-s5) 0}
+.chord-tabs button{min-height:var(--nx-touch);font-size:14px}
+.ce-grid{gap:var(--nx-s2);margin-top:var(--nx-s3)}
+.ce-grid button,.ce-type button{min-height:var(--nx-touch);border-radius:var(--nx-r-s)}
+.ps-chip{display:inline-flex;align-items:center;min-height:var(--nx-touch);padding:0 14px;font-size:13px}
+
+/* ---------- 7. Kolom cari & saran ----------
+   Bar cari 56px radius 18; tombol hapus (x) dan "Selesai"
+   dulu 36px, sekarang 44px. Cincin fokus pindah ke bar-nya
+   (input di dalamnya outline:none dari aturan lama). */
+.searchbar{
+  min-height:56px;margin-top:var(--nx-s5);padding:0 var(--nx-s2) 0 var(--nx-s4);
+  gap:var(--nx-s3);border-radius:18px;
+}
+.searchbar:focus-within{box-shadow:0 0 0 2px var(--nx-focus)}
+.searchbar input{height:56px;font-size:16px}
+.home-search span{font-size:16px}
+.searchbar .clear{width:var(--nx-touch);height:var(--nx-touch);border-radius:50%}
+.searchbar .clear:active{background:var(--nx-press)}
+#search-done{min-height:var(--nx-touch);padding:0 var(--nx-s4);font-size:14px}
+.sugg{margin-top:var(--nx-s3);border-radius:var(--nx-r-l)}
+.sugg .slabel{font-size:12px;padding:var(--nx-s3) var(--nx-s4) var(--nx-s1)}
+.sugg .srow{gap:var(--nx-s3);min-height:64px;padding:var(--nx-s2) var(--nx-s3);border-radius:var(--nx-r-m)}
+.sugg .srow:active{background:var(--nx-press)}
+.sugg .sic{width:48px;height:48px;border-radius:var(--nx-r-s)}
+.sugg .smeta h4{font-size:15px;line-height:1.3}
+.sugg .smeta p{font-size:13px;margin-top:2px}
+
+/* ---------- 8. Kartu rak, grid, dan baris lagu ----------
+   Judul kartu dirizervasi 2 baris supaya semua kartu dalam
+   satu rak tingginya sama dan subjudulnya sejajar (dulu kartu
+   judul 1 baris lebih pendek dari tetangganya).
+   Baris lagu: sampul 44 -> 48px, tinggi baris seragam,
+   tombol titik tiga tetap 44px, tombol x riwayat 30 -> 44px. */
+.rail{gap:var(--nx-s3);padding:var(--nx-s3) var(--nx-s4) var(--nx-s2);scroll-padding-inline:var(--nx-s4)}
+.card{border-radius:var(--nx-r-m)}
+.card .art{box-shadow:var(--nx-shadow-card)}
+.card h3{font-size:14px;line-height:1.3;margin-top:var(--nx-s3);min-height:2.6em}
+.card p,.card-artist{font-size:13px;margin-top:2px}
+.card .eq{margin-top:var(--nx-s2)}
+.favgrid{gap:var(--nx-s3)}
+.favgrid-card{padding:var(--nx-s3);border-radius:var(--nx-r-m)}
+.favgrid-card .art{border-radius:var(--nx-r-s)}
+.favgrid-card h3{margin-top:var(--nx-s2);min-height:2.6em;line-height:1.3}
+.favgrid-card p{font-size:12px;margin-top:2px}
+.np-grid{gap:var(--nx-s3);margin-top:var(--nx-s3)}
+.rows{margin-top:var(--nx-s2);gap:2px}
+.row{gap:var(--nx-s3);padding:var(--nx-s2);min-height:64px;border-radius:var(--nx-r-m)}
+.row:active{background:var(--nx-press)}
+.row .art{width:48px;height:48px;border-radius:var(--nx-r-s)}
+.row .meta h4{font-size:15px;line-height:1.3}
+.row .meta p,.row-artist{font-size:13px;line-height:1.35;margin-top:2px}
+.row .dur{font-size:13px;flex:0 0 auto}
+.row .dots{width:var(--nx-touch);height:var(--nx-touch)}
+.row .dots:active{background:var(--nx-press)}
+.row-x{width:var(--nx-touch);height:var(--nx-touch);margin-left:0}
+.row-x svg{width:14px;height:14px}
+.state-box{margin-top:var(--nx-s6);padding:var(--nx-s8) var(--nx-s6);border-radius:var(--nx-r-l)}
+.state-box h3{font-size:20px;line-height:1.25}
+.state-box p{font-size:14px;margin-top:var(--nx-s2)}
+.loadmore{margin-top:var(--nx-s4)}
+
+/* ---------- 9. Nav bawah + mini player ----------
+   Nav: 5 tab sama lebar, ikon 22px + label 11px sejajar tengah,
+   tinggi tombol 54px. #tab-ind disesuaikan dengan padding baru
+   (6px) — indikator pil Liquid Glass tetap pas di tombol aktif;
+   JS lama membaca offsetWidth/offsetLeft tombol, jadi aman.
+   Mini player digeser mengikuti tinggi nav baru: jarak 8px di
+   atas nav, termasuk safe-area (dulu bottom:96px tanpa
+   safe-area, bisa mepet di HP ber-notch). */
+nav#tabs{
+  width:min(calc(100vw - 24px),452px);
+  gap:4px;padding:6px;
+  bottom:calc(14px + env(safe-area-inset-bottom));
+  box-shadow:var(--nx-shadow-float);
+}
+nav#tabs button{
+  min-height:54px;padding:6px 4px;gap:2px;
+  font-size:11px;line-height:1.2;justify-content:center;
+}
+nav#tabs button svg{width:22px;height:22px;flex:0 0 auto}
+nav#tabs button.on{font-weight:800}
+#tab-ind{top:6px;height:calc(100% - 12px)}
+#mini,#winplayer{bottom:calc(88px + env(safe-area-inset-bottom))}
+#mini{gap:var(--nx-s3);padding:var(--nx-s2);border-radius:var(--nx-r-l);box-shadow:var(--nx-shadow-float)}
+#mini .art{width:48px;height:48px;border-radius:var(--nx-r-s)}
+#mini .meta h4{font-size:15px;line-height:1.3}
+#mini .meta p{font-size:13px;line-height:1.35;margin-top:2px}
+#mini.slim{padding:6px var(--nx-s2) 6px 6px}
+#winplayer .win-card{gap:var(--nx-s3);padding:var(--nx-s2);border-radius:var(--nx-r-l)}
+#winplayer .iconbtn{width:var(--nx-touch);height:var(--nx-touch)}
+#winplayer .win-x{width:var(--nx-touch);height:var(--nx-touch)}
+#toast{bottom:calc(168px + env(safe-area-inset-bottom));padding:var(--nx-s3) var(--nx-s5);font-size:14px;line-height:1.4}
+
+/* ---------- 10. Now Playing ----------
+   Kontrol 5 tombol sejajar satu garis tengah: acak / sebelum /
+   putar (60px, paling besar) / berikut / ulang, semua 44px+.
+   Baris volume+output dan baris aksi (Lirik/1x/Unduh/Kartu/
+   Chord) lebarnya disamakan dengan kartu (maks 360px, dulu
+   350px vs selebar layar sehingga tepinya tidak sejajar kartu
+   di layar 412px).
+   Area sentuh bilah progres diperluas ke atas/bawah lewat
+   ::before tanpa mengubah tinggi visual 5px dan tanpa
+   menggeser layout; rasio seek dari JS tetap memakai lebar
+   elemen, jadi posisi lagu tidak berubah.
+   Pemutar YouTube tidak disentuh sama sekali. */
+#np .inner{padding:var(--nx-s3) var(--nx-s5) calc(var(--nx-s4) + env(safe-area-inset-bottom))}
+#np .grab{margin:2px auto var(--nx-s3)}
+#np .top{min-height:var(--nx-touch)}
+#np .top .lbl{font-size:12px;letter-spacing:.12em}
+.npc2-card{max-width:360px;padding:var(--nx-s4);border-radius:var(--nx-r-xl);box-shadow:var(--nx-shadow-float)}
+.np-hero-top{top:var(--nx-s3);left:var(--nx-s3);right:var(--nx-s3)}
+.np-av{padding:4px;gap:2px}
+.np-av button{min-height:36px;padding:0 14px;font-size:12px;line-height:1.2}
+.np-hero-fav{width:var(--nx-touch);height:var(--nx-touch)}
+.np-hero-meta{align-items:center;gap:var(--nx-s3);padding:var(--nx-s3) 2px 0}
+.npc2-t h2{font-size:22px;line-height:1.2}
+.npc2-t p{font-size:14px;line-height:1.35;margin-top:2px}
+.np-lyrline{min-height:40px;padding:var(--nx-s2) var(--nx-s1) 0;font-size:13px;line-height:1.4}
+.npc2-prog{position:relative;margin-top:var(--nx-s3);overflow:visible}
+.npc2-prog::before{content:"";position:absolute;left:0;right:0;top:-14px;bottom:-14px}
+.npc2-times{align-items:center;margin-top:var(--nx-s2);font-size:12px;line-height:1.3}
+.np-src{padding:4px 10px;font-size:11px;line-height:1.3}
+.npc2-ctl{gap:var(--nx-s2);margin-top:var(--nx-s4);padding:0}
+.npc2-ctl .iconbtn{width:var(--nx-touch);height:var(--nx-touch)}
+.npc2-ctl .play{width:60px;height:60px;box-shadow:var(--nx-shadow-btn)}
+.npc2-ctl .play svg{width:28px;height:28px}
+.np-below{max-width:360px;gap:var(--nx-s3);margin:var(--nx-s3) auto 0}
+.np-actions{max-width:360px;gap:var(--nx-s2);margin:var(--nx-s2) auto 0;width:100%}
+.np-act{min-height:56px;padding:var(--nx-s2) 4px;gap:4px;border-radius:var(--nx-r-m);font-size:11px;line-height:1.2;justify-content:center}
+.np-act .na-ic svg{width:20px;height:20px}
+.np-act.on{background:rgba(var(--ink-rgb),.16);border-color:rgba(var(--ink-rgb),.35);box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.25)}
+.lyr-ctl-row{gap:var(--nx-s4);margin-top:var(--nx-s3)}
+.lyr-ctl-row .iconbtn{width:var(--nx-touch);height:var(--nx-touch)}
+.lyr-ctl-row .play{width:60px;height:60px}
+.chord-trans{gap:var(--nx-s2)}
+.chord-trans button{width:var(--nx-touch);height:var(--nx-touch);font-size:18px}
+.chord-trans span{min-width:28px;font-size:14px}
+.lyr-share-btn{min-height:var(--nx-touch);padding:0 var(--nx-s5);gap:var(--nx-s2);font-size:14px;margin-top:var(--nx-s3)}
+
+/* ---------- 11. Slider & toggle ----------
+   Slider volume/pengaturan: area sentuh input 44px (dulu
+   26-28px), rel 6px, jempol 22px (dulu 16px) dengan bayangan
+   lembut yang sama. Slider di dalam Dynamic Island tingginya
+   dibatasi 28px karena kartu island tingginya tetap; relnya
+   digambar 5px di tengah lewat background-size.
+   Toggle: bentuk pil 52x32 dipertahankan (gaya iPhone), tapi
+   area sentuhnya diperluas jadi 44px tinggi lewat ::before
+   tanpa menggeser baris pengaturan. */
+.cvp-vol{gap:var(--nx-s3)}
+.cvp-vol input[type=range],.cs-set-range input[type=range],
+.csc-zoom input[type=range]{height:var(--nx-touch)}
+.cvp-vol input[type=range]::-webkit-slider-thumb,
+.cs-set-range input[type=range]::-webkit-slider-thumb,
+.csc-zoom input[type=range]::-webkit-slider-thumb{
+  width:22px;height:22px;margin-top:-8px;box-shadow:0 2px 8px rgba(0,0,0,.22);
+}
+.cvp-vol input[type=range]::-moz-range-thumb,
+.cs-set-range input[type=range]::-moz-range-thumb,
+.csc-zoom input[type=range]::-moz-range-thumb{
+  width:22px;height:22px;box-shadow:0 2px 8px rgba(0,0,0,.22);
+}
+.cvp-out{min-height:var(--nx-touch);padding:0 var(--nx-s5);gap:var(--nx-s2);font-size:14px;line-height:1.2;white-space:nowrap}
+.np-below .npc2-out{min-height:var(--nx-touch);padding:0 var(--nx-s4);font-size:13px}
+.di-set-row input[type=range]{height:var(--nx-touch)}
+.di-seek{height:28px;background-size:100% 5px;background-position:center;background-repeat:no-repeat}
+.di-seek::-webkit-slider-thumb{width:18px;height:18px}
+.di-seek::-moz-range-thumb{width:18px;height:18px}
+.vl-scrub input[type=range]{height:36px;background-size:100% 6px;background-position:center;background-repeat:no-repeat}
+.vl-scrub input[type=range]::-webkit-slider-thumb{width:22px;height:22px}
+.vl-scrub input[type=range]::-moz-range-thumb{width:22px;height:22px}
+.nx-switch{width:52px;height:32px}
+.nx-switch::before{content:"";position:absolute;left:-4px;right:-4px;top:-6px;bottom:-6px;border-radius:999px}
+.nx-switch:active{transform:scale(.96)}
+
+/* ---------- 12. Pengaturan, Pustaka, Kamu, sheet ----------
+   Baris pengaturan: label kiri, kontrol kanan, tinggi baris
+   konsisten minimal 56px, pemisah garis tipis antar-baris,
+   kontrol sejajar tengah dengan label (dulu flex-start,
+   toggle menempel ke baris judul). Judul seksi jadi label
+   kecil huruf besar seperti pengaturan iPhone.
+   Baris menu Pustaka/Kamu/Tools: ikon 44px radius 12,
+   padding dan radius diseragamkan, chevron sejajar tengah. */
+.acc-sec{
+  font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--dim);margin:var(--nx-s6) 0 var(--nx-s2);
+}
+.acc-set-row{
+  align-items:center;gap:var(--nx-s4);min-height:56px;
+  padding:var(--nx-s3) 0;border-bottom:1px solid var(--stroke-soft);
+}
+.acc-set-col{align-items:stretch;gap:var(--nx-s3)}
+.acc-set-meta b{font-size:15px;line-height:1.35}
+.acc-set-meta p{font-size:13px;line-height:1.5;margin-top:2px}
+.acc-nav-row{min-height:56px;padding:var(--nx-s3) 0;gap:var(--nx-s4);border-bottom:1px solid var(--stroke-soft)}
+.acc-nav-meta b{font-size:15px;line-height:1.35}
+.acc-nav-meta span{font-size:13px;line-height:1.45;margin-top:2px}
+.acc-nav-chev svg{width:18px;height:18px}
+.opt-cards{gap:var(--nx-s3)}
+.opt-card{padding:var(--nx-s4);border-radius:var(--nx-r-l)}
+.opt-card .oc-ic{width:40px;height:40px;margin-bottom:var(--nx-s2)}
+.opt-card b{font-size:15px;line-height:1.3}
+.opt-card span{font-size:13px;line-height:1.45;margin-top:2px}
+.lib-menu,.kamu-rows{gap:var(--nx-s3);margin-top:var(--nx-s4)}
+.lib-menu-row,.kamu-row{
+  gap:var(--nx-s3);min-height:68px;padding:var(--nx-s3) var(--nx-s4);
+  border-radius:var(--nx-r-l);
+}
+.lib-menu-ic{width:44px;height:44px;border-radius:var(--nx-r-s)}
+.lib-menu-count{font-size:12px;padding:6px 10px;line-height:1.3}
+.kamu-ava{width:44px;height:44px;font-size:16px}
+.tool-card{gap:var(--nx-s3);padding:var(--nx-s4);border-radius:var(--nx-r-l);margin-top:var(--nx-s3)}
+.tool-ic{width:48px;height:48px;border-radius:var(--nx-r-m)}
+.tool-meta b{font-size:16px;line-height:1.3}
+.tool-meta i{font-size:13px;line-height:1.45;margin-top:2px}
+.tool-go{font-size:20px;line-height:1}
+.stat-grid{gap:var(--nx-s2);margin-top:var(--nx-s3)}
+.stat-box{padding:var(--nx-s4) var(--nx-s2);border-radius:var(--nx-r-l)}
+.about-card{gap:var(--nx-s3);padding:var(--nx-s4);border-radius:var(--nx-r-l);margin-top:var(--nx-s3)}
+.browse-head{gap:var(--nx-s3);margin-bottom:var(--nx-s4);min-height:var(--nx-touch)}
+.browse-title h2{font-size:20px;line-height:1.25}
+.di-set-row{gap:var(--nx-s4);min-height:56px;padding:var(--nx-s2) 0}
+.di-set-meta{flex:0 0 120px}
+.opt-row,.vl-row{min-height:52px;padding:var(--nx-s2) 0;gap:var(--nx-s4)}
+.opt-row>span,.vl-row>span{font-size:14px;line-height:1.4}
+.field{margin-top:var(--nx-s4)}
+.field label{font-size:12px;margin-bottom:var(--nx-s2)}
+.field input,.field select,.field textarea{
+  min-height:52px;padding:var(--nx-s3) var(--nx-s4);border-radius:var(--nx-r-m);font-size:16px;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--stroke);box-shadow:0 0 0 2px var(--nx-focus);
+}
+.sheet{padding:var(--nx-s3);border-radius:var(--nx-r-xl);box-shadow:var(--nx-shadow-float)}
+.sheet .stitle{font-size:12px;letter-spacing:.1em;padding:var(--nx-s3) 0 var(--nx-s2)}
+.act,.mrow,.srow{min-height:56px;padding:0 var(--nx-s4);gap:var(--nx-s3);border-radius:var(--nx-r-m);font-size:16px;line-height:1.35}
+.act svg,.mrow .m-ic svg,.srow svg{width:22px;height:22px}
+.act:active,.mrow:active,.srow:active{background:var(--nx-press)}
+.auth-card{margin-top:var(--nx-s6);padding:var(--nx-s6) var(--nx-s5);border-radius:var(--nx-r-xl)}
+.auth-tag{font-size:14px;line-height:1.55}
+.auth-card .asub{font-size:13px;line-height:1.5}
+
+/* Tombol kecil lain yang dulu di bawah 44px */
+.di-x{width:var(--nx-touch);height:var(--nx-touch);top:var(--nx-s2);right:var(--nx-s2)}
+.di-open-np{min-height:var(--nx-touch);padding:var(--nx-s1) 0 0;font-size:13px}
+.cs-photo-x{width:36px;height:36px}
+#cr-actions #cs-act-btns .btn{min-height:var(--nx-touch);padding:0 var(--nx-s4);font-size:14px}
+.cs-ed-btns{gap:var(--nx-s3);margin-top:var(--nx-s3)}
+.cs-ed-btns .btn{min-height:48px;font-size:14px}
+
+/* ---------- 13. Layar pendek & sangat sempit ----------
+   Aturan lama mengecilkan tombol Now Playing sampai 30-42px
+   di layar pendek. Di sini jaraknya yang dikencangkan, tombol
+   tetap 44px; hanya di tinggi <=600px tombol atas 40px dan
+   tombol putar 52px (pengecualian terakhir supaya kartu tetap
+   muat satu layar, tetap lebih besar dari sebelumnya).
+   Lebar <=340px: gutter dan label dikecilkan sedikit, tidak
+   ada elemen yang keluar layar. */
+@media (max-height:680px){
+  #np .inner{padding-top:var(--nx-s2)}
+  .npc2-card{padding:var(--nx-s3)}
+  .npc2-ctl{margin-top:var(--nx-s3)}
+  .npc2-ctl .iconbtn{width:var(--nx-touch);height:var(--nx-touch)}
+  .npc2-ctl .play{width:56px;height:56px}
+  .np-actions{margin-top:var(--nx-s2)}
+  .np-act{min-height:52px}
+}
+@media (max-height:600px){
+  #np .inner{padding-top:6px;padding-bottom:calc(var(--nx-s2) + env(safe-area-inset-bottom))}
+  #np .top .iconbtn{width:40px;height:40px}
+  .npc2-t h2{font-size:19px}
+  .npc2-ctl{margin-top:var(--nx-s2)}
+  .npc2-ctl .iconbtn{width:var(--nx-touch);height:var(--nx-touch)}
+  .npc2-ctl .play{width:52px;height:52px}
+  .np-act{padding:6px 4px}
+}
+@media (max-width:380px){
+  .np-act{font-size:10.5px}
+  .di-set-meta{flex-basis:104px}
+  .lib-menu-count{padding:6px 8px}
+}
+@media (max-width:340px){
+  .wrap{padding:0 var(--nx-s3)}
+  .home-chips{margin:0 calc(-1 * var(--nx-s3));padding-inline:var(--nx-s3)}
+  .rail{margin:0 calc(-1 * var(--nx-s3));padding-inline:var(--nx-s3)}
+  nav#tabs button{font-size:10.5px}
+  .streak-pill small{display:none}
+}
+
+/* Gerakan dikurangi: skala tekan dimatikan, sisanya mengikuti
+   aturan prefers-reduced-motion lama. */
+@media (prefers-reduced-motion:reduce){
+  .btn:active,.iconbtn:active,.card:active,.row:active,
+  .fchip:active,.qchip:active,.np-act:active{transform:none}
+}
+
 </style>
 </head>
 <body>
@@ -2128,7 +3003,7 @@ try {
     <p class="libempty" id="bg-diag">Belum ada data.</p>
     <div class="sech-row"><h3 class="sech">Statistik</h3></div>
     <div id="kamu-stats"></div>
-    <p class="app-ver">Noctonyx · V44</p>
+    <p class="app-ver">Noctonyx · V45</p>
   </section>
 </div>
 
@@ -2200,7 +3075,7 @@ try {
         <h1 class="devdash-name">Zxleu</h1>
         <p class="devdash-role">Pembuat &amp; Pengembang Noctonyx</p>
         <div class="devdash-stats">
-          <div><b id="devdash-ver">V44</b><span>Versi</span></div>
+          <div><b id="devdash-ver">V45</b><span>Versi</span></div>
           <div><b id="devdash-songs">&mdash;</b><span>Lagu</span></div>
           <div><b id="devdash-pl">0</b><span>Playlist</span></div>
         </div>
@@ -2420,11 +3295,10 @@ try {
     <button class="act cancel" data-close>Tutup</button>
   </div>
 
-  <!-- V10: FX equalizer -->
+  <!-- V45: FX — Suara (equalizer + crossfade + skip diam) -->
   <div id="fxsheet" class="sheet glass" aria-hidden="true">
-    <p class="stitle">FX — Equalizer</p>
+    <p class="stitle">FX — Suara</p>
     <div id="fx-list"></div>
-    <p class="note">FX hanya berlaku untuk lagu Audius. Untuk video YouTube, suara tetap seperti aslinya.</p>
     <button class="act cancel" data-close>Tutup</button>
   </div>
 
@@ -2894,6 +3768,10 @@ try {
       <span class="acc-nav-meta"><b>Ikon Aplikasi</b><span>Ganti tampilan ikon Noctonyx — pilih dari 12 gaya. Berlaku di web, dan jadi ikon aplikasi saat dipasang sebagai APK.</span></span>
       <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
     </button>
+    <button class="acc-nav-row" id="acc-sound-row" type="button">
+      <span class="acc-nav-meta"><b>Suara</b><span>Equalizer, crossfade, dan skip diam untuk lagu Audius.</span></span>
+      <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
+    </button>
     <div class="acc-sec">Tentang Noctonyx</div>
     <div class="about-card">
       <img class="about-logo" src="assets/logo.png" alt="Logo Noctonyx">
@@ -2904,7 +3782,7 @@ try {
       <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
     </button>
     <button class="btn ghost" id="acc-check-update" type="button">Periksa pembaruan</button>
-    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V44 — versi terbaru saat ini.</p>
+    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V45 — versi terbaru saat ini.</p>
     </div>
     <div id="acc-island-page" hidden>
     <button class="acc-back" id="acc-island-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg><span>Umum</span></button>
@@ -3773,6 +4651,7 @@ function ytLoad(track) {
      teks CC di atas video. */
   ytKillCaptions(); /* V40.1: penolong yang sama */
   if (ytPlayer.setVolume) { try { ytPlayer.setVolume(Math.round(getCanvasVol() * 100)); } catch (e) {} }
+  if (window.nx45fx) nx45fx.afterLoad(track);
   refreshYtPoster(); /* poster tampil selama video belum jalan */
   startYTTimer();
   syncPlayIcons();
@@ -6466,7 +7345,7 @@ function buildMoreList() {
     { id: "more-repeat", ic: "repeat", lbl: "Ulang", sub: "Mati" },
     { id: "more-queue", ic: "queue", lbl: "Antrean", sub: "Kosong" },
     { id: "more-sleep", ic: "clock", lbl: "Waktu tidur", sub: "Mati" },
-    { id: "more-fx", ic: "fx", lbl: "FX", sub: "Normal" },
+    { id: "more-fx", ic: "fx", lbl: "Suara", sub: "Normal" },
     { id: "more-win", ic: "window", lbl: "Jendela", sub: "Mati" },
     { id: "more-poster", ic: "card", lbl: "Buat Poster/Kartu", sub: "" },
     { id: "more-vl", ic: "video", lbl: "Buat Video Lirik", sub: "" }
@@ -7104,6 +7983,7 @@ function diPulse() {
 var streamRetryHost = -1; /* index into HOSTS for one retry on error */
 function loadAndPlay() {
   if (!current) return;
+  if (window.nx45fx) nx45fx.onTrackStart(current);
   if (isYT(current)) {
     audio.pause();
     if (auWatchTimer) { clearTimeout(auWatchTimer); auWatchTimer = null; }
@@ -7117,6 +7997,7 @@ function loadAndPlay() {
   streamRetryHost = -1;
   audio.src = streamUrl(current);
   audio.volume = getCanvasVol();
+  if (window.nx45fx) nx45fx.afterLoad(current);
   audio.playbackRate = curRate;
   auFailed = false;
   wantPlaying = true; pauseByUser = false; /* V20: putar lagu Audius = niat putar */
@@ -7218,6 +8099,7 @@ function playAt(idx) {
   loadAndPlay();
 }
 function nextTrack(auto) {
+  if (window.nx45fx && nx45fx.handleNext(auto)) return;
   if (!queue.length) return;
   /* V10: mode "habis lagu ini" — saat lagu berakhir sendiri, jeda, jangan lanjut */
   if (auto && sleepMode === "song") { endSleep(); return; }
@@ -8865,6 +9747,7 @@ function setOutput(id, label) {
   syncCanvasOut();
   if (audio && audio.setSinkId) {
     audio.setSinkId(id).then(function () {
+      if (window.nx45fx) nx45fx.onOutputChange(id);
       outDeviceId = id; store.set("outdev", id);
       toast("Output diubah: " + label);
       renderOutList();
@@ -8913,95 +9796,1152 @@ function updateCardProg(c, d) {
   if (d > 0) { var dd = $("npc-dur"); if (dd) dd.textContent = fmt(d); }
 }
 
-/* ---------- FX (equalizer, hanya lagu Audius) ---------- */
-var FX_PRESETS = { "Normal": [0, 0, 0], "Bass": [8, 0, -2], "Vokal": [-3, 6, 2], "Treble": [-2, 0, 8] };
-var fxPreset = store.get("fx", "Normal");
-var fxCtx = null, fxNodes = null, fxOk = null, fxProbing = null;
-function fxProbe() {
-  if (fxOk !== null) return Promise.resolve(fxOk);
-  if (fxProbing) return fxProbing;
-  var url = streamUrl(current);
-  var ctl = ("AbortController" in window) ? new AbortController() : null;
-  fxProbing = new Promise(function (resolve) {
-    var done = false;
-    function fin(v) {
-      if (done) return; done = true; fxOk = v;
-      if (ctl) { try { ctl.abort(); } catch (e) {} }
-      resolve(v);
-    }
-    if (ctl) setTimeout(function () { fin(false); }, 4000);
-    fetch(url, ctl ? { signal: ctl.signal } : {})
-      .then(function (r) { fin(!!r.ok); })
-      .catch(function () { fin(false); });
-  });
-  return fxProbing;
-}
-function ensureFx() {
-  if (fxCtx) return Promise.resolve(true);
-  return fxProbe().then(function (ok) {
-    if (!ok) return false;
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return false;
-      fxCtx = new AC();
-      var src = fxCtx.createMediaElementSource(audio);
-      var low = fxCtx.createBiquadFilter(); low.type = "lowshelf"; low.frequency.value = 200;
-      var mid = fxCtx.createBiquadFilter(); mid.type = "peaking"; mid.frequency.value = 1000; mid.Q.value = 0.8;
-      var high = fxCtx.createBiquadFilter(); high.type = "highshelf"; high.frequency.value = 6000;
-      src.connect(low); low.connect(mid); mid.connect(high); high.connect(fxCtx.destination);
-      fxNodes = { low: low, mid: mid, high: high };
-      return true;
-    } catch (e) { fxCtx = null; return false; }
-  });
-}
-function applyFxGains() {
-  if (!current || isYT(current)) return;
-  if (fxPreset === "Normal") {
-    if (fxNodes) { fxNodes.low.gain.value = 0; fxNodes.mid.gain.value = 0; fxNodes.high.gain.value = 0; }
-    return;
+/* ---------- V45 Suara: equalizer + crossfade + skip diam ---------- */
+/* ============================================================
+   Noctonyx V45 — Modul Suara (nx45fx)
+   Equalizer 5 band + Crossfade + Skip Diam.
+
+   Batas jujur (juga tertulis di UI):
+   - Equalizer dan Skip Diam hanya untuk lagu Audius (elemen
+     <audio id="audio"> native, lewat Web Audio API). Suara lagu
+     YouTube ada di dalam iframe pemutar resmi dan tidak bisa
+     diubah/dicek dari halaman web.
+   - Crossfade Audius -> Audius tumpang tindih beneran (dua
+     elemen audio). Kalau salah satu lagu YouTube, yang bisa
+     hanya suara dikecilkan lalu dibesarkan (satu pemutar saja,
+     tidak bisa tumpang tindih).
+   - Default semua mati/Normal: selama user belum menyalakan
+     apa pun, modul ini tidak mengubah cara putar V44 sama
+     sekali (tidak ada AudioContext, crossOrigin tidak disentuh).
+
+   Cara tempel + hook yang dipakai: lihat INTEGRASI.md.
+   Modul ini MENGGANTIKAN blok FX lama V44 (FX_PRESETS s.d.
+   listener play fxCtx). Jangan jalankan dua-duanya: satu elemen
+   audio hanya boleh punya satu MediaElementSource.
+   ============================================================ */
+(function (global) {
+  "use strict";
+
+  /* ---------------- konstanta ---------------- */
+  var BANDS = [
+    { freq: 60,    type: "lowshelf",  label: "60 Hz" },
+    { freq: 230,   type: "peaking",   label: "230 Hz" },
+    { freq: 910,   type: "peaking",   label: "910 Hz" },
+    { freq: 3600,  type: "peaking",   label: "3,6 kHz" },
+    { freq: 14000, type: "highshelf", label: "14 kHz" }
+  ];
+  var PRESETS = {
+    "Normal": [0, 0, 0, 0, 0],
+    "Bass":   [7, 4, 0, -1, -2],
+    "Vokal":  [-3, -1, 4, 5, 2],
+    "Treble": [-2, -1, 0, 4, 7]
+  };
+  var DEFAULTS = {
+    preset: "Normal",
+    bands: [0, 0, 0, 0, 0],
+    crossfade: 0,        /* detik, 0 = mati, maks 8 */
+    skipSilence: false
+  };
+  var STORE_KEY = "audiofx45"; /* store V44 menambah awalan nx_ */
+  var QUIET_RMS = 0.004;       /* sekitar -48 dBFS: sangat pelan */
+  var TICK_MS = 200;           /* pengawas crossfade + skip diam */
+  var FADE_STEP_MS = 50;       /* langkah ramp volume/setVolume */
+
+  /* ---------------- state ---------------- */
+  var deps = {};
+  var settings = clone(DEFAULTS);
+  var initialized = false;
+  var graph = null;            /* {ctx,src1,src2,gain1,gain2,preamp,filters,analyser} */
+  var eqState = "off";         /* off|ready|pending|blocked|unsupported|conflict */
+  var corsOk = null;           /* null=belum dicek, true/false hasil probe */
+  var corsFailedAt = 0;        /* probe gagal dicoba lagi setelah 30 dtk */
+  var corsProbing = null;
+  var audio2 = null;           /* elemen kedua khusus crossfade Audius */
+  var boundEl = null;          /* elemen #audio yang sudah dipasangi listener */
+  var transition = null;       /* crossfade yang sedang jalan */
+  var fadeInPending = null;    /* {trackId,durMs,started} */
+  var handledAutoKey = "";     /* lagu yang crossfade otomatisnya sudah ditangani */
+  var touchedVolume = false;   /* modul pernah mengubah volume elemen/YT */
+  var reloadingForEq = false;
+  var skip = freshSkipState();
+  var panelEl = null;
+
+  function freshSkipState() {
+    return { key: "", quietSince: null, cooldownUntil: 0, introSkipped: 0,
+             midSkips: 0, outroDone: false, lastPos: -1 };
   }
-  ensureFx().then(function (ok) {
-    if (!ok) return;
-    if (fxCtx.state === "suspended") { try { fxCtx.resume(); } catch (e) {} }
-    var g = FX_PRESETS[fxPreset] || [0, 0, 0];
-    fxNodes.low.gain.value = g[0]; fxNodes.mid.gain.value = g[1]; fxNodes.high.gain.value = g[2];
-  });
-}
-function setFx(preset) {
-  fxPreset = preset; store.set("fx", preset);
-  refreshFxUI();
-  if (!current) { toast("Pilih lagu dulu, lalu atur FX."); return; }
-  if (isYT(current)) { toast("FX hanya berlaku untuk lagu Audius"); return; }
-  if (preset === "Normal") { applyFxGains(); toast("FX: Normal"); return; }
-  ensureFx().then(function (ok) {
-    if (!ok) { toast("FX tidak didukung untuk lagu ini — server tidak mengizinkan pemrosesan audio."); return; }
-    applyFxGains();
-    toast("FX: " + preset);
-  });
-}
-function refreshFxUI() {
-  var sub = $("more-fx-sub"); if (sub) sub.textContent = fxPreset;
-  var box = $("fx-list"); if (!box) return;
-  Array.prototype.forEach.call(box.children, function (row) {
-    var on = row.getAttribute("data-preset") === fxPreset;
-    var tick = row.querySelector(".tick");
-    if (tick) tick.innerHTML = on ? I.check : "";
-  });
-}
-function buildFxList() {
-  var box = $("fx-list"); if (!box || box.children.length) return;
-  Object.keys(FX_PRESETS).forEach(function (name) {
-    var b = document.createElement("button");
-    b.className = "srow"; b.setAttribute("data-preset", name);
-    b.innerHTML = "<span>" + name + (name === "Normal" ? '<span class="sub">Tanpa efek</span>' : "") + '</span><span class="tick"></span>';
-    b.addEventListener("click", function () { setFx(name); });
-    box.appendChild(b);
-  });
-  refreshFxUI();
-}
-audio.addEventListener("play", function () {
-  if (fxCtx && fxCtx.state === "suspended") { try { fxCtx.resume(); } catch (e) {} }
-});
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function clamp(v, lo, hi) { v = Number(v); if (!isFinite(v)) v = lo; return Math.max(lo, Math.min(hi, v)); }
+  function now() { return deps.now ? deps.now() : Date.now(); }
+  function setT(fn, ms) { return (deps.setTimeout || global.setTimeout)(fn, ms); }
+  function clearT(id) { if (id != null) (deps.clearTimeout || global.clearTimeout)(id); }
+  function setI(fn, ms) { return (deps.setInterval || global.setInterval)(fn, ms); }
+  function clearI(id) { if (id != null) (deps.clearInterval || global.clearInterval)(id); }
+
+  /* ---------------- deps (default: global V44) ---------------- */
+  function audioEl() {
+    if (deps.audioEl) return deps.audioEl;
+    if (global.audio) return global.audio;
+    if (global.document && global.document.getElementById) return global.document.getElementById("audio");
+    return null;
+  }
+  function getState() {
+    if (deps.getState) return deps.getState() || {};
+    return {
+      queue: global.queue || [], qIndex: (typeof global.qIndex === "number" ? global.qIndex : -1),
+      current: global.current || null, shuffle: !!global.shuffle,
+      repeat: global.repeat || 0, sleepMode: global.sleepMode || null
+    };
+  }
+  function isYT(t) {
+    if (deps.isYT) return deps.isYT(t);
+    if (typeof global.isYT === "function") return global.isYT(t);
+    return !!t && t.source === "youtube";
+  }
+  function streamUrl(track) {
+    if (deps.streamUrl) return deps.streamUrl(track);
+    if (typeof global.streamUrl === "function") return global.streamUrl(track);
+    return "";
+  }
+  function ytPlayer() {
+    if (deps.getYtPlayer) return deps.getYtPlayer();
+    return global.ytPlayer || null;
+  }
+  function baseVolume() {
+    var v = deps.getVolume ? deps.getVolume()
+      : (typeof global.getCanvasVol === "function" ? global.getCanvasVol() : 0.8);
+    return clamp(v, 0, 1);
+  }
+  function baseRate() {
+    var r = deps.getRate ? deps.getRate() : global.curRate;
+    return (typeof r === "number" && r > 0) ? r : 1;
+  }
+  function toast(msg) {
+    if (deps.toast) deps.toast(msg);
+    else if (typeof global.toast === "function") global.toast(msg);
+  }
+  function store() {
+    if (deps.store) return deps.store;
+    if (global.store) return global.store;
+    return {
+      get: function (k, fb) {
+        try { var v = global.localStorage.getItem("nx_" + k); return v ? JSON.parse(v) : fb; }
+        catch (e) { return fb; }
+      },
+      set: function (k, v) {
+        try { global.localStorage.setItem("nx_" + k, JSON.stringify(v)); } catch (e) {}
+      }
+    };
+  }
+
+  /* ---------------- pengaturan: simpan/baca ---------------- */
+  function sanitize(raw) {
+    var s = clone(DEFAULTS);
+    if (!raw || typeof raw !== "object") return s;
+    if (typeof raw.preset === "string" && (PRESETS[raw.preset] || raw.preset === "Manual")) s.preset = raw.preset;
+    if (Array.isArray(raw.bands)) {
+      s.bands = BANDS.map(function (_, i) { return Math.round(clamp(raw.bands[i] || 0, -12, 12)); });
+    } else if (PRESETS[s.preset]) {
+      s.bands = PRESETS[s.preset].slice();
+    }
+    s.crossfade = Math.round(clamp(raw.crossfade || 0, 0, 8));
+    s.skipSilence = !!raw.skipSilence;
+    return s;
+  }
+  function loadSettings(st) {
+    st = st || store();
+    var raw = null;
+    try { raw = st.get(STORE_KEY, null); } catch (e) {}
+    if (!raw) {
+      /* migrasi preset FX lama V44 (kunci nx_fx: Normal/Bass/Vokal/Treble) */
+      var old = null;
+      try { old = st.get("fx", null); } catch (e) {}
+      if (old && PRESETS[old]) raw = { preset: old, bands: PRESETS[old].slice() };
+    }
+    return sanitize(raw);
+  }
+  function saveSettings() {
+    try { store().set(STORE_KEY, settings); } catch (e) {}
+    /* kunci lama tetap disinkronkan supaya rollback ke V44 tidak kaget */
+    try { store().set("fx", PRESETS[settings.preset] ? settings.preset : "Normal"); } catch (e) {}
+  }
+  function needsGraph() {
+    return settings.preset !== "Normal" ||
+      settings.bands.some(function (b) { return b !== 0; }) ||
+      settings.skipSilence;
+  }
+
+  /* ---------------- probe CORS ----------------
+     MediaElementSource untuk media lintas-origin tanpa CORS =
+     suara bisu. Jadi sebelum graph dibangun, stream Audius
+     dicek dulu pakai fetch mode cors. Kalau server tidak
+     mengizinkan, graph TIDAK dibangun dan lagu diputar seperti
+     biasa (tidak bisu), UI diberi tahu jujur. */
+  function markCors(v) { corsOk = v; if (!v) corsFailedAt = now(); }
+  function probeCors(url) {
+    if (corsOk === true) return Promise.resolve(true);
+    if (corsOk === false && now() - corsFailedAt < 30000) return Promise.resolve(false);
+    if (corsOk === false) corsOk = null; /* gagal lama: coba lagi */
+    if (corsProbing) return corsProbing;
+    if (!url) return Promise.resolve(false);
+    var fetchFn = deps.fetch || global.fetch;
+    if (!fetchFn) { corsOk = false; return Promise.resolve(false); }
+    corsProbing = new Promise(function (resolve) {
+      var done = false, ctl = null;
+      function fin(v) {
+        if (done) return; done = true;
+        markCors(v); corsProbing = null;
+        if (ctl) { try { ctl.abort(); } catch (e) {} }
+        resolve(v);
+      }
+      var opts = { mode: "cors", credentials: "omit" };
+      if (typeof AbortController !== "undefined") {
+        ctl = new AbortController(); opts.signal = ctl.signal;
+        setT(function () { fin(false); }, 4000);
+      }
+      var p;
+      try { p = fetchFn(url, opts); } catch (e) { fin(false); return; }
+      Promise.resolve(p).then(function (r) {
+        var ok = !!(r && r.ok);
+        if (r && r.body && r.body.cancel) { try { r.body.cancel(); } catch (e) {} }
+        fin(ok);
+      }).catch(function () { fin(false); });
+    });
+    return corsProbing;
+  }
+
+  /* ---------------- graph Web Audio ----------------
+     #audio -> gain1 -+-> analyser (tap skip diam, sebelum EQ)
+                      +-> preamp -> 5 biquad -> tujuan
+     audio2 -> gain2 -+
+     gain1/gain2 = faktor crossfade; volume dasar tetap diatur
+     slider V44 (audio.volume / setCanvasVol). */
+  function buildGraph() {
+    if (graph) { resumeCtx(); return true; }
+    var el = audioEl();
+    var AC = deps.AudioContext || global.AudioContext || global.webkitAudioContext;
+    if (!el || !AC) { eqState = "unsupported"; refreshPanel(); return false; }
+    try {
+      var ctx = new AC();
+      var src1 = ctx.createMediaElementSource(el);
+      var gain1 = ctx.createGain(); gain1.gain.value = 1;
+      var gain2 = ctx.createGain(); gain2.gain.value = 0;
+      var preamp = ctx.createGain(); preamp.gain.value = 1;
+      var filters = BANDS.map(function (b) {
+        var f = ctx.createBiquadFilter();
+        f.type = b.type; f.frequency.value = b.freq;
+        if (b.type === "peaking") f.Q.value = 1;
+        f.gain.value = 0;
+        return f;
+      });
+      var analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.4;
+      src1.connect(gain1); gain1.connect(preamp); gain2.connect(preamp);
+      var node = preamp;
+      filters.forEach(function (f) { node.connect(f); node = f; });
+      node.connect(ctx.destination);
+      gain1.connect(analyser); /* tap saja, bukan seri */
+      graph = { ctx: ctx, src1: src1, src2: null, gain1: gain1, gain2: gain2,
+                preamp: preamp, filters: filters, analyser: analyser };
+      eqState = "ready";
+      applyEqGains();
+      resumeCtx();
+      refreshPanel();
+      return true;
+    } catch (e) {
+      /* Penyebab paling mungkin: blok FX lama V44 belum dihapus
+         sehingga elemen ini sudah punya MediaElementSource. */
+      graph = null; eqState = "conflict"; refreshPanel();
+      return false;
+    }
+  }
+  function resumeCtx() {
+    if (graph && graph.ctx.state === "suspended") {
+      try { var p = graph.ctx.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+  }
+  function applyEqGains() {
+    if (!graph) return;
+    settings.bands.forEach(function (db, i) { graph.filters[i].gain.value = db; });
+    /* ruang kepala: boost besar diturunkan sedikit supaya tidak pecah */
+    var maxPos = Math.max.apply(null, settings.bands.concat([0]));
+    graph.preamp.gain.value = Math.pow(10, (-0.6 * maxPos) / 20);
+  }
+  function ensureAudio2Source() {
+    if (!graph || graph.src2 || !audio2) return;
+    try {
+      graph.src2 = graph.ctx.createMediaElementSource(audio2);
+      graph.src2.connect(graph.gain2);
+    } catch (e) { /* audio2 tetap bisa bunyi lewat volume elemen */ }
+  }
+
+  /* Muat ulang lagu yang sedang jalan dengan crossOrigin, posisi
+     dan status putar dipertahankan. Gagal = kembali ke cara lama
+     tanpa crossOrigin, lagu tetap bunyi. */
+  function reloadPreserve(withCors) {
+    return new Promise(function (resolve) {
+      var el = audioEl();
+      if (!el || !el.src) { resolve(false); return; }
+      var pos = el.currentTime || 0, wasPlaying = !el.paused, src = el.src;
+      var done = false;
+      function cleanup() {
+        el.removeEventListener("canplay", onCan);
+        el.removeEventListener("error", onErr);
+      }
+      function finish(ok) { if (!done) { done = true; cleanup(); resolve(ok); } }
+      function resume() {
+        try { if (pos > 0.1) el.currentTime = pos; } catch (e) {}
+        if (wasPlaying) { var p = el.play(); if (p && p.catch) p.catch(function () {}); }
+      }
+      function onCan() { resume(); finish(true); }
+      function onErr() {
+        if (!withCors) { finish(false); return; }
+        /* fallback aman: lepas crossOrigin, putar lagi seperti V44 */
+        try { el.removeAttribute("crossorigin"); el.crossOrigin = null; } catch (e) {}
+        el.src = src;
+        var p = el.play(); if (p && p.catch) p.catch(function () {});
+        setT(function () { try { if (pos > 0.1) el.currentTime = pos; } catch (e) {} }, 600);
+        finish(false);
+      }
+      el.addEventListener("canplay", onCan);
+      el.addEventListener("error", onErr);
+      setT(function () { if (!done) { resume(); finish(false); } }, 6000);
+      reloadingForEq = true;
+      try {
+        if (withCors) el.crossOrigin = "anonymous";
+        el.src = src;
+        if (el.load) el.load();
+      } catch (e) { reloadingForEq = false; finish(false); }
+      setT(function () { reloadingForEq = false; }, 6500);
+    });
+  }
+
+  /* Nyalakan graph kalau memang dibutuhkan + aman (CORS lolos). */
+  function ensureGraph() {
+    if (graph) { resumeCtx(); applyEqGains(); return Promise.resolve(true); }
+    if (!needsGraph()) { eqState = "off"; refreshPanel(); return Promise.resolve(false); }
+    if (corsOk === false && now() - corsFailedAt < 30000) {
+      eqState = "blocked"; refreshPanel(); return Promise.resolve(false);
+    }
+    var st = getState(), el = audioEl();
+    var curAudius = st.current && !isYT(st.current);
+    if (curAudius && el && el.src && el.crossOrigin !== "anonymous") {
+      /* lagu Audius sedang jalan tanpa CORS: probe dulu, baru reload */
+      return probeCors(streamUrl(st.current) || el.src).then(function (ok) {
+        if (!ok) { eqState = "blocked"; refreshPanel(); return false; }
+        return reloadPreserve(true).then(function (loaded) {
+          if (!loaded) { eqState = "blocked"; markCors(false); refreshPanel(); return false; }
+          return buildGraph();
+        });
+      });
+    }
+    if (corsOk === true) return Promise.resolve(buildGraph());
+    if (curAudius && el && el.crossOrigin === "anonymous") {
+      return probeCors(streamUrl(st.current) || el.src).then(function (ok) {
+        if (!ok) { eqState = "blocked"; refreshPanel(); return false; }
+        return buildGraph();
+      });
+    }
+    /* belum ada lagu Audius untuk dicek: berlaku mulai lagu berikutnya */
+    eqState = "pending"; refreshPanel();
+    return Promise.resolve(false);
+  }
+
+  /* ---------------- ramp ---------------- */
+  function rampFactor(kind, t) {
+    t = clamp(t, 0, 1);
+    if (kind === "in") return Math.sin(t * Math.PI / 2);
+    if (kind === "out") return Math.cos(t * Math.PI / 2);
+    return t;
+  }
+  /* Ramp gain Web Audio terjadwal di audio clock: tetap mulus
+     walau tab di latar (interval JS bisa di-throttle browser). */
+  function scheduleGainRamp(node, from, to, durSec, kind) {
+    if (!graph || !node) return;
+    var param = node.gain || node;
+    var t0 = graph.ctx.currentTime, dur = Math.max(0.05, durSec);
+    try {
+      param.cancelScheduledValues(t0);
+      param.setValueAtTime(from, t0);
+      if (param.setValueCurveAtTime) {
+        var pts = new Float32Array(33);
+        for (var i = 0; i < 33; i++) {
+          var t = i / 32;
+          /* progres easing: in = sin (0->1), out = 1-cos sehingga
+             ramp 1->0 berbentuk cos (equal-power bareng pasangannya) */
+          var p = kind === "in" ? Math.sin(t * Math.PI / 2)
+                : kind === "out" ? 1 - Math.cos(t * Math.PI / 2)
+                : t;
+          pts[i] = from + (to - from) * p;
+        }
+        param.setValueCurveAtTime(pts, t0, dur);
+      } else if (param.linearRampToValueAtTime) {
+        param.linearRampToValueAtTime(to, t0 + dur);
+      } else {
+        param.value = to;
+      }
+    } catch (e) { try { param.value = to; } catch (e2) {} }
+  }
+  function setGainNow(node, v) {
+    if (!graph || !node) return;
+    var param = node.gain || node;
+    try { param.cancelScheduledValues(graph.ctx.currentTime); } catch (e) {}
+    param.value = v;
+  }
+  /* Ramp volume elemen / setVolume YouTube lewat interval. */
+  function volumeRamp(durMs, apply, onDone) {
+    var started = now();
+    apply(rampFactor("linear", 0));
+    var id = setI(function () {
+      var t = durMs <= 0 ? 1 : (now() - started) / durMs;
+      if (t >= 1) { clearI(id); apply(1); if (onDone) onDone(); return; }
+      apply(t);
+    }, FADE_STEP_MS);
+    return id;
+  }
+  function ytSetVolumeFactor(f) {
+    var yt = ytPlayer();
+    if (yt && yt.setVolume) {
+      touchedVolume = true;
+      try { yt.setVolume(Math.round(baseVolume() * 100 * clamp(f, 0, 1))); } catch (e) {}
+    }
+  }
+  function restoreVolumes() {
+    if (graph) { setGainNow(graph.gain1, 1); setGainNow(graph.gain2, 0); }
+    var el = audioEl();
+    if (el && touchedVolume) { try { el.volume = baseVolume(); } catch (e) {} }
+    var yt = ytPlayer();
+    if (yt && yt.setVolume && touchedVolume) {
+      try { yt.setVolume(Math.round(baseVolume() * 100)); } catch (e) {}
+    }
+    touchedVolume = false;
+  }
+  function stopAudio2() {
+    if (!audio2) return;
+    try { audio2.pause(); } catch (e) {}
+    try { audio2.removeAttribute("src"); if (audio2.load) audio2.load(); } catch (e) {}
+    if (graph) setGainNow(graph.gain2, 0);
+  }
+  function makeAudio2() {
+    if (audio2) return audio2;
+    if (deps.createAudioElement) audio2 = deps.createAudioElement();
+    else if (global.document && global.document.createElement) audio2 = global.document.createElement("audio");
+    else if (typeof Audio !== "undefined") audio2 = new Audio();
+    if (audio2) {
+      audio2.preload = "auto";
+      if (audio2.setAttribute) audio2.setAttribute("playsinline", "");
+      audio2.addEventListener("error", function () {
+        if (transition && transition.phase === "overlap") abortOverlap();
+      });
+    }
+    return audio2;
+  }
+
+  /* ---------------- logika lagu berikutnya ----------------
+     Meniru aturan nextTrack V44 persis: mode tidur "habis lagu
+     ini" dan ulangi-lagu-ini tidak di-crossfade; acak memilih
+     lagu lain; antrean habis hanya melingkar kalau ulangi semua
+     (otomatis) atau tombol berikutnya ditekan manual. */
+  function computeNextIndex(st, auto, rand) {
+    var q = st.queue || [];
+    if (!q.length) return -1;
+    if (auto && st.sleepMode === "song") return -1;
+    if (auto && st.repeat === 2) return -1;
+    var n;
+    if (st.shuffle && q.length > 1) {
+      rand = rand || Math.random;
+      do { n = Math.floor(rand() * q.length); } while (n === st.qIndex);
+    } else {
+      n = st.qIndex + 1;
+      if (n >= q.length) {
+        if (st.repeat === 1 || !auto) n = 0;
+        else return -1;
+      }
+    }
+    if (n === st.qIndex) return -1; /* satu lagu: biar cara lama yang urus */
+    return n;
+  }
+  function trackKey(st) {
+    return st.current ? String(st.current.id) + "@" + st.qIndex : "";
+  }
+  function posDur(st) {
+    if (!st.current) return { pos: 0, dur: 0, playing: false };
+    if (isYT(st.current)) {
+      var yt = ytPlayer(), pos = 0, dur = 0, playing = false;
+      if (yt) {
+        try { pos = yt.getCurrentTime ? (yt.getCurrentTime() || 0) : 0; } catch (e) {}
+        try { dur = yt.getDuration ? (yt.getDuration() || 0) : 0; } catch (e) {}
+        try { playing = yt.getPlayerState ? yt.getPlayerState() === 1 : false; } catch (e) {}
+      }
+      if (!dur) dur = st.current.duration || 0;
+      return { pos: pos, dur: dur, playing: playing };
+    }
+    var el = audioEl();
+    if (!el) return { pos: 0, dur: 0, playing: false };
+    return {
+      pos: el.currentTime || 0,
+      dur: (isFinite(el.duration) && el.duration > 0) ? el.duration : (st.current.duration || 0),
+      playing: !el.paused && !el.ended
+    };
+  }
+
+  /* ---------------- crossfade ---------------- */
+  function startOverlap(st, idx, durSec, manual) {
+    var next = st.queue[idx], el = audioEl();
+    var a2 = makeAudio2();
+    if (!el || !a2) return false;
+    transition = { phase: "overlap", idx: idx, nextId: next.id, manual: !!manual,
+                   durMs: durSec * 1000, startedAt: now(), timer: null, fadeTimer: null };
+    try {
+      if (graph || corsOk === true) a2.crossOrigin = "anonymous";
+      else if (a2.removeAttribute) a2.removeAttribute("crossorigin");
+    } catch (e) {}
+    a2.src = streamUrl(next);
+    a2.volume = baseVolume();
+    try { a2.playbackRate = baseRate(); } catch (e) {}
+    ensureAudio2Source();
+    var p;
+    try { p = a2.play(); } catch (e) { p = null; abortOverlap(); return true; }
+    if (p && p.catch) p.catch(function () { abortOverlap(); });
+    if (graph) {
+      resumeCtx();
+      scheduleGainRamp(graph.gain1, 1, 0, durSec, "out");
+      scheduleGainRamp(graph.gain2, 0, 1, durSec, "in");
+    } else {
+      touchedVolume = true;
+      var base = baseVolume();
+      transition.fadeTimer = volumeRamp(durSec * 1000, function (t) {
+        try { el.volume = base * rampFactor("out", t); } catch (e) {}
+        try { a2.volume = base * rampFactor("in", t); } catch (e) {}
+      }, null);
+    }
+    transition.timer = setT(promoteOverlap, durSec * 1000);
+    return true;
+  }
+  function abortOverlap() {
+    if (!transition || transition.phase !== "overlap") return;
+    clearT(transition.timer); clearI(transition.fadeTimer);
+    transition = null;
+    stopAudio2();
+    restoreVolumes();
+    /* handledAutoKey tetap terisi: pengawas tidak mencoba lagi,
+       lagu berikutnya tetap jalan lewat event ended + fade-in. */
+  }
+  function promoteOverlap() {
+    if (!transition || transition.phase !== "overlap") return;
+    clearI(transition.fadeTimer);
+    transition.phase = "promoting";
+    transition.promoteStartedAt = now();
+    transition.seekDone = false;
+    /* elemen utama mengambil alih lagu yang sama lewat playAt V44
+       (judul/antrean/MediaSession ikut jalur normal). audio2 tetap
+       bunyi menutup jeda muat ulang sampai elemen utama siap. */
+    if (deps.playAt) deps.playAt(transition.idx);
+    else if (typeof global.playAt === "function") global.playAt(transition.idx);
+    afterLoad(getState().current);
+    transition.timer = setT(function () { finishPromotion(true); }, 5000);
+  }
+  function finishPromotion(force) {
+    if (!transition || transition.phase !== "promoting") return;
+    var el = audioEl();
+    if (!force) {
+      /* elemen utama belum bunyi: audio2 tetap menutup, tunggu
+         (pengaman timeout 5 dtk di promoteOverlap) */
+      if (!el || el.paused || !(el.currentTime > 0)) return;
+      if (audio2) {
+        var diff = Math.abs((audio2.currentTime || 0) - (el.currentTime || 0));
+        if (diff > 0.6) {
+          if (el.readyState < 2) return;
+          if (!transition.seekDone) {
+            transition.seekDone = true;
+            try { el.currentTime = audio2.currentTime; } catch (e) {}
+            return; /* tunggu tick berikutnya, audio2 masih menutup */
+          }
+        }
+      }
+    }
+    clearT(transition.timer);
+    var a2 = audio2;
+    transition = null;
+    if (graph) {
+      scheduleGainRamp(graph.gain1, 0, 1, 0.25, "in");
+      scheduleGainRamp(graph.gain2, 1, 0, 0.25, "out");
+      setT(stopAudio2, 300);
+    } else {
+      var base = baseVolume();
+      touchedVolume = true;
+      volumeRamp(250, function (t) {
+        if (el) { try { el.volume = base * rampFactor("in", t); } catch (e) {} }
+        if (a2) { try { a2.volume = base * rampFactor("out", t); } catch (e) {} }
+      }, function () { stopAudio2(); restoreVolumes(); });
+    }
+  }
+  function startFadeOutThenNext(st, idx, fadeOutMs, fadeInMs, manual) {
+    var next = st.queue[idx];
+    transition = { phase: "fadeout", idx: idx, nextId: next.id, manual: !!manual,
+                   fadeInMs: fadeInMs, timer: null, fadeTimer: null, startedAt: now() };
+    var curYT = isYT(st.current), el = audioEl();
+    function done() { finishFadeOut(); }
+    if (curYT) {
+      transition.fadeTimer = volumeRamp(fadeOutMs, function (t) {
+        ytSetVolumeFactor(rampFactor("out", t));
+      }, done);
+    } else if (graph) {
+      resumeCtx();
+      scheduleGainRamp(graph.gain1, 1, 0, fadeOutMs / 1000, "out");
+      transition.timer = setT(done, fadeOutMs);
+    } else if (el) {
+      touchedVolume = true;
+      var base = baseVolume();
+      transition.fadeTimer = volumeRamp(fadeOutMs, function (t) {
+        try { el.volume = base * rampFactor("out", t); } catch (e) {}
+      }, done);
+    } else {
+      done();
+    }
+    return true;
+  }
+  function finishFadeOut() {
+    if (!transition || transition.phase !== "fadeout") return;
+    var idx = transition.idx, fadeInMs = transition.fadeInMs;
+    clearT(transition.timer); clearI(transition.fadeTimer);
+    transition = null;
+    fadeInPending = { trackId: (getState().queue[idx] || {}).id, durMs: fadeInMs, started: false };
+    if (deps.playAt) deps.playAt(idx);
+    else if (typeof global.playAt === "function") global.playAt(idx);
+    afterLoad(getState().current);
+  }
+  function startFadeIn(track) {
+    if (!fadeInPending || fadeInPending.started) return;
+    if (!track || track.id !== fadeInPending.trackId) return;
+    fadeInPending.started = true;
+    var durMs = fadeInPending.durMs, yt = isYT(track), el = audioEl();
+    function done() { fadeInPending = null; restoreVolumes(); }
+    if (yt) {
+      volumeRamp(durMs, function (t) { ytSetVolumeFactor(rampFactor("in", t)); }, done);
+    } else if (graph) {
+      resumeCtx();
+      scheduleGainRamp(graph.gain1, 0, 1, durMs / 1000, "in");
+      setT(done, durMs);
+    } else if (el) {
+      touchedVolume = true;
+      var base = baseVolume();
+      volumeRamp(durMs, function (t) {
+        try { el.volume = base * rampFactor("in", t); } catch (e) {}
+      }, done);
+    } else {
+      done();
+    }
+  }
+  function cancelFades() {
+    if (transition) {
+      clearT(transition.timer); clearI(transition.fadeTimer);
+      transition = null;
+    }
+    fadeInPending = null;
+    stopAudio2();
+    restoreVolumes();
+  }
+
+  /* Dipanggil koordinator di awal nextTrack(auto) V44.
+     true = modul yang urus ganti lagu; false = cara lama jalan. */
+  function handleNext(auto) {
+    if (transition) {
+      if (auto) {
+        if (transition.phase === "fadeout") finishFadeOut();
+        return true; /* ended di tengah crossfade: jangan dobel */
+      }
+      /* tombol berikutnya di tengah crossfade: selesaikan sekarang */
+      if (transition.phase === "overlap") { clearT(transition.timer); promoteOverlap(); }
+      else if (transition.phase === "fadeout") finishFadeOut();
+      return true;
+    }
+    if (settings.crossfade <= 0) return false;
+    if (fadeInPending) cancelFades();
+    var st = getState();
+    if (!st.current) return false;
+    var idx = computeNextIndex(st, !!auto);
+    if (idx < 0) return false;
+    var next = st.queue[idx];
+    handledAutoKey = trackKey(st);
+    if (auto) {
+      /* event ended/ENDED: lagu lama sudah habis, tinggal fade-in */
+      fadeInPending = { trackId: next.id, durMs: settings.crossfade * 1000, started: false };
+      if (deps.playAt) deps.playAt(idx);
+      else if (typeof global.playAt === "function") global.playAt(idx);
+      afterLoad(getState().current);
+      return true;
+    }
+    if (!isYT(st.current) && !isYT(next)) {
+      return startOverlap(st, idx, Math.min(settings.crossfade, 2), true);
+    }
+    return startFadeOutThenNext(st, idx, 600, Math.min(settings.crossfade, 2) * 1000, true);
+  }
+
+  function watcherCrossfade(st, pd) {
+    if (settings.crossfade <= 0 || transition || fadeInPending) return;
+    if (!st.current || !pd.playing || pd.dur <= settings.crossfade + 4) return;
+    if (pd.pos < 2) return;
+    var remaining = pd.dur - pd.pos;
+    if (remaining > settings.crossfade + 0.25 || remaining < 0.3) return;
+    if (handledAutoKey === trackKey(st)) return;
+    var idx = computeNextIndex(st, true);
+    if (idx < 0) { handledAutoKey = trackKey(st); return; }
+    handledAutoKey = trackKey(st);
+    var next = st.queue[idx];
+    var durSec = clamp(remaining, 0.5, settings.crossfade);
+    if (!isYT(st.current) && !isYT(next)) {
+      startOverlap(st, idx, durSec, false);
+    } else {
+      startFadeOutThenNext(st, idx, durSec * 1000, settings.crossfade * 1000, false);
+    }
+  }
+
+  /* ---------------- skip diam (Audius saja) ---------------- */
+  function computeRms(samples) {
+    if (!samples || !samples.length) return 0;
+    var sum = 0;
+    for (var i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
+    return Math.sqrt(sum / samples.length);
+  }
+  function analyserRms() {
+    if (!graph || !graph.analyser) return null;
+    var an = graph.analyser;
+    try {
+      if (an.getFloatTimeDomainData) {
+        var buf = new Float32Array(an.fftSize || 2048);
+        an.getFloatTimeDomainData(buf);
+        return computeRms(buf);
+      }
+      if (an.getByteTimeDomainData) {
+        var bb = new Uint8Array(an.fftSize || 2048);
+        an.getByteTimeDomainData(bb);
+        var norm = new Float32Array(bb.length);
+        for (var i = 0; i < bb.length; i++) norm[i] = (bb[i] - 128) / 128;
+        return computeRms(norm);
+      }
+    } catch (e) {}
+    return null;
+  }
+  /* Keputusan murni (gampang dites): jangan agresif.
+     Awal: pelan 1,2 dtk -> lompat 3 dtk, total maks 20 dtk.
+     Tengah: pelan 4 dtk penuh -> lompat 3 dtk, maks 3 kali.
+     Akhir: pelan 2,5 dtk dan sisa > 4 dtk -> lagu berikutnya. */
+  function decideSkip(inp) {
+    var none = { action: "none" };
+    if (!inp.enabled || inp.rms == null || inp.rms >= QUIET_RMS) return none;
+    var pos = inp.pos, dur = inp.dur, remaining = dur - pos;
+    if (!(dur > 0) || pos < 0.8 || remaining <= 4) return none;
+    if (pos < 15) {
+      if (inp.quietMs >= 1200 && inp.introSkipped < 20) {
+        return { action: "seek", to: Math.min(pos + 3, dur - 5), reason: "intro" };
+      }
+      return none;
+    }
+    if (remaining <= 20) {
+      if (inp.quietMs >= 2500 && !inp.outroDone &&
+          (inp.crossfade <= 0 || remaining > inp.crossfade + 3)) {
+        return { action: "next", reason: "outro" };
+      }
+      return none;
+    }
+    if (inp.quietMs >= 4000 && inp.midSkips < 3) {
+      return { action: "seek", to: pos + 3, reason: "mid" };
+    }
+    return none;
+  }
+  function watcherSkip(st, pd) {
+    if (!settings.skipSilence || !graph || transition || fadeInPending) return;
+    if (!st.current || isYT(st.current) || !pd.playing) { skip.quietSince = null; return; }
+    var key = trackKey(st);
+    if (skip.key !== key) { skip = freshSkipState(); skip.key = key; }
+    if (now() < skip.cooldownUntil) return;
+    /* posisi tidak maju = lagi buffering, bukan bagian pelan */
+    if (skip.lastPos >= 0 && pd.pos <= skip.lastPos + 0.02) { skip.quietSince = null; return; }
+    skip.lastPos = pd.pos;
+    var rms = analyserRms();
+    if (rms == null || rms >= QUIET_RMS) { skip.quietSince = null; return; }
+    if (skip.quietSince == null) skip.quietSince = now();
+    var d = decideSkip({
+      enabled: true, rms: rms, pos: pd.pos, dur: pd.dur,
+      quietMs: now() - skip.quietSince, introSkipped: skip.introSkipped,
+      midSkips: skip.midSkips, outroDone: skip.outroDone,
+      crossfade: settings.crossfade
+    });
+    if (d.action === "seek") {
+      var el = audioEl();
+      if (!el) return;
+      if (d.reason === "intro") skip.introSkipped += Math.max(0, d.to - pd.pos);
+      if (d.reason === "mid") skip.midSkips++;
+      skip.quietSince = null;
+      skip.cooldownUntil = now() + 1500;
+      skip.lastPos = d.to;
+      try { el.currentTime = d.to; } catch (e) {}
+    } else if (d.action === "next") {
+      skip.outroDone = true;
+      skip.quietSince = null;
+      if (deps.nextTrack) deps.nextTrack(true);
+      else if (typeof global.nextTrack === "function") global.nextTrack(true);
+    }
+  }
+
+  /* ---------------- pengawas ---------------- */
+  function tick() {
+    var st = getState();
+    if (!st.current) return;
+    var pd = posDur(st);
+    /* fade-out otomatis dibatalkan kalau user menjeda di tengah */
+    if (transition && transition.phase === "fadeout" && !transition.manual && !pd.playing) {
+      cancelFades();
+      return;
+    }
+    if (transition && transition.phase === "promoting") finishPromotion(false);
+    if (fadeInPending && !fadeInPending.started && pd.playing &&
+        st.current.id === fadeInPending.trackId) {
+      startFadeIn(st.current);
+    }
+    watcherCrossfade(st, pd);
+    watcherSkip(st, pd);
+  }
+
+  /* ---------------- hook dari V44 ----------------
+     onTrackStart: dipanggil di awal loadAndPlay().
+     afterLoad: dipanggil setelah src/volume lagu baru dipasang
+     (cabang Audius) dan setelah setVolume di ytLoad(). */
+  function onTrackStart(track) {
+    if (!track) return;
+    var st = getState();
+    var key = trackKey({ current: track, qIndex: st.qIndex });
+    if (handledAutoKey && handledAutoKey !== key &&
+        !(transition && transition.nextId === track.id)) {
+      handledAutoKey = "";
+    }
+    if (skip.key !== key) { skip = freshSkipState(); skip.key = key; }
+    var isTransitionTarget = transition && transition.nextId === track.id;
+    var isFadeInTarget = fadeInPending && fadeInPending.trackId === track.id;
+    if (!isTransitionTarget && !isFadeInTarget && (transition || fadeInPending)) {
+      cancelFades(); /* user memilih lagu lain sendiri */
+    }
+    if (!isYT(track)) {
+      var el = audioEl();
+      if (el) {
+        if (graph || (needsGraph() && corsOk === true)) {
+          try { el.crossOrigin = "anonymous"; } catch (e) {}
+        } else if (needsGraph() && corsOk === null) {
+          /* lagu ini diputar normal dulu; probe jalan di latar,
+             equalizer mulai lagu Audius berikutnya kalau lolos */
+          eqState = "pending"; refreshPanel();
+          probeCors(streamUrl(track)).then(function (ok) {
+            eqState = ok ? "pending" : "blocked";
+            refreshPanel();
+          });
+        } else if (!graph) {
+          try { el.removeAttribute("crossorigin"); el.crossOrigin = null; } catch (e) {}
+        }
+      }
+    }
+    refreshPanel();
+  }
+  function afterLoad(track) {
+    if (!track) return;
+    /* cegah bunyi penuh sesaat sebelum fade-in / promosi siap */
+    if (fadeInPending && fadeInPending.trackId === track.id && !fadeInPending.started) {
+      if (isYT(track)) ytSetVolumeFactor(0);
+      else if (graph) setGainNow(graph.gain1, 0);
+      else { var el = audioEl(); if (el) { touchedVolume = true; try { el.volume = 0; } catch (e) {} } }
+    }
+    if (transition && transition.phase === "promoting" && transition.nextId === track.id) {
+      if (graph) setGainNow(graph.gain1, 0);
+      else { var el2 = audioEl(); if (el2) { touchedVolume = true; try { el2.volume = 0; } catch (e) {} } }
+    }
+  }
+  function onOutputChange(deviceId) {
+    /* Output pilihan V44 memakai audio.setSinkId; begitu suara
+       lewat AudioContext, tujuan context yang menentukan. */
+    if (graph && graph.ctx.setSinkId && deviceId) {
+      try {
+        var p = graph.ctx.setSinkId(deviceId === "default" ? "" : deviceId);
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) {}
+    }
+  }
+  function bindAudioEvents() {
+    var el = audioEl();
+    if (!el || boundEl === el || !el.addEventListener) return;
+    boundEl = el;
+    el.addEventListener("playing", function () {
+      resumeCtx();
+      var st = getState();
+      if (needsGraph() && !graph && corsOk === true && el.crossOrigin === "anonymous" &&
+          st.current && !isYT(st.current)) {
+        buildGraph();
+      }
+      if (transition && transition.phase === "promoting") finishPromotion(false);
+      if (fadeInPending && st.current) startFadeIn(st.current);
+    });
+    el.addEventListener("canplay", function () {
+      if (transition && transition.phase === "promoting" && audio2 &&
+          Math.abs((audio2.currentTime || 0) - (el.currentTime || 0)) > 0.4) {
+        transition.seekDone = true;
+        try { el.currentTime = audio2.currentTime; } catch (e) {}
+      }
+    });
+    el.addEventListener("error", function () {
+      if (reloadingForEq) return; /* reloadPreserve yang urus fallback */
+      if (graph && eqState === "ready") {
+        /* jangan ganggu retry host V44; cukup catat di panel */
+        eqState = "ready";
+        refreshPanel();
+      }
+    });
+  }
+
+  /* ---------------- setter dari UI ---------------- */
+  function setPreset(name, opts) {
+    if (!PRESETS[name]) return;
+    settings.preset = name;
+    settings.bands = PRESETS[name].slice();
+    saveSettings();
+    if (graph) applyEqGains();
+    else if (needsGraph()) ensureGraph();
+    else { eqState = graph ? "ready" : "off"; }
+    refreshPanel();
+    if (opts && opts.toast) {
+      var st = getState();
+      if (st.current && isYT(st.current) && name !== "Normal") {
+        toast("Equalizer hanya berlaku untuk lagu Audius");
+      } else {
+        toast("Equalizer: " + name);
+      }
+    }
+  }
+  function setBand(i, db) {
+    if (i < 0 || i >= BANDS.length) return;
+    settings.bands[i] = Math.round(clamp(db, -12, 12));
+    var match = Object.keys(PRESETS).filter(function (name) {
+      return PRESETS[name].every(function (v, j) { return v === settings.bands[j]; });
+    })[0];
+    settings.preset = match || "Manual";
+    saveSettings();
+    if (graph) applyEqGains();
+    else if (needsGraph()) ensureGraph();
+    refreshPanel();
+  }
+  function setCrossfade(sec) {
+    settings.crossfade = Math.round(clamp(sec, 0, 8));
+    saveSettings();
+    if (settings.crossfade <= 0 && (transition || fadeInPending)) cancelFades();
+    refreshPanel();
+  }
+  function setSkipSilence(on) {
+    settings.skipSilence = !!on;
+    saveSettings();
+    if (settings.skipSilence && !graph) ensureGraph();
+    refreshPanel();
+  }
+  function resetAll() {
+    settings = clone(DEFAULTS);
+    saveSettings();
+    cancelFades();
+    if (graph) applyEqGains();
+    eqState = graph ? "ready" : "off";
+    refreshPanel();
+    toast("Pengaturan suara diatur ulang");
+  }
+  function summaryText() {
+    var parts = [settings.preset];
+    if (settings.crossfade > 0) parts.push("Crossfade " + settings.crossfade + " dtk");
+    if (settings.skipSilence) parts.push("Skip diam");
+    return parts.join(" · ");
+  }
+  function eqStatusText() {
+    if (graph && graph.ctx.state === "suspended") return "Equalizer menunggu ketukan layar supaya suara boleh jalan. Ketuk tombol putar sekali.";
+    if (eqState === "ready" && needsGraph()) return "Equalizer aktif untuk lagu Audius.";
+    if (eqState === "blocked") return "Server lagu tidak mengizinkan equalizer, jadi lagu diputar seperti biasa tanpa equalizer. Lagu tetap bunyi normal.";
+    if (eqState === "pending") return "Equalizer mulai berlaku di lagu Audius berikutnya.";
+    if (eqState === "unsupported") return "Browser ini tidak mendukung equalizer. Lagu tetap diputar seperti biasa.";
+    if (eqState === "conflict") return "Equalizer tidak bisa dinyalakan di sesi ini. Muat ulang halaman, lalu coba lagi.";
+    return "Pilih preset atau geser slider untuk menyalakan equalizer.";
+  }
+
+  /* ---------------- panel pengaturan ----------------
+     Pola V44: opt-seg untuk preset, baris slider seperti
+     pengaturan Dynamic Island, nx-switch untuk toggle.
+     Dirender ke #fx-list di dalam #fxsheet yang sudah ada. */
+  function panelHTML() {
+    var bandRows = BANDS.map(function (b, i) {
+      return '<div class="nx45fx-band">' +
+        '<span class="nx45fx-band-lbl">' + b.label + '</span>' +
+        '<input type="range" id="nx45fx-band-' + i + '" min="-12" max="12" step="1" value="0" aria-label="Equalizer ' + b.label + '">' +
+        '<span class="nx45fx-band-val" id="nx45fx-band-val-' + i + '">0 dB</span></div>';
+    }).join("");
+    var presetBtns = Object.keys(PRESETS).map(function (name) {
+      return '<button type="button" data-preset="' + name + '">' + name + '</button>';
+    }).join("");
+    return '<div class="nx45fx">' +
+      '<div class="nx45fx-sec">Equalizer</div>' +
+      '<p class="nx45fx-note">Equalizer hanya berpengaruh ke lagu Audius, lagu YouTube tidak bisa diubah suaranya dari web.</p>' +
+      '<div class="opt-seg nx45fx-presets" id="nx45fx-presets">' + presetBtns + '</div>' +
+      '<p class="nx45fx-manual" id="nx45fx-manual" hidden>Preset: Manual (slider kamu sendiri)</p>' +
+      bandRows +
+      '<p class="nx45fx-status" id="nx45fx-eq-status" role="status"></p>' +
+
+      '<div class="nx45fx-sec">Crossfade</div>' +
+      '<p class="nx45fx-note">Lagu berikutnya masuk pelan-pelan sebelum lagu ini habis. Lagu Audius bisa tumpang tindih beneran. Kalau ada lagu YouTube, suaranya hanya bisa dikecilkan lalu dibesarkan, tidak bisa tumpang tindih karena pemutarnya cuma satu. Tombol lagu berikutnya memakai fade yang lebih singkat.</p>' +
+      '<div class="nx45fx-band">' +
+        '<span class="nx45fx-band-lbl">Durasi</span>' +
+        '<input type="range" id="nx45fx-crossfade" min="0" max="8" step="1" value="0" aria-label="Durasi crossfade">' +
+        '<span class="nx45fx-band-val" id="nx45fx-crossfade-val">Mati</span></div>' +
+
+      '<div class="nx45fx-sec">Skip Diam</div>' +
+      '<div class="nx45fx-row">' +
+        '<div class="nx45fx-meta"><b>Lompati bagian pelan</b>' +
+        '<p>Bagian yang sangat pelan di awal, tengah, atau akhir lagu Audius dilompati otomatis. Lagu YouTube tidak bisa dicek suaranya dari web, jadi fitur ini tidak berlaku di sana.</p></div>' +
+        '<button class="nx-switch" id="nx45fx-skip" type="button" role="switch" aria-checked="false" aria-label="Skip diam"></button>' +
+      '</div>' +
+      '<button class="btn ghost nx45fx-reset" id="nx45fx-reset" type="button">Atur Ulang Suara</button>' +
+      '</div>';
+  }
+  function renderPanel(container) {
+    if (!container) {
+      if (global.document && global.document.getElementById) {
+        container = global.document.getElementById("fx-list");
+      }
+    }
+    if (!container) return null;
+    if (panelEl === container && container.querySelector &&
+        container.querySelector(".nx45fx")) {
+      refreshPanel();
+      return container;
+    }
+    panelEl = container;
+    container.innerHTML = panelHTML();
+    var q = function (sel) { return container.querySelector(sel); };
+    Array.prototype.forEach.call(container.querySelectorAll("#nx45fx-presets button"), function (b) {
+      b.addEventListener("click", function () {
+        setPreset(b.getAttribute("data-preset"), { toast: true });
+      });
+    });
+    BANDS.forEach(function (_, i) {
+      var sl = q("#nx45fx-band-" + i);
+      if (sl) sl.addEventListener("input", function () { setBand(i, Number(sl.value)); });
+    });
+    var cf = q("#nx45fx-crossfade");
+    if (cf) cf.addEventListener("input", function () { setCrossfade(Number(cf.value)); });
+    var sk = q("#nx45fx-skip");
+    if (sk) sk.addEventListener("click", function () { setSkipSilence(!settings.skipSilence); });
+    var rs = q("#nx45fx-reset");
+    if (rs) rs.addEventListener("click", resetAll);
+    refreshPanel();
+    return container;
+  }
+  function refreshPanel() {
+    var sub = null;
+    if (global.document && global.document.getElementById) {
+      sub = global.document.getElementById("more-fx-sub");
+    }
+    if (sub) sub.textContent = summaryText();
+    if (!panelEl || !panelEl.querySelector) return;
+    var q = function (sel) { return panelEl.querySelector(sel); };
+    Array.prototype.forEach.call(panelEl.querySelectorAll("#nx45fx-presets button"), function (b) {
+      b.classList.toggle("on", b.getAttribute("data-preset") === settings.preset);
+    });
+    var man = q("#nx45fx-manual");
+    if (man) man.hidden = settings.preset !== "Manual";
+    BANDS.forEach(function (_, i) {
+      var sl = q("#nx45fx-band-" + i), val = q("#nx45fx-band-val-" + i);
+      if (sl && Number(sl.value) !== settings.bands[i]) sl.value = settings.bands[i];
+      if (val) val.textContent = (settings.bands[i] > 0 ? "+" : "") + settings.bands[i] + " dB";
+    });
+    var cf = q("#nx45fx-crossfade"), cfVal = q("#nx45fx-crossfade-val");
+    if (cf && Number(cf.value) !== settings.crossfade) cf.value = settings.crossfade;
+    if (cfVal) cfVal.textContent = settings.crossfade <= 0 ? "Mati" : settings.crossfade + " detik";
+    var sk = q("#nx45fx-skip");
+    if (sk) sk.setAttribute("aria-checked", settings.skipSilence ? "true" : "false");
+    var st = q("#nx45fx-eq-status");
+    if (st) st.textContent = eqStatusText();
+  }
+
+  /* ---------------- init ---------------- */
+  function init(overrides) {
+    if (overrides) {
+      Object.keys(overrides).forEach(function (k) { deps[k] = overrides[k]; });
+    }
+    settings = loadSettings();
+    bindAudioEvents();
+    if (!initialized) {
+      initialized = true;
+      setI(tick, TICK_MS);
+      /* shim kompatibilitas: panggilan FX lama V44 tetap jalan
+         dan diarahkan ke modul ini (blok FX lama tetap harus
+         dihapus, lihat INTEGRASI.md) */
+      global.buildFxList = function () { renderPanel(); };
+      global.refreshFxUI = function () { refreshPanel(); };
+      global.applyFxGains = function () {
+        if (graph) applyEqGains();
+        else if (needsGraph() && corsOk === true) ensureGraph();
+        /* corsOk belum diketahui: biar onTrackStart probe di latar,
+           jangan reload lagu yang baru saja mulai */
+      };
+      global.setFx = function (name) { setPreset(name, { toast: true }); };
+    }
+    if (global.document && global.document.addEventListener && !init._gestureBound) {
+      init._gestureBound = true;
+      global.document.addEventListener("pointerdown", resumeCtx);
+    }
+    renderPanel();
+    refreshPanel();
+    return api;
+  }
+
+  var api = {
+    init: init,
+    renderPanel: renderPanel,
+    refreshPanel: refreshPanel,
+    setPreset: setPreset,
+    setBand: setBand,
+    setCrossfade: setCrossfade,
+    setSkipSilence: setSkipSilence,
+    resetAll: resetAll,
+    getSettings: function () { return clone(settings); },
+    handleNext: handleNext,
+    onTrackStart: onTrackStart,
+    afterLoad: afterLoad,
+    onOutputChange: onOutputChange,
+    cancelFades: cancelFades,
+    summaryText: summaryText,
+    eqStatusText: eqStatusText,
+    BANDS: BANDS,
+    PRESETS: PRESETS,
+    DEFAULTS: clone(DEFAULTS),
+    _internals: {
+      sanitize: sanitize,
+      loadSettings: loadSettings,
+      computeNextIndex: computeNextIndex,
+      computeRms: computeRms,
+      decideSkip: decideSkip,
+      rampFactor: rampFactor,
+      needsGraph: needsGraph,
+      ensureGraph: ensureGraph,
+      probeCors: probeCors,
+      tick: tick,
+      getGraph: function () { return graph; },
+      getEqState: function () { return eqState; },
+      getTransition: function () { return transition; },
+      getAudio2: function () { return audio2; },
+      QUIET_RMS: QUIET_RMS
+    }
+  };
+  global.nx45fx = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+
+  /* auto-init di browser; tes Node menyuntik deps sendiri */
+  if (global.document && !global.__NX45FX_NO_AUTO__) {
+    try { init(); } catch (e) { /* modul suara tidak boleh mematikan web */ }
+  }
+})(typeof window !== "undefined" ? window : globalThis);
+
 
 /* ---------- kartu gambar (Canvas 2D, tanpa library) ---------- */
 function rr(ctx, x, y, w, h, r) {
@@ -12825,6 +14765,11 @@ function closeIslandPage(fromPop) {
   var irow = $("acc-island-row"); if (irow) irow.addEventListener("click", function () { openIslandPage(); });
   var iback = $("acc-island-back"); if (iback) iback.addEventListener("click", function () { closeIslandPage(false); });
   var crow = $("acc-icon-row"); if (crow) crow.addEventListener("click", function () { openIconPage(); });
+  var srow = $("acc-sound-row");
+  if (srow) srow.addEventListener("click", function () {
+    closeAccSettings();
+    setTimeout(function () { nx45fx.renderPanel(); showSheetEl($("fxsheet")); }, 60);
+  });
   var cback = $("acc-icon-back"); if (cback) cback.addEventListener("click", function () { closeIconPage(false); });
   buildIconGrid(); applyAppIcon(); /* V32 (D): grid ikon + terapkan pilihan tersimpan */
   nxLoadSettings();
@@ -13817,6 +15762,1767 @@ function vlExportDone(blob, resumeMain, type, hadAudio) {
     auth.signOut().then(function () { toast("Kamu sudah keluar."); }).catch(function () {});
   });
 })();
+</script>
+
+<script>
+/* ===== V45 mode chord + lirik ===== */
+/* ============================================================
+   Noctonyx V45 — MODUL MODE "CHORD + LIRIK" (nx45cl)
+   ------------------------------------------------------------
+   Tempel file ini di dalam tag script tersendiri SEBELUM
+   penutup body (sesudah script utama V44), dan chord-lyric.css
+   di dalam tag style utama. Lihat INTEGRASI.md.
+
+   Apa yang dilakukan modul ini:
+   - Menambah toggle segment "Lirik | Chord + Lirik" di area
+     lirik Now Playing (#lyrics, di bawah .lhead).
+   - Saat mode Chord + Lirik aktif: baris lirik sinkron dirender
+     ulang di panel sendiri (#nx45cl-panel, di dalam .lyr-main)
+     dengan chord di ATAS kata, baris aktif terang mengikuti
+     waktu lagu, chord yang sedang bunyi dilingkari, pill info
+     capo + kunci dasar, tombol transpose -/+ , auto-scroll
+     halus yang menghormati jeda manual V44.
+   - Chord tetap di dalam Now Playing. Tidak ada halaman baru.
+
+   KEJUJURAN DATA (penting, jangan dihapus):
+   Bank chord V44 (CHORD_BANK, 70 lagu) hanya berisi URUTAN
+   chord per bagian: { t, a, k, i:[Intro], v:[Verse], c:[Chorus] }.
+   Tidak ada posisi kata, tidak ada waktu per chord, tidak ada
+   data capo. Jadi pemetaan chord-ke-kata di modul ini adalah
+   PERKIRAAN, dibangun dari model yang sama persis dengan panel
+   Chord V44:
+     1. CHORD_TIMELINE membagi durasi lagu jadi bagian
+        Intro 8% | Verse 27% | Chorus 24% | Verse 18% | Chorus 23%.
+     2. Di dalam satu bagian, chord dibagi rata (persis seperti
+        chordAt() di V44: slot = floor(progresBagian * jumlahChord)).
+     3. Kejadian chord (waktu mulai tiap slot) lalu ditempelkan
+        ke baris lirik yang sedang dinyanyikan pada waktu itu,
+        dan ke kata yang proporsi waktunya paling dekat di dalam
+        baris (bobot panjang kata, sama seperti lirik per kata V43).
+   UI menampilkan label kecil "Posisi chord perkiraan" supaya
+   pengguna tahu ini bukan posisi resmi. Chord TIDAK PERNAH
+   dikarang: lagu di luar bank = pesan jujur, bukan tebakan.
+   Lirik juga tidak dikarang: tanpa baris berwaktu = pesan jujur.
+
+   Hook V44 yang dipakai (nama persis, semua diakses lewat
+   window[...] dengan guard, jadi modul tidak melempar error
+   kalau salah satu tidak ada):
+     current, curPos(), curDur(), lyricsModeOn(),
+     findChordEntry(track), CHORD_TIMELINE, chordSlot(entry,part,idx),
+     chordTransFor(id), chordApplyTrans(name,n), chordTranspose(delta),
+     transposeChord(name,n) [cadangan], fetchLyrics(track),
+     lyrLines, lyrTrackId, lyrCache, lyrOpts,
+     lyrAutoScrollOn(), lyrManualScroll(), lyrPauseUntil,
+     lyrFixLineHeights(), lyrBuildCache(), syncLyrics(pos,force),
+     updateLyrJumpBtn(), isYT(track), ytPlayer, audio, store
+   DOM V44 yang dipakai: #lyrics, #lyrics .lhead, #lyrics .lyr-main,
+     #lyr-body (hanya disembunyikan saat mode aktif, isinya TIDAK
+     disentuh — syncLyrics menganggap anak #lyr-body 1:1 dengan
+     baris lirik, jadi modul ini memakai panelnya sendiri).
+   ============================================================ */
+(function () {
+  "use strict";
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  if (window.nx45cl) return; /* jangan pasang dua kali */
+
+  /* ---------- akses global V44 yang aman ---------- */
+  function gv(name, fallback) {
+    try {
+      var v = window[name];
+      return v === undefined ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+  function callG(name, args, fallback) {
+    var fn = gv(name, null);
+    if (typeof fn !== "function") return fallback;
+    try { return fn.apply(null, args || []); } catch (e) { return fallback; }
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+
+  /* ---------- transpose cadangan (salinan logika V44) ----------
+     Dipakai hanya kalau transposeChord/chordApplyTrans V44 tidak
+     ditemukan. Jalur utama selalu memakai fungsi V44 supaya hasil
+     transpose modul ini dan panel Chord tidak pernah beda. */
+  var NX45CL_SHARP = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  var NX45CL_FLAT = { "Db": "C#", "Eb": "D#", "Gb": "F#", "Ab": "G#", "Bb": "A#" };
+  function nx45clTranspose(name, n) {
+    if (!n) return name;
+    var m = /^([A-G])([#b]?)(.*)$/.exec(String(name || "").trim());
+    if (!m) return name;
+    var root = m[1] + (m[2] || "");
+    if (NX45CL_FLAT[root]) root = NX45CL_FLAT[root];
+    var idx = NX45CL_SHARP.indexOf(root);
+    if (idx < 0) return name;
+    return NX45CL_SHARP[((idx + n) % 12 + 12) % 12] + (m[3] || "");
+  }
+  function applyTrans(name, n) {
+    if (!n) return name;
+    var out = callG("chordApplyTrans", [name, n], null);
+    if (typeof out === "string" && out) return out;
+    out = callG("transposeChord", [name, n], null);
+    if (typeof out === "string" && out) return out;
+    return nx45clTranspose(name, n);
+  }
+  function transFor(trackId) {
+    var v = callG("chordTransFor", [trackId], null);
+    return typeof v === "number" ? v : 0;
+  }
+
+  /* ---------- model chord: kejadian (event) per slot ----------
+     Sama persis dengan chordAt() V44, tapi dienumerasi semua:
+     tiap bagian CHORD_TIMELINE dibagi rata ke chord-nya.
+     slotFn(entry, part, idx) harus menghormati editan pengguna
+     (chordSlot V44); kalau tidak ada, pakai isi bank apa adanya. */
+  var NX45CL_TIMELINE_FALLBACK = [
+    { n: "Intro", key: "i", d: 0.08 },
+    { n: "Verse", key: "v", d: 0.27 },
+    { n: "Chorus", key: "c", d: 0.24 },
+    { n: "Verse", key: "v", d: 0.18 },
+    { n: "Chorus", key: "c", d: 0.23 }
+  ];
+  function nx45clBuildEvents(entry, dur, timeline, slotFn) {
+    var events = [];
+    if (!entry || !(dur > 0)) return events;
+    var tl = (timeline && timeline.length) ? timeline : NX45CL_TIMELINE_FALLBACK;
+    var acc = 0;
+    for (var i = 0; i < tl.length; i++) {
+      var part = tl[i].key;
+      var list = entry[part] || [];
+      var start = acc * dur;
+      var span = tl[i].d * dur;
+      for (var j = 0; j < list.length; j++) {
+        var name = null;
+        if (typeof slotFn === "function") {
+          try { name = slotFn(entry, part, j); } catch (e) { name = null; }
+        }
+        if (!name) name = list[j];
+        if (!name) continue;
+        events.push({
+          time: start + (span * j) / list.length,
+          end: start + (span * (j + 1)) / list.length,
+          name: name, part: part, idx: j, section: tl[i].n
+        });
+      }
+      acc += tl[i].d;
+    }
+    events.sort(function (a, b) { return a.time - b.time; });
+    return events;
+  }
+
+  /* ---------- pemetaan chord -> baris/kata (PERKIRAAN) ----------
+     Untuk tiap baris lirik [t, tBerikutnya):
+       - chord yang sedang bunyi di awal baris ditempel di kata
+         pertama (pemain gitar butuh tahu chord saat baris mulai,
+         walau chord itu mulai di baris sebelumnya);
+       - chord yang berganti di tengah baris ditempel di kata
+         yang fraksi waktunya (bobot panjang kata + 1, sama
+         seperti lyrWordPrepare V43) memuat waktu ganti itu;
+       - chord sama berurutan di satu baris hanya ditampilkan
+         sekali (yang pertama);
+       - beberapa chord yang jatuh di kata yang sama digabung
+         dalam satu label ("C G") supaya tidak ada yang hilang.
+     Baris yang sangat panjang jedanya (break instrumental)
+     dibatasi 14 detik supaya chord break tidak menumpuk di
+     kata terakhir; chord break tetap dilingkari lewat pencarian
+     penempatan terakhir sebelum posisi lagu (lihat sync()). */
+  var NX45CL_LINE_MAX_SPAN = 14;
+  function wordWeights(words) {
+    var weights = [], total = 0, i, wt;
+    for (i = 0; i < words.length; i++) {
+      wt = words[i].length + 1;
+      weights.push(wt); total += wt;
+    }
+    var starts = [], acc = 0;
+    for (i = 0; i < weights.length; i++) {
+      starts.push(total > 0 ? acc / total : 0);
+      acc += weights[i];
+    }
+    return starts;
+  }
+  function nx45clMapLines(lines, events, dur) {
+    var out = [];
+    if (!lines || !lines.length) return out;
+    events = events || [];
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i] || {};
+      var t0 = typeof ln.t === "number" ? ln.t : 0;
+      var t1 = (i + 1 < lines.length && typeof lines[i + 1].t === "number")
+        ? lines[i + 1].t : (dur > 0 ? dur : t0 + 4);
+      if (!(t1 > t0)) t1 = t0 + 3;
+      var spanEnd = Math.min(t1, t0 + NX45CL_LINE_MAX_SPAN);
+      var text = String(ln.text || "").trim();
+      var words = text ? text.split(/\s+/) : ["···"];
+      var starts = wordWeights(words);
+
+      /* kejadian yang relevan untuk baris ini */
+      var rel = [];
+      var activeAtStart = null;
+      for (var e = 0; e < events.length; e++) {
+        if (events[e].time <= t0) activeAtStart = events[e];
+        else if (events[e].time < spanEnd) rel.push(events[e]);
+        else break;
+      }
+      var seq = [];
+      if (activeAtStart) seq.push({ ev: activeAtStart, frac: 0 });
+      for (var r = 0; r < rel.length; r++) {
+        seq.push({ ev: rel[r], frac: (rel[r].time - t0) / (spanEnd - t0) });
+      }
+      /* buang chord sama berurutan (simpan yang pertama) */
+      var dedup = [];
+      for (var s = 0; s < seq.length; s++) {
+        if (dedup.length && dedup[dedup.length - 1].ev.name === seq[s].ev.name) continue;
+        dedup.push(seq[s]);
+      }
+      /* tempel ke kata, gabung yang jatuh di kata sama */
+      var placements = [];
+      for (var d = 0; d < dedup.length; d++) {
+        var f = Math.max(0, Math.min(0.999, dedup[d].frac));
+        var wi = 0;
+        for (var w = 0; w < starts.length; w++) {
+          if (f >= starts[w]) wi = w; else break;
+        }
+        var last = placements[placements.length - 1];
+        if (last && last.word === wi) {
+          last.chords.push(dedup[d].ev);
+        } else {
+          placements.push({ word: wi, chords: [dedup[d].ev] });
+        }
+      }
+      out.push({ t: t0, end: t1, text: text, words: words, placements: placements });
+    }
+    return out;
+  }
+
+  /* ---------- pill capo + kunci dasar ----------
+     Bank V44 tidak punya field capo: chord ditulis apa adanya
+     di kunci dasar entry.k, jadi "Tanpa capo" adalah fakta dari
+     datanya (yang ditampilkan = yang dimainkan), bukan tebakan.
+     Kalau kelak entri bank punya field capo (angka fret), pill
+     otomatis menampilkannya. Transpose menggeser kunci tampil,
+     kunci dasar tetap kunci asli lagu. */
+  function nx45clPillText(entry, tr) {
+    if (!entry || !entry.k) return "";
+    var shown = applyTrans(entry.k, tr || 0);
+    var capo = typeof entry.capo === "number" ? entry.capo : 0;
+    var head = capo > 0
+      ? "Capo fret " + capo + " (kunci " + shown + ")"
+      : "Tanpa capo (kunci " + shown + ")";
+    var txt = head + " · Kunci dasar: " + entry.k;
+    if (tr) txt += " · Transpose " + (tr > 0 ? "+" : "") + tr;
+    return txt;
+  }
+
+  /* ---------- state ---------- */
+  var state = {
+    on: false,
+    built: false,
+    trackId: null,
+    entry: null,
+    lines: null,
+    estimated: false,
+    instrumental: false,
+    settled: false,
+    signature: "",
+    lineEls: [],
+    chordEls: [],      /* [{el, raw:[nama], times:[detik], line:i}] */
+    activeLine: -2,
+    activeChordEl: null,
+    lastTrans: null,
+    ownPauseUntil: 0,
+    wasLyrOn: false,
+    timer: null
+  };
+  var ownRes = {};     /* trackId -> hasil fetchLyrics yang kita minta */
+  var pendingRes = {}; /* trackId -> true selagi fetch berjalan */
+  var dom = {};
+
+  function prefGet() {
+    var store = gv("store", null);
+    if (store && typeof store.get === "function") {
+      try { return !!store.get("chordlyric_mode", false); } catch (e) {}
+    }
+    try { return window.localStorage.getItem("nx_chordlyric_mode") === "true"; }
+    catch (e) { return false; }
+  }
+  function prefSet(on) {
+    var store = gv("store", null);
+    if (store && typeof store.set === "function") {
+      try { store.set("chordlyric_mode", !!on); return; } catch (e) {}
+    }
+    try { window.localStorage.setItem("nx_chordlyric_mode", on ? "true" : "false"); }
+    catch (e) {}
+  }
+
+  /* ---------- bangun DOM (sekali) ---------- */
+  function findChildByClass(parent, cls) {
+    if (!parent || !parent.children) return null;
+    for (var i = 0; i < parent.children.length; i++) {
+      var c = parent.children[i];
+      if (c.classList && c.classList.contains(cls)) return c;
+    }
+    return null;
+  }
+  function build() {
+    if (state.built) return true;
+    var lyrics = document.getElementById("lyrics");
+    if (!lyrics) return false;
+    var lhead = findChildByClass(lyrics, "lhead");
+    var main = findChildByClass(lyrics, "lyr-main");
+    if (!main) return false;
+
+    /* bar toggle, tepat di bawah header Lirik */
+    var bar = el("div", "nx45cl-bar");
+    bar.id = "nx45cl-bar";
+    var seg = el("div", "nx45cl-seg");
+    seg.setAttribute("role", "group");
+    seg.setAttribute("aria-label", "Mode lirik");
+    var tabLyr = el("button", "nx45cl-tab on", "Lirik");
+    tabLyr.type = "button"; tabLyr.id = "nx45cl-tab-lyr";
+    tabLyr.setAttribute("aria-pressed", "true");
+    var tabChord = el("button", "nx45cl-tab", "Chord + Lirik");
+    tabChord.type = "button"; tabChord.id = "nx45cl-tab-chord";
+    tabChord.setAttribute("aria-pressed", "false");
+    seg.appendChild(tabLyr);
+    seg.appendChild(tabChord);
+    bar.appendChild(seg);
+
+    /* baris pill capo/kunci + transpose */
+    var info = el("div", "nx45cl-info");
+    info.id = "nx45cl-info";
+    info.hidden = true;
+    var pill = el("span", "nx45cl-pill");
+    pill.id = "nx45cl-pill";
+    var trans = el("span", "nx45cl-trans");
+    var btnDown = el("button", "nx45cl-trans-btn", "−");
+    btnDown.type = "button"; btnDown.id = "nx45cl-trans-down";
+    btnDown.setAttribute("aria-label", "Turun setengah nada");
+    var transVal = el("span", "nx45cl-trans-val", "0");
+    transVal.id = "nx45cl-trans-val";
+    transVal.setAttribute("aria-live", "polite");
+    var btnUp = el("button", "nx45cl-trans-btn", "+");
+    btnUp.type = "button"; btnUp.id = "nx45cl-trans-up";
+    btnUp.setAttribute("aria-label", "Naik setengah nada");
+    trans.appendChild(btnDown);
+    trans.appendChild(transVal);
+    trans.appendChild(btnUp);
+    info.appendChild(pill);
+    info.appendChild(trans);
+
+    var note = el("p", "nx45cl-note");
+    note.id = "nx45cl-note";
+    note.hidden = true;
+
+    /* panel chord+lirik: saudara #lyr-body di dalam .lyr-main.
+       Isi #lyr-body tidak disentuh sama sekali. */
+    var panel = el("div", "nx45cl-panel");
+    panel.id = "nx45cl-panel";
+    panel.hidden = true;
+    panel.setAttribute("aria-label", "Chord dan lirik");
+    var scroll = el("div", "nx45cl-scroll");
+    scroll.id = "nx45cl-scroll";
+    var jump = el("button", "nx45cl-jump", "Baris saat ini");
+    jump.type = "button"; jump.id = "nx45cl-jump";
+    jump.hidden = true;
+    panel.appendChild(scroll);
+    panel.appendChild(jump);
+
+    if (lhead && lhead.nextSibling) lyrics.insertBefore(bar, lhead.nextSibling);
+    else lyrics.insertBefore(bar, main);
+    lyrics.insertBefore(info, main);
+    lyrics.insertBefore(note, main);
+    main.appendChild(panel);
+
+    dom = {
+      lyrics: lyrics, main: main, bar: bar, seg: seg,
+      tabLyr: tabLyr, tabChord: tabChord, info: info, pill: pill,
+      btnDown: btnDown, btnUp: btnUp, transVal: transVal,
+      note: note, panel: panel, scroll: scroll, jump: jump
+    };
+
+    tabLyr.addEventListener("click", function () { setMode(false); });
+    tabChord.addEventListener("click", function () { setMode(true); });
+    btnDown.addEventListener("click", function () { doTranspose(-1); });
+    btnUp.addEventListener("click", function () { doTranspose(1); });
+    jump.addEventListener("click", function () {
+      clearPause();
+      scrollToLine(state.activeLine, false);
+      updateJump();
+    });
+    /* geser manual di panel ini = jeda auto-scroll yang sama
+       dengan lirik biasa (lyrManualScroll V44, 7 detik) */
+    scroll.addEventListener("touchstart", manualPause, { passive: true });
+    scroll.addEventListener("wheel", manualPause, { passive: true });
+
+    state.built = true;
+    return true;
+  }
+
+  /* ---------- jeda manual / auto-scroll ---------- */
+  function manualPause() {
+    state.ownPauseUntil = Date.now() + 7000;
+    callG("lyrManualScroll", [], null);
+    updateJump();
+  }
+  function clearPause() {
+    state.ownPauseUntil = 0;
+    try { window.lyrPauseUntil = 0; } catch (e) {}
+  }
+  function autoScrollOn() {
+    if (Date.now() < state.ownPauseUntil) return false;
+    var v = callG("lyrAutoScrollOn", [], null);
+    return v === null ? true : !!v;
+  }
+  function lineVisible(idx) {
+    var lineEl = state.lineEls[idx];
+    if (!lineEl || !dom.scroll) return true;
+    try {
+      var br = dom.scroll.getBoundingClientRect();
+      var er = lineEl.getBoundingClientRect();
+      return er.top >= br.top - 4 && er.bottom <= br.bottom + 4;
+    } catch (e) { return true; }
+  }
+  function updateJump() {
+    if (!dom.jump) return;
+    var show = state.on && state.activeLine >= 0 &&
+      !autoScrollOn() && !lineVisible(state.activeLine);
+    dom.jump.hidden = !show;
+  }
+  function scrollToLine(idx, instant) {
+    var lineEl = state.lineEls[idx];
+    if (!lineEl || !dom.scroll) return;
+    var sc = dom.scroll;
+    var target;
+    try {
+      var br = sc.getBoundingClientRect();
+      var er = lineEl.getBoundingClientRect();
+      var top = er.top - br.top + sc.scrollTop;
+      target = top - sc.clientHeight * 0.38;
+    } catch (e) { return; }
+    var maxS = Math.max(0, (sc.scrollHeight || 0) - (sc.clientHeight || 0));
+    target = Math.max(0, Math.min(maxS, target));
+    var reduce = false;
+    try {
+      reduce = !!(window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    } catch (e) {}
+    if (typeof sc.scrollTo === "function") {
+      try {
+        sc.scrollTo({ top: target, behavior: (instant || reduce) ? "auto" : "smooth" });
+        return;
+      } catch (e) {}
+    }
+    sc.scrollTop = target;
+  }
+
+  /* ---------- data lagu aktif ---------- */
+  function currentTrack() { return gv("current", null); }
+  function trackDur(track, lines) {
+    var d = callG("curDur", [], 0) || (track && track.duration) || 0;
+    if (!(d > 0) && lines && lines.length) {
+      /* durasi belum diketahui (pemutar belum siap): perkirakan
+         dari baris terakhir supaya chord tetap bisa dipetakan;
+         begitu durasi asli datang, signature berubah dan panel
+         digambar ulang dengan durasi yang benar. */
+      d = (lines[lines.length - 1].t || 0) + 10;
+    }
+    return d;
+  }
+  function lyricsData(track) {
+    /* sumber baris berwaktu, urutan: hasil fetch kita sendiri,
+       cache V44, lalu lyrLines yang sedang tampil. */
+    var res = ownRes[track.id] || null;
+    if (!res) {
+      var cache = gv("lyrCache", null);
+      if (cache && cache[track.id]) res = cache[track.id];
+    }
+    if (res) {
+      return {
+        lines: (res.lines && res.lines.length) ? res.lines : null,
+        estimated: !!res.estimated,
+        instrumental: !!res.instrumental,
+        settled: true
+      };
+    }
+    var lines = gv("lyrLines", null);
+    if (lines && lines.length && gv("lyrTrackId", null) === track.id) {
+      return { lines: lines, estimated: false, instrumental: false, settled: true };
+    }
+    return { lines: null, estimated: false, instrumental: false, settled: false };
+  }
+  function ensureFetch(track) {
+    if (ownRes[track.id] || pendingRes[track.id]) return;
+    var cache = gv("lyrCache", null);
+    if (cache && cache[track.id]) return;
+    var fn = gv("fetchLyrics", null);
+    if (typeof fn !== "function") return;
+    pendingRes[track.id] = true;
+    var p;
+    try { p = fn(track); } catch (e) { pendingRes[track.id] = false; return; }
+    if (p && typeof p.then === "function") {
+      p.then(function (res) {
+        pendingRes[track.id] = false;
+        ownRes[track.id] = res || { lines: null, plain: null, instrumental: false };
+        if (state.on) refresh(false);
+      }, function () {
+        pendingRes[track.id] = false;
+        ownRes[track.id] = { lines: null, plain: null, instrumental: false };
+        if (state.on) refresh(false);
+      });
+    } else {
+      pendingRes[track.id] = false;
+    }
+  }
+
+  /* ---------- render ---------- */
+  function clearScroll() {
+    while (dom.scroll.firstChild) dom.scroll.removeChild(dom.scroll.firstChild);
+    state.lineEls = [];
+    state.chordEls = [];
+    state.activeLine = -2;
+    state.activeChordEl = null;
+  }
+  function renderMessage(mainText, hintText) {
+    clearScroll();
+    var box = el("div", "nx45cl-msg");
+    box.appendChild(el("p", "nx45cl-msg-main", mainText));
+    if (hintText) box.appendChild(el("p", "nx45cl-msg-hint", hintText));
+    dom.scroll.appendChild(box);
+  }
+  function seekToLine(t) {
+    clearPause();
+    var track = currentTrack();
+    if (!track) return;
+    var yt = callG("isYT", [track], false);
+    if (yt) {
+      var player = gv("ytPlayer", null);
+      if (player && player.seekTo) {
+        try { player.seekTo(t + 0.01, true); } catch (e) {}
+        if (player.playVideo) { try { player.playVideo(); } catch (e) {} }
+      }
+    } else {
+      var audio = gv("audio", null);
+      if (audio) {
+        try {
+          audio.currentTime = t + 0.01;
+          if (audio.paused && audio.play) audio.play();
+        } catch (e) {}
+      }
+    }
+    sync(true);
+  }
+  function renderLines(mapped, tr) {
+    clearScroll();
+    /* ukuran teks mengikuti opsi lirik V44 (Kecil/Sedang/Besar) */
+    var size = "m";
+    var opts = gv("lyrOpts", null);
+    if (opts && (opts.size === "s" || opts.size === "l")) size = opts.size;
+    dom.panel.className = "nx45cl-panel nx45cl-sz-" + size;
+
+    mapped.forEach(function (line, li) {
+      var p = el("p", "nx45cl-line");
+      p.setAttribute("data-i", String(li));
+      var byWord = {};
+      line.placements.forEach(function (pl) { byWord[pl.word] = pl; });
+      line.words.forEach(function (word, wi) {
+        var w = el("span", "nx45cl-w");
+        var pl = byWord[wi] || null;
+        var ch = el("span", "nx45cl-ch");
+        if (pl) {
+          var raw = pl.chords.map(function (c) { return c.name; });
+          var times = pl.chords.map(function (c) { return c.time; });
+          ch.textContent = raw.map(function (n) { return applyTrans(n, tr); }).join(" ");
+          ch.setAttribute("data-raw", raw.join(","));
+          state.chordEls.push({ el: ch, raw: raw, times: times, line: li });
+        } else {
+          ch.setAttribute("aria-hidden", "true");
+        }
+        w.appendChild(ch);
+        w.appendChild(el("span", "nx45cl-txt", word));
+        p.appendChild(w);
+      });
+      p.addEventListener("click", function () { seekToLine(line.t); });
+      dom.scroll.appendChild(p);
+      state.lineEls.push(p);
+    });
+  }
+  function updateTransLabels(tr) {
+    state.lastTrans = tr;
+    if (dom.transVal) dom.transVal.textContent = tr > 0 ? "+" + tr : String(tr);
+    state.chordEls.forEach(function (c) {
+      c.el.textContent = c.raw.map(function (n) { return applyTrans(n, tr); }).join(" ");
+    });
+    if (dom.pill) dom.pill.textContent = nx45clPillText(state.entry, tr);
+  }
+  function doTranspose(delta) {
+    var track = currentTrack();
+    if (!track || !state.entry) return;
+    /* jalur utama: chordTranspose V44 (mengubah chordTransMap,
+       label #ch-trans-val, dan panel Chord sekaligus) */
+    if (typeof gv("chordTranspose", null) === "function") {
+      callG("chordTranspose", [delta], null);
+    } else {
+      var map = gv("chordTransMap", null);
+      if (map) {
+        var v = Math.max(-6, Math.min(6, (map[track.id] || 0) + delta));
+        map[track.id] = v;
+      }
+    }
+    updateTransLabels(transFor(track.id));
+  }
+
+  function refresh(force) {
+    if (!state.built || !state.on) return;
+    var track = currentTrack();
+    if (!track) {
+      if (state.signature !== "none" || force) {
+        state.signature = "none";
+        state.entry = null; state.lines = null;
+        dom.info.hidden = true;
+        dom.note.hidden = true;
+        renderMessage("Putar lagu dulu, lalu buka Chord + Lirik.", "");
+      }
+      return;
+    }
+    ensureFetch(track);
+    var entry = callG("findChordEntry", [track], null);
+    var data = lyricsData(track);
+    var dur = trackDur(track, data.lines);
+    var sig = [
+      track.id,
+      entry ? (entry.t + "|" + entry.a) : "nochord",
+      data.lines ? ("L" + data.lines.length + ":" + data.lines[0].t + ":" +
+        data.lines[data.lines.length - 1].t) : (data.settled ? "nolyr" : "loading"),
+      data.instrumental ? "inst" : "",
+      Math.round(dur)
+    ].join("::");
+    if (!force && sig === state.signature) {
+      /* transpose bisa berubah dari panel Chord: samakan label */
+      var trNow = transFor(track.id);
+      if (trNow !== state.lastTrans) updateTransLabels(trNow);
+      return;
+    }
+    var keepLine = state.activeLine;
+    state.signature = sig;
+    state.trackId = track.id;
+    state.entry = entry;
+    state.lines = data.lines;
+    state.estimated = data.estimated;
+    state.instrumental = data.instrumental;
+    state.settled = data.settled;
+
+    var tr = transFor(track.id);
+    dom.info.hidden = false;
+    dom.btnDown.disabled = !entry;
+    dom.btnUp.disabled = !entry;
+    dom.pill.hidden = !entry;
+    updateTransLabels(tr);
+
+    if (!data.lines && !data.settled) {
+      dom.note.hidden = true;
+      renderMessage("Memuat lirik…", "");
+      return;
+    }
+    if (!entry && !data.lines) {
+      dom.note.hidden = true;
+      renderMessage(
+        data.instrumental
+          ? "Lagu ini instrumental — tidak ada lirik."
+          : "Chord belum tersedia untuk lagu ini.",
+        data.instrumental
+          ? "Chord lagu ini juga belum ada di bank Noctonyx."
+          : "Lirik sinkron juga belum tersedia untuk lagu ini.");
+      return;
+    }
+    if (!entry) {
+      dom.note.hidden = true;
+      renderMessage("Chord belum tersedia untuk lagu ini.",
+        "Liriknya tetap bisa kamu baca di mode Lirik biasa. " +
+        "Bank chord Noctonyx terus ditambah.");
+      return;
+    }
+    if (!data.lines) {
+      dom.note.hidden = true;
+      renderMessage(
+        data.instrumental
+          ? "Lagu ini instrumental — tidak ada lirik."
+          : "Lirik sinkron belum tersedia untuk lagu ini.",
+        "Chord lagu ini tetap bisa dibuka lewat tombol Chord di pemutar.");
+      return;
+    }
+
+    var events = nx45clBuildEvents(entry, dur,
+      gv("CHORD_TIMELINE", null),
+      gv("chordSlot", null));
+    var mapped = nx45clMapLines(data.lines, events, dur);
+    renderLines(mapped, tr);
+    dom.note.hidden = false;
+    dom.note.textContent = "Posisi chord perkiraan — mengikuti progresi lagu, " +
+      "bukan deteksi audio." +
+      (data.estimated ? " Waktu baris lirik juga perkiraan." : "");
+    /* gambar ulang di tengah lagu (durasi baru datang / ganti
+       lagu): kembali ke baris aktif, jangan lempar ke atas */
+    sync(true);
+    if (state.activeLine >= 0) scrollToLine(state.activeLine, true);
+    else if (keepLine >= 0 && dom.scroll) dom.scroll.scrollTop = 0;
+    updateJump();
+  }
+
+  /* ---------- sinkron baris + chord aktif ---------- */
+  function sync(force) {
+    if (!state.on || !state.lines || !state.lineEls.length) return;
+    var pos = callG("curPos", [], 0) || 0;
+    var idx = -1;
+    for (var i = 0; i < state.lines.length; i++) {
+      if (state.lines[i].t <= pos) idx = i; else break;
+    }
+    if (idx !== state.activeLine || force) {
+      var changed = idx !== state.activeLine;
+      state.activeLine = idx;
+      state.lineEls.forEach(function (lineEl, li) {
+        lineEl.classList.toggle("on", li === idx);
+        lineEl.classList.toggle("done", li < idx);
+      });
+      if (changed && idx >= 0 && autoScrollOn()) scrollToLine(idx, false);
+    }
+    /* chord yang sedang bunyi: penempatan dengan waktu mulai
+       terbesar yang sudah lewat; kalau seri (chord sama diulang
+       di awal baris berikutnya), pilih yang di baris aktif /
+       baris terdekat sebelumnya. */
+    var best = null, bestTime = -Infinity, bestLineDist = Infinity;
+    state.chordEls.forEach(function (c) {
+      for (var k = 0; k < c.times.length; k++) {
+        var t = c.times[k];
+        if (t > pos) continue;
+        var dist = idx >= 0 ? Math.abs(c.line - idx) : c.line;
+        if (c.line > idx && idx >= 0) dist += 1000; /* jangan lompat ke baris depan */
+        if (t > bestTime || (t === bestTime && dist < bestLineDist)) {
+          best = c; bestTime = t; bestLineDist = dist;
+        }
+      }
+    });
+    var bestEl = best ? best.el : null;
+    if (bestEl !== state.activeChordEl || force) {
+      if (state.activeChordEl) state.activeChordEl.classList.remove("on");
+      state.activeChordEl = bestEl;
+      if (bestEl) bestEl.classList.add("on");
+    }
+    updateJump();
+  }
+
+  /* ---------- nyala / mati ---------- */
+  function setMode(on) {
+    if (!build()) return;
+    on = !!on;
+    var was = state.on;
+    state.on = on;
+    dom.lyrics.classList.toggle("nx45cl-on", on);
+    dom.panel.hidden = !on;
+    dom.info.hidden = !on;
+    if (!on) dom.note.hidden = true;
+    dom.tabLyr.classList.toggle("on", !on);
+    dom.tabChord.classList.toggle("on", on);
+    dom.tabLyr.setAttribute("aria-pressed", on ? "false" : "true");
+    dom.tabChord.setAttribute("aria-pressed", on ? "true" : "false");
+    prefSet(on);
+    if (on) {
+      state.signature = "";
+      refresh(true);
+      sync(true);
+      if (state.activeLine >= 0) scrollToLine(state.activeLine, true);
+    } else if (was) {
+      /* kembalikan lirik biasa persis seperti semula: tinggi
+         baris dikunci ulang (selagi tersembunyi pengukurannya
+         bisa 0), cache scroll dibangun ulang, sorotan disegarkan */
+      var lyrOn = callG("lyricsModeOn", [], null);
+      if (lyrOn) {
+        callG("lyrFixLineHeights", [], null);
+        callG("lyrBuildCache", [], null);
+        callG("syncLyrics", [callG("curPos", [], 0) || 0, true], null);
+        callG("updateLyrJumpBtn", [], null);
+      }
+    }
+  }
+
+  function tick() {
+    if (!state.on) return;
+    var lyrOn = callG("lyricsModeOn", [], null);
+    if (lyrOn === false) { state.wasLyrOn = false; return; }
+    if (lyrOn && !state.wasLyrOn) {
+      /* baru masuk mode Lirik lagi: segarkan + lompat ke baris aktif */
+      state.wasLyrOn = true;
+      refresh(false);
+      sync(true);
+      if (state.activeLine >= 0) scrollToLine(state.activeLine, true);
+      return;
+    }
+    refresh(false); /* deteksi ganti lagu / lirik baru datang */
+    sync(false);
+  }
+
+  function destroy() {
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+    if (state.built) {
+      setMode(false);
+      [dom.bar, dom.info, dom.note, dom.panel].forEach(function (n) {
+        if (n && n.parentNode) n.parentNode.removeChild(n);
+      });
+      dom.lyrics.classList.remove("nx45cl-on");
+    }
+    state.built = false;
+    state.on = false;
+    try { delete window.nx45cl; } catch (e) { window.nx45cl = undefined; }
+  }
+
+  function init() {
+    if (!build()) return false;
+    state.timer = setInterval(tick, 300);
+    if (state.timer && typeof state.timer.unref === "function") state.timer.unref();
+    if (prefGet()) setMode(true);
+    return true;
+  }
+
+  var api = {
+    version: "V45-modul-chord-1",
+    setMode: setMode,
+    isOn: function () { return state.on; },
+    refresh: function () { refresh(true); sync(true); },
+    destroy: destroy,
+    /* untuk tes + koordinator: fungsi murni pemetaan */
+    _test: {
+      buildEvents: nx45clBuildEvents,
+      mapLines: nx45clMapLines,
+      pillText: nx45clPillText,
+      transpose: nx45clTranspose,
+      tick: tick,
+      sync: sync,
+      state: state
+    }
+  };
+  window.nx45cl = api;
+  if (typeof module !== "undefined" && module && module.exports) {
+    module.exports = api;
+  }
+
+  if (!init()) {
+    /* script ditempel sebelum markup #lyrics: tunggu DOM siap */
+    if (document.addEventListener) {
+      document.addEventListener("DOMContentLoaded", function () { init(); });
+    }
+  }
+})();
+
+</script>
+<script>
+/* ===== V45 dengar bersama ===== */
+/* ============================================================
+   Noctonyx V45 — Modul Dengar Bersama (room dengar bareng)
+   ------------------------------------------------------------
+   Cara pakai: tempel file ini sebagai <script> TERAKHIR sebelum
+   </body>, SETELAH script login Firebase V44 (script itu yang
+   menjalankan firebase.initializeApp dengan konfigurasi yang
+   sudah ada; modul ini tidak membawa konfigurasi/secret apa pun,
+   hanya memakai window.firebase yang sudah terinisialisasi).
+
+   Data room disimpan di Realtime Database:
+     /noctonyx/rooms/<KODE>/meta     {hostUid, hostName, createdAt, closed}
+     /noctonyx/rooms/<KODE>/playback {track, playing, pos, dur, ts, by}
+     /noctonyx/rooms/<KODE>/members/<uid> {name, host, joinedAt}
+     /noctonyx/rooms/<KODE>/queue/<pushId> {track, byUid, byName, ts}
+     /noctonyx/rooms/<KODE>/chat/<pushId>  {uid, name, text, ts}
+   track = bentuk slimTrack() V44 (YouTube: id "yt:<videoId>",
+   source "youtube", videoId, title, duration, user{name}, thumb;
+   Audius: id, source "audius", title, duration, permalink,
+   user{name}, artwork).
+
+   Cara sinkron (jujur): host adalah sumber kebenaran. Modul
+   memeriksa pemutar host 1x/detik; ganti lagu / jeda / lanjut /
+   lompat posisi langsung disiarkan, selain itu posisi disiarkan
+   tiap 4 detik. Anggota mengikuti siaran itu dan mengoreksi
+   posisi kalau meleset lebih dari 2 detik. Karena ada jeda
+   jaringan dan buffering, posisi antar HP bisa beda 1-3 detik —
+   tidak persis sama, dan lagu YouTube tetap diputar dari
+   pemutar embed YouTube di HP masing-masing.
+   Host keluar (atau koneksinya putus) = room ditutup untuk
+   semua. Anggota keluar = hanya dirinya yang hilang dari daftar.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* ---------- helper murni (juga dipakai tes Node) ---------- */
+  /* Huruf/angka yang gampang dibaca & diketik: tanpa 0/O, 1/I/L. */
+  var NX45DB_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  function nx45dbMakeCode(rand) {
+    var r = typeof rand === "function" ? rand : Math.random;
+    var out = "";
+    for (var i = 0; i < 6; i++) {
+      out += NX45DB_ALPHABET.charAt(Math.floor(r() * NX45DB_ALPHABET.length) % NX45DB_ALPHABET.length);
+    }
+    return out;
+  }
+  function nx45dbNormalizeCode(s) {
+    return String(s == null ? "" : s).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  }
+  function nx45dbEsc(s) {
+    return String(s == null ? "" : s).replace(/[&<>\"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  var NX45DB_CHAT_MAX = 200;
+  function nx45dbCleanChat(s) {
+    return String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, NX45DB_CHAT_MAX);
+  }
+  function nx45dbCleanName(s) {
+    var n = String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, 40);
+    return n || "Tamu";
+  }
+  /* Lagu -> bentuk aman untuk RTDB (tidak ada undefined, ukuran dibatasi). */
+  function nx45dbTrackToRoom(t) {
+    if (!t || typeof t !== "object" || !t.id) return null;
+    var title = String(t.title || "Lagu").slice(0, 200);
+    var artist = String((t.user && t.user.name) || "").slice(0, 120);
+    if (t.source === "youtube" || t.videoId || String(t.id).indexOf("yt:") === 0) {
+      var vid = String(t.videoId || String(t.id).replace(/^yt:/, ""));
+      if (!vid) return null;
+      return {
+        id: "yt:" + vid, source: "youtube", videoId: vid, title: title,
+        duration: Math.max(0, Math.round(t.duration || 0)),
+        permalink: "https://www.youtube.com/watch?v=" + vid,
+        channelId: t.channelId || null,
+        user: { name: artist || "YouTube" },
+        artwork: null,
+        thumb: t.thumb || ("https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg")
+      };
+    }
+    var art = null;
+    if (t.artwork && typeof t.artwork === "object") {
+      art = {};
+      ["150x150", "480x480", "1000x1000"].forEach(function (k) {
+        if (t.artwork[k]) art[k] = String(t.artwork[k]).slice(0, 500);
+      });
+      if (!Object.keys(art).length) art = null;
+    }
+    return {
+      id: String(t.id), source: "audius", title: title,
+      duration: Math.max(0, Math.round(t.duration || 0)),
+      permalink: t.permalink ? String(t.permalink).slice(0, 300) : null,
+      user: { name: artist },
+      artwork: art
+    };
+  }
+  /* Posisi host yang diperkirakan sekarang dari siaran terakhir. */
+  function nx45dbExpectedPos(pb, nowMs) {
+    if (!pb) return 0;
+    var pos = Math.max(0, Number(pb.pos) || 0);
+    if (pb.playing && pb.ts) {
+      var lewat = (nowMs - Number(pb.ts)) / 1000;
+      if (lewat > 0 && lewat < 3600) pos += lewat;
+    }
+    var dur = Number(pb.dur) || 0;
+    if (dur > 0) pos = Math.min(pos, dur);
+    return pos;
+  }
+
+  /* ============================================================
+     Inti room — tidak menyentuh DOM. Semua ketergantungan
+     disuntikkan lewat deps supaya bisa dites dengan mock:
+       deps.db          objek database (firebase.database() / mock)
+       deps.getUid()    uid pengguna yang login (string) / null
+       deps.getName()   nama tampil (profil) / ""
+       deps.player      {getState, playTrack, setPlaying, seek}
+       deps.onEvent     callback (jenis, data) untuk UI
+       deps.now()       opsional, default Date.now
+       deps.tsValue()   opsional, nilai timestamp server
+       deps.rand()      opsional, untuk kode room
+     player.getState() -> {track, playing, pos, dur} | null
+     ============================================================ */
+  function nx45dbCreateCore(deps) {
+    var db = deps.db;
+    var now = deps.now || function () { return Date.now(); };
+    var tsValue = deps.tsValue || function () { return now(); };
+    var emit = typeof deps.onEvent === "function" ? deps.onEvent : function () {};
+
+    var st = {
+      code: null, isHost: false, members: {}, queue: [], chat: [],
+      playback: null, meta: null, closed: false
+    };
+    var refs = [];           /* {ref, fn} listener yang harus dilepas */
+    var hostTimer = null, memberTimer = null;
+    var lastSent = null;     /* siaran host terakhir {trackId, playing, pos, at} */
+    var lastChatAt = 0;
+    var autoNextFor = "";    /* penanda auto-lanjut usulan, sekali per lagu */
+    var leaving = false;
+
+    function roomRef(code) { return db.ref("noctonyx/rooms/" + code); }
+    function uid() { return deps.getUid ? deps.getUid() : null; }
+    function myName() { return nx45dbCleanName(deps.getName ? deps.getName() : ""); }
+
+    function listen(ref, fn) {
+      ref.on("value", fn);
+      refs.push({ ref: ref, fn: fn });
+    }
+    function unlistenAll() {
+      refs.forEach(function (r) { try { r.ref.off("value", r.fn); } catch (e) {} });
+      refs = [];
+      if (hostTimer) { clearInterval(hostTimer); hostTimer = null; }
+      if (memberTimer) { clearInterval(memberTimer); memberTimer = null; }
+    }
+    function snapshot() {
+      return {
+        code: st.code, isHost: st.isHost, closed: st.closed,
+        members: st.members, queue: st.queue, chat: st.chat,
+        playback: st.playback, meta: st.meta
+      };
+    }
+    function fail(msg) { emit("error", { message: msg }); return Promise.reject(new Error(msg)); }
+
+    /* ---------- mengikuti siaran host (anggota) ---------- */
+    function followPlayback(pb) {
+      if (!pb || st.isHost || leaving) return;
+      st.playback = pb;
+      var track = pb.track ? nx45dbTrackToRoom(pb.track) : null;
+      if (!track) return;
+      var mine = deps.player.getState();
+      var target = nx45dbExpectedPos(pb, now());
+      if (!mine || !mine.track || mine.track.id !== track.id) {
+        deps.player.playTrack(track, target, !!pb.playing);
+        return;
+      }
+      if (!!mine.playing !== !!pb.playing) deps.player.setPlaying(!!pb.playing);
+      if (Math.abs((mine.pos || 0) - target) > 2) deps.player.seek(target);
+    }
+
+    function attachListeners(code) {
+      var base = roomRef(code);
+      listen(base.child("meta"), function (snap) {
+        var meta = snap.val();
+        if (!meta) {
+          if (st.code && !leaving) {
+            var was = st.code;
+            cleanupLocal();
+            emit("closed", { code: was, message: "Room ditutup host." });
+          }
+          return;
+        }
+        st.meta = meta;
+        if (meta.closed && !leaving) {
+          var was2 = st.code;
+          cleanupLocal();
+          emit("closed", { code: was2, message: "Room ditutup host." });
+          return;
+        }
+        emit("state", snapshot());
+      });
+      listen(base.child("playback"), function (snap) {
+        var pb = snap.val();
+        if (pb) { st.playback = pb; followPlayback(pb); }
+        emit("state", snapshot());
+      });
+      listen(base.child("members"), function (snap) {
+        st.members = snap.val() || {};
+        emit("state", snapshot());
+      });
+      listen(base.child("queue"), function (snap) {
+        var raw = snap.val() || {};
+        st.queue = Object.keys(raw).map(function (k) {
+          var q = raw[k] || {}; q.key = k; return q;
+        }).sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+        emit("state", snapshot());
+      });
+      var chatRef = base.child("chat");
+      if (chatRef.limitToLast) chatRef = chatRef.limitToLast(50);
+      listen(chatRef, function (snap) {
+        var raw = snap.val() || {};
+        st.chat = Object.keys(raw).map(function (k) {
+          var m = raw[k] || {}; m.key = k; return m;
+        }).sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+        emit("chat", snapshot());
+        emit("state", snapshot());
+      });
+      /* Koreksi drift berkala untuk anggota (sinyal host tiap 4 dtk
+         sudah memicu followPlayback; timer ini menutup celah kalau
+         buffering membuat posisi tertinggal di antara siaran). */
+      if (!st.isHost) {
+        memberTimer = setInterval(function () {
+          if (st.playback) followPlayback(st.playback);
+        }, 3000);
+      }
+    }
+
+    function cleanupLocal() {
+      unlistenAll();
+      st.code = null; st.isHost = false; st.members = {}; st.queue = [];
+      st.chat = []; st.playback = null; st.meta = null; st.closed = false;
+      lastSent = null; autoNextFor = "";
+    }
+
+    function enterRoom(code, isHost) {
+      st.code = code; st.isHost = !!isHost; st.closed = false; leaving = false;
+      var base = roomRef(code);
+      var meRef = base.child("members/" + uid());
+      var writes = [];
+      writes.push(meRef.set({ name: myName(), host: !!isHost, joinedAt: tsValue() }));
+      try {
+        if (isHost) base.onDisconnect().remove();
+        else meRef.onDisconnect().remove();
+      } catch (e) {}
+      return Promise.all(writes).then(function () {
+        attachListeners(code);
+        if (isHost) startHostLoop();
+        emit("joined", snapshot());
+        return snapshot();
+      });
+    }
+
+    /* ---------- buat / gabung / keluar ---------- */
+    function createRoom(triesLeft) {
+      if (!uid()) return fail("Masuk dulu pakai akun Google, baru bisa bikin room.");
+      if (st.code) return fail("Kamu sudah di room " + st.code + ". Keluar dulu kalau mau bikin room lain.");
+      var left = typeof triesLeft === "number" ? triesLeft : 5;
+      var code = nx45dbMakeCode(deps.rand);
+      return roomRef(code).once("value").then(function (snap) {
+        if (snap.val()) {
+          if (left <= 1) return fail("Gagal bikin kode room, coba lagi ya.");
+          return createRoom(left - 1);
+        }
+        var mine = deps.player.getState();
+        var track = mine && mine.track ? nx45dbTrackToRoom(mine.track) : null;
+        return roomRef(code).set({
+          meta: { hostUid: uid(), hostName: myName(), createdAt: tsValue(), closed: false },
+          playback: {
+            track: track, playing: !!(mine && mine.playing),
+            pos: mine ? Math.max(0, mine.pos || 0) : 0,
+            dur: mine ? Math.max(0, mine.dur || 0) : 0,
+            ts: tsValue(), by: uid()
+          }
+        }).then(function () { return enterRoom(code, true); });
+      }).catch(function (err) {
+        if (err && /sudah di room|Masuk dulu|Gagal bikin/.test(err.message || "")) throw err;
+        return fail("Room gagal dibuat. Cek koneksi, lalu coba lagi. Kalau terus gagal, aturan database mungkin belum mengizinkan folder rooms.");
+      });
+    }
+
+    function joinRoom(rawCode) {
+      if (!uid()) return fail("Masuk dulu pakai akun Google, baru bisa gabung room.");
+      var code = nx45dbNormalizeCode(rawCode);
+      if (code.length !== 6) return fail("Kode room harus 6 karakter. Cek lagi kodenya ya.");
+      if (st.code === code) { emit("state", snapshot()); return Promise.resolve(snapshot()); }
+      if (st.code) return fail("Kamu sudah di room " + st.code + ". Keluar dulu kalau mau gabung room lain.");
+      return roomRef(code).once("value").then(function (snap) {
+        var room = snap.val();
+        if (!room || !room.meta) return fail("Room " + code + " tidak ditemukan. Mungkin kodenya salah atau room-nya sudah ditutup.");
+        if (room.meta.closed) return fail("Room " + code + " sudah ditutup host.");
+        var count = room.members ? Object.keys(room.members).length : 0;
+        if (count >= 20 && !(room.members && room.members[uid()])) {
+          return fail("Room " + code + " sudah penuh (20 orang).");
+        }
+        return enterRoom(code, false).then(function (s) {
+          /* Langsung samakan lagu dengan host begitu gabung. */
+          if (room.playback) followPlayback(room.playback);
+          return s;
+        });
+      }).catch(function (err) {
+        if (err && /tidak ditemukan|sudah ditutup|sudah penuh|sudah di room|Masuk dulu|6 karakter/.test(err.message || "")) throw err;
+        return fail("Gagal gabung room. Cek koneksi, lalu coba lagi.");
+      });
+    }
+
+    function leaveRoom() {
+      if (!st.code) return Promise.resolve(snapshot());
+      leaving = true;
+      var code = st.code, wasHost = st.isHost;
+      var base = roomRef(code);
+      try { base.onDisconnect().cancel(); } catch (e) {}
+      try { base.child("members/" + uid()).onDisconnect().cancel(); } catch (e) {}
+      unlistenAll();
+      var p = wasHost ? base.remove() : base.child("members/" + uid()).remove();
+      return Promise.resolve(p).catch(function () {}).then(function () {
+        cleanupLocal();
+        leaving = false;
+        emit("left", { code: code, wasHost: wasHost });
+        return snapshot();
+      });
+    }
+
+    /* ---------- host: siarkan keadaan pemutar ---------- */
+    function hostBroadcast(force) {
+      if (!st.code || !st.isHost) return Promise.resolve(false);
+      var mine = deps.player.getState();
+      var track = mine && mine.track ? nx45dbTrackToRoom(mine.track) : null;
+      var playing = !!(mine && mine.playing);
+      var pos = mine ? Math.max(0, mine.pos || 0) : 0;
+      var dur = mine ? Math.max(0, mine.dur || 0) : 0;
+      var t = now();
+      var changed = !lastSent ||
+        (lastSent.trackId || null) !== (track ? track.id : null) ||
+        lastSent.playing !== playing ||
+        /* lompat posisi: posisi nyata jauh dari perkiraan jalan normal */
+        Math.abs(pos - (lastSent.pos + (lastSent.playing ? (t - lastSent.at) / 1000 : 0))) > 2.5;
+      var heartbeat = !lastSent || (t - lastSent.at) >= 4000;
+      if (!force && !changed && !heartbeat) return Promise.resolve(false);
+      lastSent = { trackId: track ? track.id : null, playing: playing, pos: pos, at: t };
+      return roomRef(st.code).child("playback").set({
+        track: track, playing: playing, pos: pos, dur: dur, ts: tsValue(), by: uid()
+      }).then(function () { return true; }).catch(function () { return false; });
+    }
+    function startHostLoop() {
+      if (hostTimer) clearInterval(hostTimer);
+      hostBroadcast(true);
+      hostTimer = setInterval(function () {
+        hostBroadcast(false);
+        maybeAutoNext();
+      }, 1000);
+    }
+    /* Usulan berikutnya diputar otomatis saat lagu host hampir habis
+       (host tetap bisa memutar manual kapan saja). */
+    function maybeAutoNext() {
+      if (!st.isHost || !st.queue.length) return;
+      var mine = deps.player.getState();
+      if (!mine || !mine.track || !mine.playing) return;
+      if (deps.repeatOne && deps.repeatOne()) return;
+      var sisa = (mine.dur || 0) - (mine.pos || 0);
+      if ((mine.dur || 0) > 0 && sisa > 0 && sisa < 1.2) {
+        var mark = mine.track.id + "@" + Math.round(mine.dur || 0);
+        if (autoNextFor === mark) return;
+        autoNextFor = mark;
+        hostPlayNext();
+      }
+    }
+    function hostPlayNext() {
+      if (!st.code) return fail("Kamu belum di room mana pun.");
+      if (!st.isHost) return fail("Hanya host yang bisa memutar usulan berikutnya.");
+      var next = st.queue[0];
+      if (!next || !next.track) return fail("Belum ada usulan lagu di antrean bersama.");
+      var track = nx45dbTrackToRoom(next.track);
+      if (!track) return fail("Usulan lagu itu tidak bisa diputar.");
+      return roomRef(st.code).child("queue/" + next.key).remove().then(function () {
+        deps.player.playTrack(track, 0, true);
+        lastSent = null;
+        return hostBroadcast(true);
+      }).then(function () { return snapshot(); });
+    }
+
+    /* ---------- antrean bersama & chat ---------- */
+    function suggestTrack(rawTrack) {
+      if (!st.code) return fail("Gabung atau bikin room dulu, baru bisa usul lagu.");
+      var track = nx45dbTrackToRoom(rawTrack);
+      if (!track) return fail("Lagu itu tidak bisa diusulkan.");
+      if (st.queue.length >= 30) return fail("Antrean bersama sudah penuh (30 lagu). Tunggu sebagian diputar dulu ya.");
+      var dup = st.queue.some(function (q) { return q.track && q.track.id === track.id; });
+      if (dup) return fail("Lagu itu sudah ada di antrean bersama.");
+      return roomRef(st.code).child("queue").push({
+        track: track, byUid: uid(), byName: myName(), ts: tsValue()
+      }).then(function () { return snapshot(); });
+    }
+    function removeSuggestion(key) {
+      if (!st.code) return fail("Kamu belum di room mana pun.");
+      var item = null;
+      st.queue.forEach(function (q) { if (q.key === key) item = q; });
+      if (!item) return fail("Usulan itu sudah tidak ada.");
+      if (!st.isHost && item.byUid !== uid()) return fail("Hanya host atau pengusul yang bisa menghapus usulan ini.");
+      return roomRef(st.code).child("queue/" + key).remove().then(function () { return snapshot(); });
+    }
+    function sendChat(rawText) {
+      if (!st.code) return fail("Gabung atau bikin room dulu, baru bisa chat.");
+      var text = nx45dbCleanChat(rawText);
+      if (!text) return fail("Tulis pesan dulu ya.");
+      var t = now();
+      if (t - lastChatAt < 800) return fail("Pelan-pelan ya, tunggu sebentar sebelum kirim lagi.");
+      lastChatAt = t;
+      return roomRef(st.code).child("chat").push({
+        uid: uid(), name: myName(), text: text, ts: tsValue()
+      }).then(function () { return snapshot(); });
+    }
+
+    return {
+      createRoom: createRoom,
+      joinRoom: joinRoom,
+      leaveRoom: leaveRoom,
+      sendChat: sendChat,
+      suggestTrack: suggestTrack,
+      removeSuggestion: removeSuggestion,
+      hostPlayNext: hostPlayNext,
+      hostBroadcast: hostBroadcast,
+      getState: snapshot,
+      destroy: function () { unlistenAll(); }
+    };
+  }
+
+  var api = {
+    makeCode: nx45dbMakeCode,
+    normalizeCode: nx45dbNormalizeCode,
+    esc: nx45dbEsc,
+    cleanChat: nx45dbCleanChat,
+    cleanName: nx45dbCleanName,
+    trackToRoom: nx45dbTrackToRoom,
+    expectedPos: nx45dbExpectedPos,
+    createCore: nx45dbCreateCore,
+    CHAT_MAX: NX45DB_CHAT_MAX
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  window.nx45db = api;
+
+  /* ============================================================
+     Bagian browser: sambungkan inti di atas ke V44.
+     Hook V44 yang dipakai (semua global dari script utama):
+       current, queue (lewat playFromList), audio, ytPlayer,
+       wantPlaying, pauseByUser, repeat, profile
+       playFromList(list, idx, openPlayer), togglePlay(),
+       curPos(), curDur(), isYT(t), slimTrack(t), normTrack(t),
+       catalogSearch(q, limit), toast(msg), esc(s), showView(name),
+       buildMoreList() (kalau ada), hideSheets() (kalau ada)
+     Firebase: window.firebase (sudah di-init script login V44),
+       firebase.database(), firebase.auth(),
+       firebase.database.ServerValue.TIMESTAMP
+     ============================================================ */
+  function g(name) { return window[name]; }
+  function call(name) {
+    var fn = window[name];
+    if (typeof fn !== "function") return undefined;
+    return fn.apply(null, Array.prototype.slice.call(arguments, 1));
+  }
+  function nx45dbToast(msg) { if (typeof window.toast === "function") window.toast(msg); }
+
+  var nx45dbPlayer = {
+    getState: function () {
+      var cur = g("current");
+      if (!cur) return null;
+      var yt = typeof window.isYT === "function" ? window.isYT(cur) : cur.source === "youtube";
+      var audio = g("audio");
+      /* Untuk YouTube pakai niat putar (wantPlaying): saat buffering
+         pemutar belum "playing" padahal lagunya memang harus jalan. */
+      var playing = yt ? !!g("wantPlaying") : !!(audio && !audio.paused);
+      return {
+        track: typeof window.slimTrack === "function" ? window.slimTrack(cur) : cur,
+        playing: playing,
+        pos: typeof window.curPos === "function" ? window.curPos() : 0,
+        dur: typeof window.curDur === "function" ? window.curDur() : (cur.duration || 0)
+      };
+    },
+    playTrack: function (track, pos, playing) {
+      var t = typeof window.normTrack === "function" ? (window.normTrack(track) || track) : track;
+      call("playFromList", [t], 0, false);
+      var target = Math.max(0, pos || 0);
+      [900, 2200].forEach(function (delay) {
+        setTimeout(function () {
+          var cur = g("current");
+          if (!cur || cur.id !== t.id) return;
+          if (target > 2 && typeof window.curPos === "function" &&
+              Math.abs(window.curPos() - target) > 2) nx45dbPlayer.seek(target);
+          if (!playing) nx45dbPlayer.setPlaying(false);
+        }, delay);
+      });
+      if (!playing) setTimeout(function () { nx45dbPlayer.setPlaying(false); }, 350);
+    },
+    setPlaying: function (playing) {
+      var s = nx45dbPlayer.getState();
+      if (!s || !!s.playing === !!playing) return;
+      call("togglePlay");
+    },
+    seek: function (pos) {
+      if (typeof window.msSeekTo === "function") { window.msSeekTo(pos); return; }
+      var cur = g("current"), audio = g("audio"), ytPlayer = g("ytPlayer");
+      var yt = cur && (typeof window.isYT === "function" ? window.isYT(cur) : cur.source === "youtube");
+      if (yt && ytPlayer && ytPlayer.seekTo) { try { ytPlayer.seekTo(pos, true); } catch (e) {} }
+      else if (audio) { try { audio.currentTime = pos; } catch (e) {} }
+    }
+  };
+
+  var nx45dbCore = null;
+  var nx45dbUid = null;
+  var nx45dbOfferCode = "";
+  try {
+    var m = /[?&]room=([^&]+)/.exec(window.location.search || "");
+    if (m) nx45dbOfferCode = nx45dbNormalizeCode(decodeURIComponent(m[1]));
+  } catch (e) {}
+
+  function nx45dbMyName() {
+    var p = g("profile");
+    if (p && p.name) return p.name;
+    try {
+      var user = window.firebase && window.firebase.auth && window.firebase.auth().currentUser;
+      if (user && user.displayName) return user.displayName;
+      if (user && user.email) return user.email.split("@")[0];
+    } catch (e) {}
+    return "Tamu";
+  }
+  function nx45dbRoomLink(code) {
+    var base = window.location.origin + window.location.pathname;
+    return base + "?room=" + encodeURIComponent(code);
+  }
+  function nx45dbClearRoomParam() {
+    try {
+      var url = new URL(window.location.href);
+      url.searchParams.delete("room");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch (e) {}
+  }
+
+  /* ---------- UI ---------- */
+  var nx45dbEl = {};
+  function nx45dbBuildUI() {
+    if (document.getElementById("nx45db-panel")) return;
+    var wrap = document.createElement("div");
+    wrap.id = "nx45db-root";
+    wrap.innerHTML =
+      '<div class="nx45db-scrim" id="nx45db-scrim" hidden></div>' +
+      '<section class="nx45db-panel" id="nx45db-panel" hidden role="dialog" aria-modal="true" aria-label="Dengar Bersama">' +
+        '<div class="nx45db-head">' +
+          '<div><h2>Dengar Bersama</h2><p id="nx45db-sub">Dengar lagu yang sama bareng teman, satu room.</p></div>' +
+          '<button type="button" class="nx45db-x" id="nx45db-close" aria-label="Tutup">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>' +
+          "</button>" +
+        "</div>" +
+        '<div class="nx45db-body">' +
+          '<div id="nx45db-lobby">' +
+            '<div class="nx45db-card">' +
+              "<h3>Bikin room baru</h3>" +
+              "<p>Kamu jadi host: lagu yang kamu putar, jeda, dan lompat posisi diikuti semua anggota.</p>" +
+              '<button type="button" class="nx45db-btn nx45db-btn-solid" id="nx45db-create">Bikin Room</button>' +
+            "</div>" +
+            '<div class="nx45db-card">' +
+              "<h3>Gabung room teman</h3>" +
+              "<p>Masukkan kode 6 karakter dari temanmu, atau buka link yang dia kirim.</p>" +
+              '<div class="nx45db-row">' +
+                '<input id="nx45db-code-input" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kode room" aria-label="Kode room">' +
+                '<button type="button" class="nx45db-btn" id="nx45db-join">Gabung</button>' +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+          '<div id="nx45db-room" hidden>' +
+            '<div class="nx45db-card nx45db-codecard">' +
+              '<div><span class="nx45db-label">Kode room</span><strong id="nx45db-code">------</strong>' +
+              '<span class="nx45db-role" id="nx45db-role"></span></div>' +
+              '<div class="nx45db-row nx45db-row-wrap">' +
+                '<button type="button" class="nx45db-btn" id="nx45db-copy-link">Salin Link</button>' +
+                '<button type="button" class="nx45db-btn" id="nx45db-copy-code">Salin Kode</button>' +
+                '<button type="button" class="nx45db-btn nx45db-btn-danger" id="nx45db-leave">Keluar</button>' +
+              "</div>" +
+            "</div>" +
+            '<div class="nx45db-card">' +
+              '<h3>Sedang diputar host</h3>' +
+              '<p class="nx45db-now" id="nx45db-now">Host belum memutar lagu.</p>' +
+              '<p class="nx45db-note" id="nx45db-control-note"></p>' +
+            "</div>" +
+            '<div class="nx45db-card">' +
+              '<h3>Anggota <span class="nx45db-count" id="nx45db-member-count"></span></h3>' +
+              '<ul class="nx45db-members" id="nx45db-members"></ul>' +
+            "</div>" +
+            '<div class="nx45db-card">' +
+              "<h3>Antrean bersama</h3>" +
+              '<p class="nx45db-note">Usulkan lagu, host yang memutar berikutnya (otomatis saat lagu habis, atau manual).</p>' +
+              '<div class="nx45db-row">' +
+                '<input id="nx45db-suggest-input" type="search" autocomplete="off" placeholder="Cari lagu untuk diusulkan" aria-label="Cari lagu untuk diusulkan">' +
+              "</div>" +
+              '<div id="nx45db-suggest-results"></div>' +
+              '<div class="nx45db-row nx45db-row-wrap">' +
+                '<button type="button" class="nx45db-btn" id="nx45db-suggest-current">Usulkan Lagu yang Sedang Diputar</button>' +
+                '<button type="button" class="nx45db-btn nx45db-btn-solid" id="nx45db-play-next" hidden>Putar Usulan Berikutnya</button>' +
+              "</div>" +
+              '<ul class="nx45db-queue" id="nx45db-queue"></ul>' +
+            "</div>" +
+            '<div class="nx45db-card">' +
+              "<h3>Chat room</h3>" +
+              '<div class="nx45db-chat" id="nx45db-chat" aria-live="polite"></div>' +
+              '<div class="nx45db-row">' +
+                '<input id="nx45db-chat-input" type="text" maxlength="' + NX45DB_CHAT_MAX + '" autocomplete="off" placeholder="Tulis pesan..." aria-label="Tulis pesan">' +
+                '<button type="button" class="nx45db-btn nx45db-btn-solid" id="nx45db-chat-send">Kirim</button>' +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+          '<p class="nx45db-note nx45db-honest">Sinkronnya mengikuti host, tapi tidak persis sama di semua HP: jeda jaringan dan buffering bisa membuat posisi beda 1-3 detik. Lagu YouTube tetap diputar dari pemutar YouTube di HP masing-masing. Kalau host keluar, room ditutup untuk semua.</p>' +
+        "</div>" +
+      "</section>" +
+      '<button type="button" class="nx45db-pill" id="nx45db-pill" hidden></button>';
+    document.body.appendChild(wrap);
+    ["scrim", "panel", "close", "sub", "lobby", "room", "create", "join", "code-input",
+     "code", "role", "copy-link", "copy-code", "leave", "now", "control-note",
+     "member-count", "members", "suggest-input", "suggest-results", "suggest-current",
+     "play-next", "queue", "chat", "chat-input", "chat-send", "pill"].forEach(function (id) {
+      nx45dbEl[id] = document.getElementById("nx45db-" + id);
+    });
+    nx45dbEl.close.addEventListener("click", nx45dbClosePanel);
+    nx45dbEl.scrim.addEventListener("click", nx45dbClosePanel);
+    nx45dbEl.pill.addEventListener("click", function () { nx45dbOpenPanel(); });
+    nx45dbEl.create.addEventListener("click", function () {
+      nx45dbBusy(true);
+      nx45dbEnsureCore().then(function (core) { return core.createRoom(); })
+        .then(function () { nx45dbToast("Room dibuat. Bagikan kode atau link-nya ke temanmu."); })
+        .catch(function (err) { nx45dbToast(err.message || "Room gagal dibuat."); })
+        .then(function () { nx45dbBusy(false); });
+    });
+    function doJoin() {
+      var code = nx45dbNormalizeCode(nx45dbEl["code-input"].value);
+      nx45dbBusy(true);
+      nx45dbEnsureCore().then(function (core) { return core.joinRoom(code); })
+        .then(function () {
+          nx45dbClearRoomParam();
+          nx45dbToast("Kamu gabung room " + code + ". Lagumu mengikuti host.");
+        })
+        .catch(function (err) { nx45dbToast(err.message || "Gagal gabung room."); })
+        .then(function () { nx45dbBusy(false); });
+    }
+    nx45dbEl.join.addEventListener("click", doJoin);
+    nx45dbEl["code-input"].addEventListener("keydown", function (e) { if (e.key === "Enter") doJoin(); });
+    nx45dbEl.leave.addEventListener("click", function () {
+      if (!nx45dbCore) return;
+      var wasHost = nx45dbCore.getState().isHost;
+      nx45dbCore.leaveRoom().then(function () {
+        nx45dbToast(wasHost ? "Room ditutup." : "Kamu keluar dari room.");
+        nx45dbRender();
+      });
+    });
+    function copyText(text, okMsg) {
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); nx45dbToast(okMsg); }
+        catch (e) { nx45dbToast(text); }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { nx45dbToast(okMsg); }, fallback);
+      } else fallback();
+    }
+    nx45dbEl["copy-link"].addEventListener("click", function () {
+      var s = nx45dbCore && nx45dbCore.getState();
+      if (s && s.code) copyText(nx45dbRoomLink(s.code), "Link room disalin. Kirim ke temanmu ya.");
+    });
+    nx45dbEl["copy-code"].addEventListener("click", function () {
+      var s = nx45dbCore && nx45dbCore.getState();
+      if (s && s.code) copyText(s.code, "Kode room disalin.");
+    });
+    nx45dbEl["suggest-current"].addEventListener("click", function () {
+      var cur = g("current");
+      if (!cur) { nx45dbToast("Belum ada lagu yang diputar. Putar lagu dulu, atau cari di kolom usulan."); return; }
+      nx45dbCore.suggestTrack(cur)
+        .then(function () { nx45dbToast("Lagu diusulkan ke antrean bersama."); })
+        .catch(function (err) { nx45dbToast(err.message); });
+    });
+    nx45dbEl["play-next"].addEventListener("click", function () {
+      nx45dbCore.hostPlayNext()
+        .catch(function (err) { nx45dbToast(err.message); });
+    });
+    var suggestTimer = null;
+    nx45dbEl["suggest-input"].addEventListener("input", function () {
+      clearTimeout(suggestTimer);
+      var q = this.value.trim();
+      suggestTimer = setTimeout(function () { nx45dbRenderSuggest(q); }, 250);
+    });
+    function doChat() {
+      var text = nx45dbEl["chat-input"].value;
+      if (!nx45dbCleanChat(text)) return;
+      nx45dbEl["chat-input"].value = "";
+      nx45dbCore.sendChat(text).catch(function (err) { nx45dbToast(err.message); });
+    }
+    nx45dbEl["chat-send"].addEventListener("click", doChat);
+    nx45dbEl["chat-input"].addEventListener("keydown", function (e) { if (e.key === "Enter") doChat(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !nx45dbEl.panel.hidden) nx45dbClosePanel();
+    });
+  }
+  function nx45dbBusy(b) {
+    ["create", "join"].forEach(function (id) { if (nx45dbEl[id]) nx45dbEl[id].disabled = !!b; });
+  }
+  function nx45dbRenderSuggest(q) {
+    var box = nx45dbEl["suggest-results"];
+    box.innerHTML = "";
+    if (!q || q.length < 2) return;
+    var hits = [];
+    try { hits = typeof window.catalogSearch === "function" ? window.catalogSearch(q, 6) : []; } catch (e) {}
+    if (!hits.length) {
+      box.innerHTML = '<p class="nx45db-note">Tidak ketemu di katalog. Coba kata lain, atau putar lagunya dulu lalu pakai tombol usulkan lagu yang sedang diputar.</p>';
+      return;
+    }
+    hits.forEach(function (t) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "nx45db-suggest-row";
+      b.innerHTML = "<span><b>" + nx45dbEsc(t.title) + "</b><small>" +
+        nx45dbEsc((t.user && t.user.name) || "") + "</small></span><span class=\"nx45db-plus\">Usulkan</span>";
+      b.addEventListener("click", function () {
+        nx45dbCore.suggestTrack(t)
+          .then(function () { nx45dbToast("Lagu diusulkan ke antrean bersama."); })
+          .catch(function (err) { nx45dbToast(err.message); });
+      });
+      box.appendChild(b);
+    });
+  }
+  function nx45dbRender() {
+    if (!nx45dbEl.panel) return;
+    var s = nx45dbCore ? nx45dbCore.getState()
+      : { code: null, isHost: false, members: {}, queue: [], chat: [], playback: null };
+    var inRoom = !!s.code;
+    nx45dbEl.lobby.hidden = inRoom;
+    nx45dbEl.room.hidden = !inRoom;
+    nx45dbEl.pill.hidden = !inRoom;
+    if (inRoom) nx45dbEl.pill.textContent = "Room " + s.code + (s.isHost ? " (host)" : "");
+    nx45dbEl.sub.textContent = !nx45dbUid
+      ? "Masuk dulu pakai akun Google, baru bisa bikin atau gabung room."
+      : inRoom
+        ? (s.isHost ? "Kamu host room ini. Lagumu diikuti anggota." : "Kamu anggota. Lagumu mengikuti host.")
+        : "Dengar lagu yang sama bareng teman, satu room.";
+    if (!inRoom) return;
+    nx45dbEl.code.textContent = s.code;
+    nx45dbEl.role.textContent = s.isHost ? "Kamu host" : "Host: " + ((s.meta && s.meta.hostName) || "temanmu");
+    var pb = s.playback;
+    nx45dbEl.now.textContent = pb && pb.track
+      ? pb.track.title + " — " + ((pb.track.user && pb.track.user.name) || "") + (pb.playing ? "" : " (dijeda host)")
+      : "Host belum memutar lagu. Host putar lagu apa pun, anggota langsung mengikuti.";
+    nx45dbEl["control-note"].textContent = s.isHost
+      ? "Putar, jeda, ganti lagu, dan lompat posisi seperti biasa — anggota mengikuti otomatis."
+      : "Kontrol ada di host. Kalau kamu jeda atau ganti lagu sendiri, sebentar lagi akan disamakan lagi ke host.";
+    var memberIds = Object.keys(s.members || {});
+    nx45dbEl["member-count"].textContent = "(" + memberIds.length + ")";
+    nx45dbEl.members.innerHTML = memberIds.map(function (id) {
+      var m = s.members[id] || {};
+      return "<li><span>" + nx45dbEsc(nx45dbCleanName(m.name)) + "</span>" +
+        (m.host ? '<span class="nx45db-badge">Host</span>' : "") +
+        (id === nx45dbUid ? '<span class="nx45db-badge nx45db-badge-soft">Kamu</span>' : "") + "</li>";
+    }).join("") || '<li class="nx45db-note">Belum ada anggota.</li>';
+    nx45dbEl["play-next"].hidden = !s.isHost;
+    nx45dbEl.queue.innerHTML = (s.queue || []).map(function (q) {
+      var t = q.track || {};
+      var canRemove = s.isHost || q.byUid === nx45dbUid;
+      return "<li><span><b>" + nx45dbEsc(t.title || "Lagu") + "</b><small>" +
+        nx45dbEsc((t.user && t.user.name) || "") + " · diusulkan " + nx45dbEsc(nx45dbCleanName(q.byName)) +
+        "</small></span>" +
+        (canRemove ? '<button type="button" class="nx45db-mini-btn" data-nx45db-remove="' + nx45dbEsc(q.key) + '">Hapus</button>' : "") +
+        "</li>";
+    }).join("") || '<li class="nx45db-note">Antrean bersama masih kosong. Usulkan lagu pertama.</li>';
+    Array.prototype.forEach.call(nx45dbEl.queue.querySelectorAll("[data-nx45db-remove]"), function (b) {
+      b.addEventListener("click", function () {
+        nx45dbCore.removeSuggestion(b.getAttribute("data-nx45db-remove"))
+          .catch(function (err) { nx45dbToast(err.message); });
+      });
+    });
+    var chatBox = nx45dbEl.chat;
+    var nearBottom = chatBox.scrollHeight - chatBox.scrollTop - chatBox.clientHeight < 80;
+    chatBox.innerHTML = (s.chat || []).map(function (m) {
+      var mine = m.uid === nx45dbUid;
+      return '<div class="nx45db-msg' + (mine ? " nx45db-msg-mine" : "") + '">' +
+        '<span class="nx45db-msg-name">' + nx45dbEsc(nx45dbCleanName(m.name)) + "</span>" +
+        "<p>" + nx45dbEsc(m.text) + "</p></div>";
+    }).join("") || '<p class="nx45db-note">Belum ada chat. Sapa temanmu dulu.</p>';
+    if (nearBottom) chatBox.scrollTop = chatBox.scrollHeight;
+  }
+  function nx45dbOpenPanel() {
+    nx45dbBuildUI();
+    if (nx45dbOfferCode && nx45dbEl["code-input"] && !nx45dbEl["code-input"].value) {
+      nx45dbEl["code-input"].value = nx45dbOfferCode;
+    }
+    nx45dbRender();
+    nx45dbEl.scrim.hidden = false;
+    nx45dbEl.panel.hidden = false;
+    document.body.classList.add("nx45db-open");
+  }
+  function nx45dbClosePanel() {
+    if (!nx45dbEl.panel) return;
+    nx45dbEl.scrim.hidden = true;
+    nx45dbEl.panel.hidden = true;
+    document.body.classList.remove("nx45db-open");
+    if (nx45dbOfferCode) { nx45dbOfferCode = ""; nx45dbClearRoomParam(); }
+  }
+  window.nx45dbOpen = nx45dbOpenPanel;
+
+  /* ---------- sambungan Firebase ---------- */
+  function nx45dbWaitFirebase(tries) {
+    return new Promise(function (resolve, reject) {
+      var left = typeof tries === "number" ? tries : 50;
+      (function check() {
+        if (window.firebase && window.firebase.apps && window.firebase.apps.length &&
+            window.firebase.database && window.firebase.auth) { resolve(window.firebase); return; }
+        if (left-- <= 0) { reject(new Error("Layanan room belum siap. Muat ulang halaman, lalu coba lagi.")); return; }
+        setTimeout(check, 200);
+      })();
+    });
+  }
+  function nx45dbEnsureCore() {
+    if (nx45dbCore) return Promise.resolve(nx45dbCore);
+    return nx45dbWaitFirebase().then(function (firebase) {
+      nx45dbCore = nx45dbCreateCore({
+        db: firebase.database(),
+        getUid: function () { return nx45dbUid; },
+        getName: nx45dbMyName,
+        player: nx45dbPlayer,
+        repeatOne: function () { return g("repeat") === 2; },
+        tsValue: function () {
+          try { return firebase.database.ServerValue.TIMESTAMP; }
+          catch (e) { return Date.now(); }
+        },
+        onEvent: function (jenis, data) {
+          if (jenis === "closed") {
+            nx45dbToast(data.message || "Room ditutup host.");
+            nx45dbRender();
+          } else if (jenis === "joined" || jenis === "left" || jenis === "state" || jenis === "chat") {
+            nx45dbRender();
+          }
+        }
+      });
+      return nx45dbCore;
+    });
+  }
+
+  /* ---------- titik masuk UI: Pustaka + menu Sedang Diputar ---------- */
+  function nx45dbInjectEntryPoints() {
+    var libMenu = document.getElementById("lib-menu");
+    if (libMenu && !document.getElementById("nx45db-lib-row")) {
+      var row = document.createElement("button");
+      row.className = "lib-menu-row"; row.type = "button"; row.id = "nx45db-lib-row";
+      row.innerHTML =
+        '<span class="lib-menu-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.7-3 2.8-4.5 5.5-4.5s4.8 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.8c2.2.2 3.6 1.6 4.1 4"/></svg></span>' +
+        '<span class="acc-nav-meta"><b>Dengar Bersama</b><span>Bikin atau gabung room dengar bareng teman</span></span>' +
+        '<span class="lib-menu-count" id="nx45db-lib-count">Baru</span>' +
+        '<span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>';
+      row.addEventListener("click", nx45dbOpenPanel);
+      libMenu.appendChild(row);
+    }
+    /* Menu "..." di Sedang Diputar: buildMoreList() V44 hanya jalan
+       kalau daftarnya masih kosong, jadi panggil dia DULU baru
+       tambahkan baris kita — jangan dibalik. */
+    var moreList = document.getElementById("more-list");
+    if (moreList && !document.getElementById("nx45db-more-row")) {
+      if (typeof window.buildMoreList === "function") { try { window.buildMoreList(); } catch (e) {} }
+      var mrow = document.createElement("button");
+      mrow.className = "mrow"; mrow.type = "button"; mrow.id = "nx45db-more-row";
+      mrow.innerHTML = '<span class="m-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.7-3 2.8-4.5 5.5-4.5s4.8 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.8c2.2.2 3.6 1.6 4.1 4"/></svg></span>' +
+        '<span class="m-lbl">Dengar Bersama</span><span class="m-sub" id="nx45db-more-sub"></span>';
+      mrow.addEventListener("click", function () {
+        if (typeof window.hideSheets === "function") { try { window.hideSheets(); } catch (e) {} }
+        nx45dbOpenPanel();
+      });
+      moreList.appendChild(mrow);
+    }
+  }
+
+  function nx45dbInit() {
+    nx45dbBuildUI();
+    nx45dbInjectEntryPoints();
+    if (nx45dbOfferCode) nx45dbEl["code-input"].value = nx45dbOfferCode;
+    nx45dbWaitFirebase().then(function (firebase) {
+      firebase.auth().onAuthStateChanged(function (user) {
+        nx45dbUid = user ? user.uid : null;
+        nx45dbRender();
+        /* Link ?room=KODE: tawarkan gabung begitu status login
+           jelas. Tidak otomatis gabung — anggota harus menekan
+           Gabung sendiri (sekaligus jadi ketukan yang mengizinkan
+           pemutar jalan di HP-nya). */
+        if (user && nx45dbOfferCode && !(nx45dbCore && nx45dbCore.getState().code)) {
+          nx45dbOpenPanel();
+          nx45dbToast("Temanmu mengajak dengar bareng di room " + nx45dbOfferCode + ". Tekan Gabung untuk ikut.");
+        }
+      });
+    }).catch(function () { /* panel tetap bisa dibuka; pesan jujur muncul saat tombol ditekan */ });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", nx45dbInit);
+  else nx45dbInit();
+})();
+
 </script>
 </body>
 </html>
