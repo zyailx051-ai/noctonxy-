@@ -2804,6 +2804,243 @@ nav#tabs button.on{font-weight:800}
   .fchip:active,.qchip:active,.np-act:active{transform:none}
 }
 
+
+/* ============================================================
+   V46 — perbaikan + perbaruan tampilan menyeluruh
+   1) garis putih fokus kolom cari dihilangkan
+   2) header Beranda mode terang dirapikan (tidak patah baris)
+   3) loading awal jelas (logo + bar + teks memuat)
+   4) penyegaran visual semua layar, gaya Noctonyx sendiri:
+      kartu lebih bersih, bayangan lembut, tombol teratur
+      seperti iPhone (target sentuh 44px dipertahankan V45)
+   ============================================================ */
+
+/* --- 2. Fokus kolom teks: TIDAK ada kotak outline putih ---
+   Akar bug: aturan global input:focus-visible V45 menggambar
+   outline persegi mengelilingi input di dalam kolom cari.
+   Sekarang input teks tidak pernah ber-outline; penanda fokus
+   adalah cincin lembut mengikuti radius wadahnya. Tombol tetap
+   punya cincin fokus keyboard. */
+input[type="text"]:focus-visible,input[type="search"]:focus-visible,
+input[type="email"]:focus-visible,input[type="password"]:focus-visible,
+input[type="tel"]:focus-visible,input[type="url"]:focus-visible,
+input[type="number"]:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:none;
+}
+.searchbar input:focus,.searchbar input:focus-visible{outline:none;box-shadow:none}
+.searchbar:focus-within{
+  box-shadow:0 0 0 3px rgba(var(--ink-rgb),.16),0 10px 28px rgba(0,0,0,.08);
+  border-color:rgba(var(--ink-rgb),.28);
+}
+html.nx-dark .searchbar:focus-within{
+  box-shadow:0 0 0 3px rgba(245,245,247,.22),0 10px 28px rgba(0,0,0,.35);
+  border-color:rgba(245,245,247,.35);
+}
+#ps-search:focus,#ps-search:focus-visible,
+.nx45db-suggest input:focus,.nx45db-suggest input:focus-visible,
+#nx45db-suggest-input:focus,#nx45db-suggest-input:focus-visible{
+  outline:none;box-shadow:0 0 0 3px rgba(var(--ink-rgb),.16);
+  border-color:rgba(var(--ink-rgb),.28);
+}
+
+/* --- 3. Header Beranda: satu baris rapi di lebar HP ---
+   Sapaan + nama tidak patah, pil streak ringkas satu baris,
+   elemen tidak berhimpitan (terang maupun gelap). */
+.brandrow{flex-wrap:nowrap;min-width:0}
+.brandrow>div:nth-child(3){min-width:0;flex:1 1 auto}
+.greeting,.brandname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head-right{flex:0 0 auto}
+.streak-pill{white-space:nowrap;flex:0 0 auto}
+.streak-pill span,.streak-pill small{white-space:nowrap}
+@media (max-width:560px){
+  .streak-pill small{display:none} /* cukup "1 hari", tidak patah */
+  .streak-pill{padding:0 12px}
+}
+@media (max-width:430px){
+  .brandrow{gap:8px}
+  .brandlogo{width:40px;height:40px}
+  .pf-ava-mini{width:40px;height:40px}
+  .theme-quick{width:40px;height:40px}
+  .greeting{font-size:12.5px}
+  .brandname{font-size:17px}
+}
+@media (max-width:340px){
+  .brandlogo{display:none} /* layar sangat sempit: beri ruang sapaan */
+  .streak-pill{padding:0 10px;font-size:12.5px}
+}
+
+/* --- 4. Loading awal --- */
+#splash{gap:14px;padding:24px}
+#splash img{width:92px;height:92px;border-radius:24px}
+#splash .splash-name{font-size:30px}
+.splash-load{
+  width:148px;height:5px;border-radius:99px;overflow:hidden;
+  background:rgba(var(--ink-rgb),.14);margin-top:6px;
+}
+.splash-load i{
+  display:block;height:100%;width:42%;border-radius:99px;
+  background:var(--solid);
+  animation:splash-bar 1.15s ease-in-out infinite;
+}
+@keyframes splash-bar{
+  0%{transform:translateX(-110%)}
+  55%{transform:translateX(150%)}
+  100%{transform:translateX(360%)}
+}
+.splash-status{margin:0;font-size:13.5px;font-weight:600;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){
+  .splash-load i{animation:none;transform:none;width:100%;opacity:.55}
+}
+
+/* --- 5. Penyegaran tampilan menyeluruh --- */
+body{background:linear-gradient(180deg,rgba(var(--ink-rgb),.035),transparent 320px),var(--bg)}
+html.nx-dark body{background:linear-gradient(180deg,rgba(245,245,247,.045),transparent 320px),var(--bg)}
+h1{letter-spacing:-.025em}
+.shelf h2,.sech{letter-spacing:-.015em}
+.searchbar{
+  border:1px solid var(--stroke-soft);
+  box-shadow:0 6px 22px rgba(0,0,0,.05);
+  transition:box-shadow .2s ease,border-color .2s ease;
+}
+html.nx-dark .searchbar{box-shadow:0 6px 22px rgba(0,0,0,.3)}
+.fchip{border:1px solid var(--stroke-soft);box-shadow:0 2px 10px rgba(0,0,0,.04)}
+html.nx-dark .fchip{box-shadow:none}
+.card,.favgrid-card{transition:transform .15s ease}
+.card .art,.favgrid-card .art{border:1px solid rgba(var(--ink-rgb),.07)}
+.row{border-radius:16px}
+.row:active{background:rgba(var(--ink-rgb),.07)}
+.lib-menu-row,.kamu-row,.tool-card,.about-card,.stat-box{
+  border:1px solid var(--stroke-soft);
+  box-shadow:0 4px 18px rgba(0,0,0,.045);
+}
+html.nx-dark .lib-menu-row,html.nx-dark .kamu-row,
+html.nx-dark .tool-card,html.nx-dark .about-card,html.nx-dark .stat-box{
+  box-shadow:0 4px 18px rgba(0,0,0,.28);
+}
+nav#tabs{border:1px solid rgba(var(--ink-rgb),.09)}
+#mini{border:1px solid rgba(var(--ink-rgb),.09)}
+.npc2-card{border:1px solid rgba(var(--ink-rgb),.08)}
+.np-act{border:1px solid var(--stroke-soft)}
+.sheet{border:1px solid rgba(var(--ink-rgb),.1)}
+.acc-set-row,.acc-nav-row{border-bottom-color:var(--stroke-soft)}
+.btn{border-radius:999px}
+.opt-seg{border:1px solid var(--stroke-soft)}
+.qchip{border:1px solid var(--stroke-soft)}
+.sugg{border:1px solid var(--stroke-soft);box-shadow:0 14px 36px rgba(0,0,0,.1)}
+html.nx-dark .sugg{box-shadow:0 14px 36px rgba(0,0,0,.45)}
+/* lirik: baris aktif jelas, transisi warna saja (scroll step V46) */
+.lyr-line{transition:color .3s ease,opacity .3s ease}
+.nx45cl-scroll{scroll-behavior:auto}
+/* panel room + suara: tepi dan bayangan konsisten */
+.nx45db-panel{border-radius:26px}
+#fxsheet .sheet,#fxsheet{border-radius:26px}
+@media (prefers-reduced-motion:reduce){
+  .card,.favgrid-card,.searchbar{transition:none}
+}
+
+
+/* V46: mode Lirik lega — baris aksi NP disembunyikan saat lirik
+   terbuka, vinyl diperkecil, catatan 1 baris; area lirik dapat
+   ruang jauh lebih besar, baris aktif tidak terpotong catatan. */
+#np.lyr-mode .np-actions{display:none}
+#lyrics .lhead{padding:10px 12px 2px}
+.lyr-side{padding:0 16px}
+.lyr-visual{width:92px}
+.vinyl{width:84px;height:84px}
+.lyr-cover{width:84px;height:84px}
+.lyr-track{margin-top:4px}
+.lyr-track h3{font-size:15px;-webkit-line-clamp:1}
+.lyr-share-btn{min-height:40px;margin-top:8px;padding:0 16px;font-size:13.5px}
+.lyr-note{padding:6px 20px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx45cl-bar{padding-top:6px}
+.nx45cl-note{padding-top:4px}
+/* Pustaka/Kamu: subjudul 1 baris, pil angka ringkas */
+.lib-menu-row>div,.kamu-row>div{min-width:0;flex:1 1 auto}
+.lib-menu-row p,.lib-menu-row span,.kamu-row p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib-menu-count{flex:0 0 auto;white-space:nowrap}
+
+
+/* ============================================================
+   V46b — Pengaturan teratur + semua tombol satu bahasa desain
+   ============================================================ */
+/* semua tombol: font sama, tanpa kilau tap bawaan, ikon-label sejajar */
+button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+.btn,.gbtn,.ghost,.linkbtn,.fchip,.qchip,.artistchip,.ps-chip,
+.opt-seg button,.lib-tabs button,.chord-tabs button,.nx45cl-tab,
+#search-done,.cvp-out,.lyr-share-btn,.nx45cl-jump,.nx45db-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  line-height:1.2;white-space:nowrap;
+}
+.btn svg,.gbtn svg,.fchip svg,.qchip svg,.lyr-share-btn svg{flex:0 0 auto}
+.iconbtn{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.act,.mrow,.srow,.acc-nav-row,.lib-menu-row,.kamu-row,.tool-card{
+  display:flex;align-items:center;text-align:left;width:100%;
+}
+.act svg,.mrow svg{flex:0 0 auto}
+.np-act{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.nx45cl-tab{min-height:40px}
+.nx45cl-trans-btn{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.nx45cl-jump{min-height:44px}
+.di-ctl{border-radius:50%}
+#mini .iconbtn,#winplayer .iconbtn{border-radius:50%}
+.opt-seg{display:inline-flex;align-items:center}
+.opt-seg button{border-radius:999px}
+.lib-tabs{display:flex;gap:4px}
+.lib-tabs button{min-height:44px;border-radius:999px}
+.wrap-period{display:flex;width:100%}
+.wrap-period button{flex:1}
+
+/* --- Pengaturan (Umum): kelompok jelas, baris sejajar --- */
+#accsettings{padding:14px 18px calc(20px + env(safe-area-inset-bottom));border-radius:28px}
+#accsettings .stitle{font-size:20px;font-weight:800;letter-spacing:-.01em;text-transform:none;text-align:left;padding:4px 44px 2px 2px;color:var(--text)}
+#accsettings .acc-sec{
+  font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--dim);margin:22px 2px 6px;
+}
+#accsettings .acc-sec:first-of-type{margin-top:14px}
+.acc-set-row{
+  display:flex;align-items:center;gap:16px;min-height:60px;
+  padding:12px 2px;border-bottom:1px solid var(--stroke-soft);
+}
+.acc-set-row.acc-set-col{flex-direction:column;align-items:stretch;gap:12px}
+.acc-set-meta{flex:1 1 auto;min-width:0}
+.acc-set-meta b{font-size:15.5px;line-height:1.3}
+.acc-set-meta p{font-size:13px;line-height:1.5;color:var(--dim);margin-top:3px}
+.acc-set-row .nx-switch{margin-left:auto;flex:0 0 auto}
+.acc-nav-row{
+  min-height:60px;padding:12px 2px;gap:14px;
+  border-bottom:1px solid var(--stroke-soft);border-radius:0;
+}
+.acc-nav-meta{flex:1 1 auto;min-width:0}
+.acc-nav-meta b{font-size:15.5px;line-height:1.3}
+.acc-nav-meta span{font-size:13px;line-height:1.5;color:var(--dim);margin-top:3px}
+.acc-nav-chev{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(var(--ink-rgb),.06);flex:0 0 auto}
+.acc-set-note{font-size:12.5px;line-height:1.6;color:var(--dim);margin:10px 2px 2px}
+.opt-cards{display:flex;gap:12px;width:100%}
+.opt-card{flex:1 1 0;min-width:0;border-radius:18px;padding:14px}
+.opt-card b{font-size:15px}
+.opt-card span{font-size:12.5px;line-height:1.5}
+.about-card{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;margin-top:6px}
+#acc-check-update{width:100%;margin-top:16px}
+.acc-back{min-height:44px;display:inline-flex;align-items:center;gap:2px;font-weight:700}
+.di-set-row{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 2px;border-bottom:1px solid var(--stroke-soft)}
+.di-set-meta{flex:0 0 118px;min-width:0}
+.di-set-meta b{display:block;font-size:14px;line-height:1.3}
+.di-set-meta span{display:block;font-size:12.5px;color:var(--dim);margin-top:2px;font-variant-numeric:tabular-nums}
+.di-set-row input[type=range]{flex:1 1 auto;min-width:0;height:44px}
+#di-reset{width:100%;margin-top:16px}
+.acc-icon-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+@media (max-width:340px){
+  #accsettings{padding-inline:14px}
+  .di-set-meta{flex-basis:100px}
+  .opt-card{padding:12px}
+}
+/* Kamu: baris rapi, subjudul boleh 2 baris tapi tidak berhimpitan */
+.kamu-rows{gap:12px}
+.kamu-row{min-height:68px;padding:12px 14px;border-radius:20px;gap:12px}
+.kamu-row .acc-nav-meta span{white-space:normal}
+.sech-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
 </style>
 </head>
 <body>
@@ -2811,9 +3048,11 @@ nav#tabs button.on{font-weight:800}
      begitu status login diketahui (hideSplash() di gerbang login:
      enterApp / enterGate / jalur cepat fastAuthed), atau maks ~3 detik
      lewat pengaman timeout di sana. -->
-<div id="splash" aria-hidden="true">
+<div id="splash" role="status" aria-label="Memuat Noctonyx">
   <img src="assets/logo.png" alt="Logo Noctonyx" width="84" height="84">
   <p class="splash-name" aria-label="Noctonyx"><span>N</span><span>o</span><span>c</span><span>t</span><span>o</span><span>n</span><span>y</span><span>x</span></p>
+  <div class="splash-load" aria-hidden="true"><i></i></div>
+  <p class="splash-status">Memuat Noctonyx…</p>
 </div>
 
 <!-- V21: Dynamic Island — pill pemutar di atas layar, terikat pemutaran sungguhan.
@@ -3003,7 +3242,7 @@ nav#tabs button.on{font-weight:800}
     <p class="libempty" id="bg-diag">Belum ada data.</p>
     <div class="sech-row"><h3 class="sech">Statistik</h3></div>
     <div id="kamu-stats"></div>
-    <p class="app-ver">Noctonyx · V45</p>
+    <p class="app-ver">Noctonyx · V46</p>
   </section>
 </div>
 
@@ -3075,7 +3314,7 @@ nav#tabs button.on{font-weight:800}
         <h1 class="devdash-name">Zxleu</h1>
         <p class="devdash-role">Pembuat &amp; Pengembang Noctonyx</p>
         <div class="devdash-stats">
-          <div><b id="devdash-ver">V45</b><span>Versi</span></div>
+          <div><b id="devdash-ver">V46</b><span>Versi</span></div>
           <div><b id="devdash-songs">&mdash;</b><span>Lagu</span></div>
           <div><b id="devdash-pl">0</b><span>Playlist</span></div>
         </div>
@@ -3775,14 +4014,14 @@ nav#tabs button.on{font-weight:800}
     <div class="acc-sec">Tentang Noctonyx</div>
     <div class="about-card">
       <img class="about-logo" src="assets/logo.png" alt="Logo Noctonyx">
-      <div class="about-meta"><b>Noctonyx Music</b><span>Versi 44</span><span>Pengembang: Zxleu</span></div>
+      <div class="about-meta"><b>Noctonyx Music</b><span>Versi 46</span><span>Pengembang: Zxleu</span></div>
     </div>
     <button class="acc-nav-row" id="acc-dev-row" type="button">
       <span class="acc-nav-meta"><b>Pembuat</b><span>Zxleu &mdash; pembuat &amp; pengembang Noctonyx. Lihat dashboard pembuat.</span></span>
       <span class="acc-nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg></span>
     </button>
     <button class="btn ghost" id="acc-check-update" type="button">Periksa pembaruan</button>
-    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V45 — versi terbaru saat ini.</p>
+    <p class="acc-set-note" id="acc-update-note" hidden>Kamu memakai Noctonyx V46 — versi terbaru saat ini.</p>
     </div>
     <div id="acc-island-page" hidden>
     <button class="acc-back" id="acc-island-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg><span>Umum</span></button>
@@ -8819,7 +9058,14 @@ function loadLyricsView(track) {
          saat itu; saat dijeda di tengah lagu -> sorotan ke baris saat itu
          (diam, tidak bergerak); saat lagu belum mulai (0:00) -> sorotan
          MATI sampai lagu diputar. */
-      if (lyrIsPlaying() || curPos() > 0.5) syncLyrics(curPos(), true);
+      if (lyrIsPlaying() || curPos() > 0.5) {
+        syncLyrics(curPos(), true);
+        /* V46: buka lirik di tengah lagu — posisi awal LANGSUNG tepat
+           di baris aktif (snap, tanpa animasi geser dari atas).
+           Dulu scrollTop mulai 0 lalu lerp rAF meluncur sendiri ke
+           baris aktif; itu yang dikeluhkan Zxleu. */
+        lyrSnapToActive();
+      }
       return;
     }
     if (res.plain) {
@@ -8936,6 +9182,39 @@ function lyrWaypointFor(body, idx) {
    Saat dijeda (tidak ada loop rAF), lompat dilakukan langsung (instant,
    tanpa animasi native) supaya tombol tetap berfungsi. */
 var lyrJumpTarget = null; /* V42.2: waypoint yang sedang dikejar lerp rAF */
+/* V46: STEP-SCROLL lirik (permintaan Zxleu 2026-12-17).
+   Dulu target scroll = interpolasi kontinu antar waypoint (creep):
+   lirik bergeser sendiri terus-menerus di antara pergantian baris,
+   dan saat panel dibuka di tengah lagu ia meluncur dari atas.
+   Sekarang: scroll HANYA bergerak saat baris aktif berganti ke
+   baris berikutnya (animasi halus sekali, ~0,45 dtk, ease-out),
+   di antara pergantian baris posisi DIAM total. Buka panel / seek /
+   tombol "Baris saat ini" saat dijeda = snap langsung tanpa animasi.
+   Tinggi baris tetap dikunci (lyrFixLineHeights V42.2) jadi waypoint
+   stabil dan tidak ada lag/jump layout. */
+var lyrStepAnim = null;   /* {from,to,start,dur} animasi step berjalan */
+var lyrStepSettled = null; /* target terakhir yang sudah diam di sana */
+function lyrSnapToActive() {
+  var body = $("lyr-body");
+  if (!body || lyrActive < 0 || lyrOpts.scroll !== "on") return;
+  var w = lyrWaypointFor(body, lyrActive);
+  if (w === null || w === undefined) return;
+  lyrStepAnim = null;
+  lyrJumpTarget = null;
+  body.scrollTop = w;
+  lyrStepSettled = w;
+  lyrLastProgScroll = Date.now();
+}
+function lyrStepTo(body, target, ts) {
+  var from = body.scrollTop;
+  var dist = Math.abs(target - from);
+  if (dist < 1) { body.scrollTop = target; lyrStepSettled = target; lyrStepAnim = null; return; }
+  var reduce = false;
+  try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
+  if (reduce) { body.scrollTop = target; lyrStepSettled = target; lyrStepAnim = null; lyrLastProgScroll = Date.now(); return; }
+  lyrStepAnim = { from: from, to: target, start: ts || performance.now(),
+                  dur: Math.max(320, Math.min(620, 300 + dist * 1.1)) };
+}
 function scrollToActiveLine(smooth) {
   var body = $("lyr-body"), el = lyrActiveEl();
   if (!body || !el) return;
@@ -8944,7 +9223,8 @@ function scrollToActiveLine(smooth) {
   lyrLastProgScroll = Date.now(); /* V42: lompat ini programatik */
   if (lyrIsPlaying() && lyrAutoScrollOn()) {
     lyrJumpTarget = w;
-    lyrEnsureRaf(); /* lerp rAF mengantar ke sana (cepat, ~0.5 dtk) */
+    lyrStepSettled = null; /* V46: paksa animasi step ke waypoint ini */
+    lyrEnsureRaf(); /* animasi step mengantar ke sana sekali, lalu diam */
   } else {
     /* dijeda / auto-scroll mati: tidak ada loop rAF — lompat langsung. */
     lyrJumpTarget = null;
@@ -9059,6 +9339,7 @@ function lyrEnsureRaf() {
 function lyrStopRaf() {
   if (lyrRafId) { cancelAnimationFrame(lyrRafId); lyrRafId = null; }
   lyrAutoScrolling = false;
+  lyrStepAnim = null; /* V46 */
 }
 function lyrRafTick(ts) {
   lyrRafId = null;
@@ -9080,82 +9361,67 @@ function lyrRafTick(ts) {
   if (!lyrScrollCache ||
       lyrScrollCache.lines !== body.children.length ||
       lyrScrollCache.vh !== body.clientHeight) lyrBuildCache();
-  /* V20: target = baris aktif di ~45% dari atas viewport lirik. Lirik
-     polos (tanpa timestamp) tetap merayap proporsional dengan progres lagu. */
+  /* V46 STEP-SCROLL: target = waypoint baris aktif SAJA (tanpa
+     interpolasi ke baris berikutnya). Scroll bergerak sekali saat
+     baris berganti, lalu diam total sampai baris berikutnya. */
   var target;
   var maxS = Math.max(0, body.scrollHeight - body.clientHeight);
   var actEl = lyrActiveEl();
-  if (lyrLines && lyrActive >= 0 && actEl) {
-    /* V42.2: target = interpolasi antar WAYPOINT yang sudah di-clamp.
-       Waypoint A(N) = scrollTop saat baris N di jangkar 45% dan terlihat
-       penuh (lihat lyrBuildCache). Target bergerak dari A(N) ke A(N+1)
-       mengikuti f (progres di dalam jendela waktu baris aktif) — KONTINU,
-       tidak pernah mentok, tidak pernah melompat.
-       Kenapa ini memperbaiki bug V42.1 (terbukti frame-by-frame, "nuts"):
-       dulu clamp diterapkan ke TARGET YANG BERGERAK — target mentok di
-       hi=top0-6 selama ~40% akhir tiap baris (gulir DIAM 3-5 dtk), lalu
-       melompat ~120px saat baris ganti; dan transisi font-size mengubah
-       tinggi baris 130<->225px sehingga clamp ikut melonjak ~60px.
-       Sekarang tinggi baris dikunci + clamp hanya di waypoint: target
-       merayap 18-80px/dtk tanpa henti selama lagu jalan. */
-    var t0 = (lyrLines[lyrActive] && lyrLines[lyrActive].t) || 0;
-    var hasNext = lyrActive + 1 < lyrLines.length;
-    var t1 = hasNext ? ((lyrLines[lyrActive + 1] && lyrLines[lyrActive + 1].t) || 0) : d;
-    if (!(t1 > t0)) t1 = t0 + 6;
-    var f = Math.min(1, Math.max(0, (curPos() - t0) / (t1 - t0)));
+  if (lyrJumpTarget !== null && lyrJumpTarget !== undefined) {
+    target = lyrJumpTarget;
+  } else if (lyrLines && lyrActive >= 0 && actEl) {
     var wps = (lyrScrollCache && lyrScrollCache.wps) || null;
-    var aN = (wps && wps[lyrActive] !== undefined) ? wps[lyrActive] : null;
-    var aNext = hasNext ? ((wps && wps[lyrActive + 1] !== undefined) ? wps[lyrActive + 1] : maxS) : maxS;
-    if (aN === null || aN === undefined) {
-      /* fallback (seharusnya tidak terjadi): waypoint dihitung langsung */
-      aN = lyrWaypointFor(body, lyrActive);
-      if (aN === null || aN === undefined) aN = Math.max(0, Math.min(maxS, lyrLineTop(body, actEl) - body.clientHeight * 0.45));
-    }
-    target = aN + (aNext - aN) * f;
+    target = (wps && wps[lyrActive] !== undefined) ? wps[lyrActive] : lyrWaypointFor(body, lyrActive);
+    if (target === null || target === undefined) target = body.scrollTop;
   } else if (lyrLines && lyrLines.length) {
-    /* V42.2: lirik timestamp TAPI belum ada baris aktif (lagu belum sampai
-       baris pertama, mis. intro "nuts" 0-7.8 dtk): DIAM DI ATAS (waypoint
-       baris pertama, = 0). Dulu cabang ini jatuh ke creep proporsional
-       (p*maxS) sehingga gulir melesat ke ~55px lalu balapan turun saat
-       baris pertama menyala — baris pertama sempat keluar viewport. */
+    /* belum sampai baris pertama (intro): diam di atas */
     var wps0 = (lyrScrollCache && lyrScrollCache.wps) || null;
     target = (wps0 && wps0[0] !== undefined) ? wps0[0] : 0;
   } else {
-    /* lirik polos (tanpa timestamp): merayap proporsional dengan progres. */
+    /* lirik polos tanpa timestamp: langkah kasar per ~2 baris teks
+       mengikuti progres — tetap step, bukan merayap kontinu. */
     var p = Math.min(1, Math.max(0, curPos() / d));
-    target = p * maxS;
-  }
-  /* V42.2: lompat dari tombol "Baris saat ini" — kejar waypoint-nya dulu
-     (target snapshot), begitu dekat lanjutkan interpolasi normal. */
-  if (lyrJumpTarget !== null && lyrJumpTarget !== undefined) {
-    target = lyrJumpTarget;
-    if (Math.abs(target - body.scrollTop) < 2) lyrJumpTarget = null;
+    var stepPx = 56;
+    target = Math.min(maxS, Math.floor((p * maxS) / stepPx) * stepPx);
+    if (p >= 0.999) target = maxS;
   }
   target = Math.max(0, Math.min(maxS, target));
-  var dt = lyrRafLast ? Math.min(0.05, (ts - lyrRafLast) / 1000) : 0.016;
-  lyrRafLast = ts;
-  var diff = target - body.scrollTop;
-  if (Math.abs(diff) >= 0.5) {
-    /* V42.1 (d): lerp ~60 ms (dulu ~120 ms, lalu ~80 ms) + batas 14px/frame:
-       target bergerak terus saat lagu jalan — lerp yang lambat tertinggal
-       ~7px sehingga teks baris sebelumnya sempat mengintip 3px di tepi
-       atas (sliver). Lerp tetap pecahan dari selisih (tidak bisa overshoot)
-       dan dibatasi per frame, jadi tetap mulus tanpa lompatan. */
-    var step = diff * Math.min(1, dt / 0.06);
-    if (step > 14) step = 14;
-    if (step < -14) step = -14;
-    body.scrollTop = body.scrollTop + step;
-    lyrLastProgScroll = Date.now(); /* V42: lerp ini programatik */
+  if (lyrStepAnim && Math.abs(lyrStepAnim.to - target) > 1) {
+    /* target berubah di tengah animasi (baris ganti lagi / seek):
+       mulai animasi baru dari posisi sekarang ke target baru */
+    lyrStepAnim = null;
+    lyrStepSettled = null;
   }
-  /* loop HIDUP selama lagu jalan + mode lirik terbuka; flag dipegang
-     selama loop hidup (V20: flag TIDAK lagi dilepas timer 200 ms di
-     tengah loop — itulah yang membuat scroll programatik kadang dibaca
-     sebagai geser manual lalu auto-scroll dijeda 7 detik terus). */
+  if (!lyrStepAnim) {
+    if (lyrStepSettled !== null && Math.abs(lyrStepSettled - target) < 1 &&
+        Math.abs(body.scrollTop - target) < 1) {
+      /* sudah diam di target: TIDAK bergerak sama sekali.
+         Loop tetap hidup murah (tanpa tulis scrollTop) supaya
+         pergantian baris berikutnya langsung terdeteksi. */
+      lyrJumpTarget = null;
+    } else {
+      lyrStepTo(body, target, ts);
+    }
+  }
+  if (lyrStepAnim) {
+    var el = Math.min(1, Math.max(0, (ts - lyrStepAnim.start) / lyrStepAnim.dur));
+    var ease = 1 - Math.pow(1 - el, 3); /* easeOutCubic */
+    body.scrollTop = lyrStepAnim.from + (lyrStepAnim.to - lyrStepAnim.from) * ease;
+    lyrLastProgScroll = Date.now();
+    if (el >= 1) {
+      body.scrollTop = lyrStepAnim.to;
+      lyrStepSettled = lyrStepAnim.to;
+      lyrStepAnim = null;
+      lyrJumpTarget = null;
+    }
+  }
   lyrAutoScrolling = true;
   lyrRafId = requestAnimationFrame(lyrRafTick);
 }
 function lyrManualScroll() {
   if (!lyricsModeOn()) return;
+  lyrStepAnim = null; /* V46: sentuhan pengguna menghentikan animasi step */
+  lyrJumpTarget = null;
   lyrPauseUntil = Date.now() + LYR_PAUSE_MS;
   updateLyrJumpBtn();
 }
@@ -9240,8 +9506,10 @@ function syncLyrics(c, force) {
      aktif tetap jalan; gulirnya diurus loop rAF V17 (halus, proporsional
      dengan progres lagu). */
   updateLyrJumpBtn();
-  /* V42: sorotan pindah baris = pastikan loop rAF hidup (kalau sempat mati
-     karena jeda manual / pause, ia hidup lagi begitu lagu jalan). */
+  /* V46: force (buka panel / seek / kembali dari Chord+Lirik) =
+     snap langsung ke baris aktif tanpa animasi geser. Pergantian
+     baris biasa = loop rAF menjalankan animasi step sekali. */
+  if (force && idx >= 0 && lyrAutoScrollOn()) lyrSnapToActive();
   if (lyrIsPlaying()) lyrEnsureRaf();
 }
 /* Gulir manual di wadah lirik menjeda auto-scroll (V13). scrollTo
@@ -16487,7 +16755,7 @@ function vlExportDone(blob, resumeMain, type, hadAudio) {
         lineEl.classList.toggle("on", li === idx);
         lineEl.classList.toggle("done", li < idx);
       });
-      if (changed && idx >= 0 && autoScrollOn()) scrollToLine(idx, false);
+      if (changed && idx >= 0 && autoScrollOn()) scrollToLine(idx, !!force); /* V46: buka/seek = langsung tepat, ganti baris = halus sekali */
     }
     /* chord yang sedang bunyi: penempatan dengan waktu mulai
        terbesar yang sudah lewat; kalau seri (chord sama diulang
